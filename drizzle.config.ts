@@ -5,6 +5,6 @@ export default {
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {
-    url: process.env.DATABASE_URL!,
+    url: "postgresql://newone:tl5kc9yoGqpxu6@108.175.14.173:5432/dreamapps_",
   },
 } satisfies Config

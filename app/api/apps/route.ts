@@ -14,15 +14,23 @@ export async function GET(request: Request) {
     // Return specific data types
     switch (type) {
       case 'featured':
-        const featuredApps = await db.select().from(apps).limit(6)
+        const featuredApps = await db.select().from(apps)
+          .where(eq(apps.isFeatured, true))
+          .orderBy(desc(apps.popularityScore))
+          .limit(6)
         return NextResponse.json(featuredApps)
       
       case 'top-charts':
-        const topCharts = await db.select().from(apps).orderBy(desc(apps.rating)).limit(10)
+        const topCharts = await db.select().from(apps)
+          .orderBy(desc(apps.popularityScore))
+          .limit(10)
         return NextResponse.json(topCharts)
       
       case 'new-releases':
-        const newReleases = await db.select().from(apps).orderBy(desc(apps.lastUpdated)).limit(8)
+        const newReleases = await db.select().from(apps)
+          .where(eq(apps.isNewRelease, true))
+          .orderBy(desc(apps.releaseDate))
+          .limit(8)
         return NextResponse.json(newReleases)
       
       case 'categories':

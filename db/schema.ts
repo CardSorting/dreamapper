@@ -29,6 +29,28 @@ export const apps = pgTable('apps', {
   lastUpdated: text('last_updated').notNull(),
   features: json('features').notNull().$type<string[]>(),
   tags: json('tags').notNull().$type<string[]>(),
+  
+  // Enhanced ranking fields
+  downloadCount: integer('download_count').notNull().default(0),
+  weeklyDownloads: integer('weekly_downloads').notNull().default(0),
+  monthlyDownloads: integer('monthly_downloads').notNull().default(0),
+  trendingScore: real('trending_score').notNull().default(0),
+  popularityScore: real('popularity_score').notNull().default(0),
+  isFeatured: boolean('is_featured').notNull().default(false),
+  isEditorChoice: boolean('is_editor_choice').notNull().default(false),
+  isTrending: boolean('is_trending').notNull().default(false),
+  isNewRelease: boolean('is_new_release').notNull().default(false),
+  releaseDate: timestamp('release_date').notNull().defaultNow(),
+  lastFeaturedDate: timestamp('last_featured_date'),
+  trendingStartDate: timestamp('trending_start_date'),
+  averageRating: real('average_rating').notNull().default(0),
+  ratingCount: integer('rating_count').notNull().default(0),
+  fiveStarCount: integer('five_star_count').notNull().default(0),
+  fourStarCount: integer('four_star_count').notNull().default(0),
+  threeStarCount: integer('three_star_count').notNull().default(0),
+  twoStarCount: integer('two_star_count').notNull().default(0),
+  oneStarCount: integer('one_star_count').notNull().default(0),
+  
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow()
 })

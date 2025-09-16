@@ -21,7 +21,7 @@ export default function RankingChart({ topCharts, featuredApps, newReleases }: R
       case 'popular':
         return topCharts.slice(0, 10)
       case 'rated':
-        return [...topCharts].sort((a, b) => b.rating - a.rating).slice(0, 10)
+        return [...topCharts].sort((a, b) => (b.averageRating || b.rating) - (a.averageRating || a.rating)).slice(0, 10)
       case 'featured':
         return featuredApps.slice(0, 10)
       case 'new':
@@ -214,11 +214,11 @@ export default function RankingChart({ topCharts, featuredApps, newReleases }: R
                   <div className="flex items-center space-x-4 mt-1">
                     <div className="flex items-center space-x-1">
                       <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                      <span className="text-sm font-medium text-gray-700">{app.rating.toFixed(1)}</span>
+                      <span className="text-sm font-medium text-gray-700">{(app.averageRating || app.rating).toFixed(1)}</span>
                     </div>
                     <div className="flex items-center space-x-1">
                       <Download className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm text-gray-500">{app.reviewCount.toLocaleString()} reviews</span>
+                      <span className="text-sm text-gray-500">{app.downloadCount?.toLocaleString() || app.reviewCount.toLocaleString()} downloads</span>
                     </div>
                     {app.isFree && (
                       <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full font-medium">
@@ -253,15 +253,15 @@ export default function RankingChart({ topCharts, featuredApps, newReleases }: R
           <div className="grid grid-cols-4 gap-6 text-center">
             <div>
               <div className="text-2xl font-bold text-gray-900">
-                {currentApps.length > 0 ? currentApps[0].rating.toFixed(1) : '0.0'}
+                {currentApps.length > 0 ? (currentApps[0].averageRating || currentApps[0].rating).toFixed(1) : '0.0'}
               </div>
               <div className="text-xs text-gray-600">Top Rating</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-gray-900">
-                {currentApps.length > 0 ? currentApps[0].reviewCount.toLocaleString() : '0'}
+                {currentApps.length > 0 ? (currentApps[0].downloadCount?.toLocaleString() || currentApps[0].reviewCount.toLocaleString()) : '0'}
               </div>
-              <div className="text-xs text-gray-600">Most Reviews</div>
+              <div className="text-xs text-gray-600">Most Downloads</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-gray-900">

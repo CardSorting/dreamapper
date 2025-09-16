@@ -17,11 +17,19 @@ export async function getApps(params?: {
       // Return specific data types
       switch (params?.type) {
         case 'featured':
-          return await db.select().from(apps).limit(6)
+          return await db.select().from(apps)
+            .where(eq(apps.isFeatured, true))
+            .orderBy(desc(apps.popularityScore))
+            .limit(6)
         case 'top-charts':
-          return await db.select().from(apps).orderBy(desc(apps.rating)).limit(10)
+          return await db.select().from(apps)
+            .orderBy(desc(apps.popularityScore))
+            .limit(10)
         case 'new-releases':
-          return await db.select().from(apps).orderBy(desc(apps.lastUpdated)).limit(8)
+          return await db.select().from(apps)
+            .where(eq(apps.isNewRelease, true))
+            .orderBy(desc(apps.releaseDate))
+            .limit(8)
         default:
           const conditions = []
 
@@ -224,10 +232,10 @@ export async function getCategory(id: string, params?: {
       // Apply sorting
       switch (params?.sortBy || 'popularity') {
         case 'rating':
-          query = query.orderBy(desc(apps.rating)) as any
+          query = query.orderBy(desc(apps.averageRating), desc(apps.rating)) as any
           break
         case 'newest':
-          query = query.orderBy(desc(apps.lastUpdated)) as any
+          query = query.orderBy(desc(apps.releaseDate), desc(apps.lastUpdated)) as any
           break
         case 'name':
           query = query.orderBy(asc(apps.name)) as any
@@ -238,8 +246,14 @@ export async function getCategory(id: string, params?: {
         case 'price-high':
           query = query.orderBy(desc(apps.price)) as any
           break
+        case 'trending':
+          query = query.orderBy(desc(apps.trendingScore)) as any
+          break
+        case 'downloads':
+          query = query.orderBy(desc(apps.downloadCount)) as any
+          break
         default: // popularity
-          query = query.orderBy(desc(apps.reviewCount)) as any
+          query = query.orderBy(desc(apps.popularityScore), desc(apps.downloadCount)) as any
       }
 
       // Get total count for pagination

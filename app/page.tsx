@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { ArrowRight, TrendingUp, Sparkles } from 'lucide-react'
 
 export default async function HomePage() {
-  // Fetch data on the server
+  // Fetch data on the server using new ranking system
   const [featuredApps, categories, topCharts, newReleases] = await Promise.all([
     getApps({ type: 'featured' }),
     getCategories(),

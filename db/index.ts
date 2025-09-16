@@ -4,7 +4,7 @@ import * as schema from './schema'
 
 // Create PostgreSQL connection pool
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: "postgresql://newone:tl5kc9yoGqpxu6@108.175.14.173:5432/dreamapps_",
 })
 
 export const db = drizzle(pool, { schema })

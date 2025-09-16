@@ -64,10 +64,10 @@ export async function GET(request: Request) {
     // Apply sorting
     switch (sortBy) {
       case 'rating':
-        query = query.orderBy(desc(apps.rating)) as any
+        query = query.orderBy(desc(apps.averageRating), desc(apps.rating)) as any
         break
       case 'newest':
-        query = query.orderBy(desc(apps.lastUpdated)) as any
+        query = query.orderBy(desc(apps.releaseDate), desc(apps.lastUpdated)) as any
         break
       case 'name':
         query = query.orderBy(asc(apps.name)) as any
@@ -78,8 +78,14 @@ export async function GET(request: Request) {
       case 'price-high':
         query = query.orderBy(desc(apps.price)) as any
         break
+      case 'trending':
+        query = query.orderBy(desc(apps.trendingScore)) as any
+        break
+      case 'downloads':
+        query = query.orderBy(desc(apps.downloadCount)) as any
+        break
       default: // popularity
-        query = query.orderBy(desc(apps.reviewCount)) as any
+        query = query.orderBy(desc(apps.popularityScore), desc(apps.downloadCount)) as any
     }
 
     const results = await query
