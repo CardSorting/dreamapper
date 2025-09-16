@@ -1,0 +1,132 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { Search, Menu, X, Smartphone, Laptop, Tablet, User } from 'lucide-react'
+import SearchBar from './SearchBar'
+import NotificationBell from './NotificationBell'
+
+export default function Header() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const categories = [
+    { name: 'Games', icon: '🎮' },
+    { name: 'Productivity', icon: '📊' },
+    { name: 'Photo & Video', icon: '📸' },
+    { name: 'Social', icon: '👥' },
+    { name: 'Education', icon: '📚' },
+    { name: 'Health', icon: '💪' },
+    { name: 'Music', icon: '🎵' },
+    { name: 'News', icon: '📰' },
+  ]
+
+  return (
+    <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          {/* Logo */}
+          <Link href="/" className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center">
+              <span className="text-white font-bold text-lg">D</span>
+            </div>
+            <span className="text-xl font-bold text-gray-900">DreamBees Apps</span>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center space-x-8">
+            <Link href="/" className="text-gray-700 hover:text-primary-600 font-medium">
+              Home
+            </Link>
+            <Link href="/categories" className="text-gray-700 hover:text-primary-600 font-medium">
+              Categories
+            </Link>
+            <Link href="/featured" className="text-gray-700 hover:text-primary-600 font-medium">
+              Featured
+            </Link>
+            <Link href="/top-charts" className="text-gray-700 hover:text-primary-600 font-medium">
+              Top Charts
+            </Link>
+            <Link href="/analytics" className="text-gray-700 hover:text-primary-600 font-medium">
+              Analytics
+            </Link>
+          </nav>
+
+          {/* Search Bar */}
+          <div className="hidden md:flex items-center flex-1 max-w-md mx-8">
+            <SearchBar 
+              placeholder="Search apps..."
+            />
+          </div>
+
+          {/* Right Side Actions */}
+          <div className="hidden lg:flex items-center space-x-4">
+            <NotificationBell />
+            <Link 
+              href="/profile" 
+              className="p-2 text-gray-600 hover:text-primary-600 transition-colors"
+            >
+              <User className="w-5 h-5" />
+            </Link>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="md:hidden p-2 text-gray-600 hover:text-primary-600"
+          >
+            {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
+
+        {/* Mobile Menu */}
+        {isMenuOpen && (
+          <div className="md:hidden border-t border-gray-200 py-4">
+            <div className="space-y-4">
+              {/* Mobile Search */}
+              <SearchBar 
+                placeholder="Search apps..."
+              />
+
+              {/* Mobile Navigation */}
+              <nav className="space-y-2">
+                <Link href="/" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
+                  Home
+                </Link>
+                <Link href="/categories" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
+                  Categories
+                </Link>
+                <Link href="/featured" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
+                  Featured
+                </Link>
+                <Link href="/top-charts" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
+                  Top Charts
+                </Link>
+                <Link href="/analytics" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
+                  Analytics
+                </Link>
+              </nav>
+
+              {/* Mobile Categories */}
+              <div className="pt-4 border-t border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-900 mb-3">Categories</h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {categories.map((category) => (
+                    <Link
+                      key={category.name}
+                      href={`/categories/${category.name.toLowerCase()}`}
+                      className="flex items-center space-x-2 py-2 px-3 rounded-lg hover:bg-gray-100 transition-colors"
+                    >
+                      <span>{category.icon}</span>
+                      <span className="text-sm text-gray-700">{category.name}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+  )
+}
