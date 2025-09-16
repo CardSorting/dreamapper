@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useSession, signOut } from 'next-auth/react'
-import { Search, Menu, X, Smartphone, Laptop, Tablet, User, LogOut } from 'lucide-react'
+import { Search, Menu, X, Smartphone, Laptop, Tablet, User, LogOut, PenTool } from 'lucide-react'
 import SearchBar from './SearchBar'
 import NotificationBell from './NotificationBell'
 
@@ -87,8 +87,9 @@ export default function Header() {
                 </div>
               </div>
             </div>
-            <Link href="/featured" className="text-gray-700 hover:text-primary-600 font-medium">
-              Featured
+            <Link href="/editorial" className="text-gray-700 hover:text-primary-600 font-medium flex items-center space-x-1">
+              <PenTool className="w-4 h-4" />
+              <span>Editorial</span>
             </Link>
             <Link href="/top-charts" className="text-gray-700 hover:text-primary-600 font-medium">
               Top Charts
@@ -169,8 +170,9 @@ export default function Header() {
                 <Link href="/categories" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
                   Categories
                 </Link>
-                <Link href="/featured" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
-                  Featured
+                <Link href="/editorial" className="block py-2 text-gray-700 hover:text-primary-600 font-medium flex items-center space-x-2">
+                  <PenTool className="w-4 h-4" />
+                  <span>Editorial</span>
                 </Link>
                 <Link href="/top-charts" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
                   Top Charts
