@@ -1,26 +1,65 @@
-import CategoryCard from '@/components/CategoryCard'
-import { getCategories } from '@/lib/api'
+import TabbedCategories from '@/components/TabbedCategories'
+import { getCategories, getApps } from '@/lib/api'
+import { Category, App } from '@/lib/mockData'
+
+// Create a type that extends Category but overrides featuredApps
+type CategoryWithFeaturedApps = Omit<Category, 'featuredApps'> & {
+  featuredApps?: App[]
+}
 
 export default async function CategoriesPage() {
   const categories = await getCategories()
+  
+  // Get featured apps for each category to show in carousels
+  const categoriesWithFeatured: CategoryWithFeaturedApps[] = await Promise.all(
+    categories.map(async (category) => {
+      const featuredApps = await getApps({ 
+        category: category.name, 
+        limit: 8 // Get more apps for the carousel
+      })
+      return {
+        ...category,
+        featuredApps: featuredApps.slice(0, 8)
+      }
+    })
+  )
+
+  // Sort categories by app count for better organization
+  const sortedCategories = categoriesWithFeatured
+    .sort((a, b) => b.appCount - a.appCount)
+
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Browse Categories
-          </h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Discover apps organized by category to find exactly what you're looking for
-          </p>
-        </div>
-        
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {categories.map((category) => (
-            <CategoryCard key={category.id} category={category} />
-          ))}
+    <div className="min-h-screen bg-gray-50">
+      {/* Hero Section */}
+      <div className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold text-gray-900 mb-4">
+              Browse by Category
+            </h1>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              Discover amazing apps organized by category. Switch between tabs to explore different app categories and their featured content.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-4 text-sm text-gray-500">
+              <span className="flex items-center">
+                <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                {categories.reduce((sum, cat) => sum + cat.appCount, 0).toLocaleString()} Total Apps
+              </span>
+              <span className="flex items-center">
+                <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                {categories.length} Categories
+              </span>
+              <span className="flex items-center">
+                <span className="w-2 h-2 bg-purple-500 rounded-full mr-2"></span>
+                Updated Daily
+              </span>
+            </div>
+          </div>
         </div>
       </div>
+
+      {/* Tabbed Categories Interface */}
+      <TabbedCategories categories={sortedCategories} />
     </div>
   )
 }
