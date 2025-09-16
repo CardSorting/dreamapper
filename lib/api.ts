@@ -2,8 +2,8 @@ import { db } from '@/db'
 import { apps, categories, reviews, App, Category, Review } from '@/db/schema'
 import { eq, like, desc, and, or, ne, inArray, gte, lt, asc, count } from 'drizzle-orm'
 
-// During build time, use database directly
-const isBuildTime = process.env.NODE_ENV === 'production' && !process.env.VERCEL_URL
+// Use database directly when running on server-side (SSR/SSG)
+const isServerSide = typeof window === 'undefined'
 
 export async function getApps(params?: {
   type?: 'featured' | 'top-charts' | 'new-releases'
@@ -11,8 +11,8 @@ export async function getApps(params?: {
   search?: string
   limit?: number
 }): Promise<App[]> {
-  // During build time, use database directly
-  if (isBuildTime) {
+  // Use database directly when running on server-side
+  if (isServerSide) {
     try {
       // Return specific data types
       switch (params?.type) {
@@ -91,8 +91,8 @@ export async function getApp(id: string): Promise<{
   reviews: Review[]
   relatedApps: App[]
 }> {
-  // During build time, use database directly
-  if (isBuildTime) {
+  // Use database directly when running on server-side
+  if (isServerSide) {
     try {
       const appResult = await db.select().from(apps).where(eq(apps.id, id)).limit(1)
       if (!appResult.length) {
@@ -132,8 +132,8 @@ export async function getApp(id: string): Promise<{
 }
 
 export async function getCategories(): Promise<Category[]> {
-  // During build time, use database directly
-  if (isBuildTime) {
+  // Use database directly when running on server-side
+  if (isServerSide) {
     try {
       return await db.select().from(categories)
     } catch (error) {
@@ -175,8 +175,8 @@ export async function getCategory(id: string, params?: {
     hasPrevPage: boolean
   }
 }> {
-  // During build time, use database directly
-  if (isBuildTime) {
+  // Use database directly when running on server-side
+  if (isServerSide) {
     try {
       const categoryResult = await db.select().from(categories).where(eq(categories.id, id)).limit(1)
       if (!categoryResult.length) {
@@ -333,8 +333,8 @@ export async function searchApps(params: {
   total: number
   query: string
 }> {
-  // During build time, use database directly
-  if (isBuildTime) {
+  // Use database directly when running on server-side
+  if (isServerSide) {
     try {
       const conditions = []
 
@@ -445,8 +445,8 @@ export async function getUserData(): Promise<{
   purchases: any[]
   notifications: any[]
 }> {
-  // During build time, use mock data directly
-  if (isBuildTime) {
+  // Use mock data directly when running on server-side
+  if (isServerSide) {
     const { currentUser, userDownloads, userPurchases, userNotifications } = await import('./userData')
     return {
       user: currentUser,
