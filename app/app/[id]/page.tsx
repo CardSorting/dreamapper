@@ -36,16 +36,40 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
 
     return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
-      {/* Back Button */}
+      {/* Breadcrumb Navigation */}
       <div className="bg-white/80 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <Link 
-            href="/" 
-            className="inline-flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-all duration-200 text-sm font-medium group"
-          >
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-200" />
-            <span>Back to Home</span>
-          </Link>
+          <div className="flex items-center justify-between">
+            {/* Breadcrumb */}
+            <nav className="flex items-center space-x-2 text-sm">
+              <Link 
+                href="/" 
+                className="text-gray-600 hover:text-gray-900 transition-colors duration-200 font-medium"
+              >
+                Home
+              </Link>
+              <span className="text-gray-400">/</span>
+              <Link 
+                href={`/categories/${app.category.toLowerCase().replace(/\s+/g, '-')}`}
+                className="text-gray-600 hover:text-gray-900 transition-colors duration-200 font-medium"
+              >
+                {app.category}
+              </Link>
+              <span className="text-gray-400">/</span>
+              <span className="text-gray-900 font-semibold truncate max-w-xs">
+                {app.name}
+              </span>
+            </nav>
+            
+            {/* Back Button (Mobile) */}
+            <Link 
+              href="/" 
+              className="lg:hidden inline-flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-all duration-200 text-sm font-medium group"
+            >
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-200" />
+              <span>Back</span>
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -109,6 +133,36 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
 
             {/* Screenshot Carousel */}
             <ScreenshotCarousel screenshots={app.screenshots} appName={app.name} />
+
+            {/* App Tags & Category */}
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                <div className="w-1 h-6 bg-indigo-500 rounded-full mr-3"></div>
+                Category & Tags
+              </h2>
+              <div className="flex flex-wrap gap-3">
+                {/* Main Category */}
+                <Link
+                  href={`/categories/${app.category.toLowerCase().replace(/\s+/g, '-')}`}
+                  className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-full text-sm font-semibold transition-all duration-200 hover:scale-105 hover:shadow-lg"
+                >
+                  <span className="mr-2">📱</span>
+                  {app.category}
+                </Link>
+                
+                {/* App Tags */}
+                {app.tags && app.tags.map((tag, index) => (
+                  <Link
+                    key={index}
+                    href={`/search?q=${encodeURIComponent(tag)}`}
+                    className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-indigo-50 to-purple-50 hover:from-indigo-100 hover:to-purple-100 text-indigo-700 hover:text-indigo-800 rounded-full text-sm font-medium transition-all duration-200 hover:scale-105 hover:shadow-md border border-indigo-200 hover:border-indigo-300"
+                  >
+                    <span className="mr-2">🏷️</span>
+                    {tag.charAt(0).toUpperCase() + tag.slice(1)}
+                  </Link>
+                ))}
+              </div>
+            </div>
 
             {/* Description - Enhanced */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
