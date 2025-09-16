@@ -34,7 +34,7 @@ export async function GET(request: Request) {
 
         // Filter by category
         if (category) {
-          query = query.where(eq(apps.category, category))
+          query = query.where(eq(apps.category, category)) as any
         }
 
         // Search functionality
@@ -44,12 +44,12 @@ export async function GET(request: Request) {
             like(apps.name, searchLower) ||
             like(apps.developer, searchLower) ||
             like(apps.category, searchLower)
-          )
+          ) as any
         }
 
         // Apply limit if specified
         if (limit) {
-          query = query.limit(parseInt(limit))
+          query = query.limit(parseInt(limit)) as any
         }
 
         const data = await query

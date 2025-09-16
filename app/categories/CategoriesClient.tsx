@@ -3,11 +3,11 @@
 import { useState } from 'react'
 import CategoryCard from '@/components/CategoryCard'
 import CategorySearchBar from '@/components/CategorySearchBar'
-import { Category } from '@/db/schema'
+import { Category, App } from '@/db/schema'
 
 interface CategoriesClientProps {
-  popularCategories: (Category & { featuredApps?: any[] })[]
-  otherCategories: (Category & { featuredApps?: any[] })[]
+  popularCategories: Category[]
+  otherCategories: Category[]
 }
 
 export default function CategoriesClient({ popularCategories, otherCategories }: CategoriesClientProps) {
@@ -76,13 +76,11 @@ export default function CategoriesClient({ popularCategories, otherCategories }:
                       <div className="mt-4 p-4 bg-white rounded-lg shadow-sm border border-gray-200 group-hover:shadow-md transition-shadow">
                         <h4 className="text-sm font-medium text-gray-700 mb-3">Featured Apps</h4>
                         <div className="flex space-x-3">
-                          {category.featuredApps.map((app) => (
-                            <div key={app.id} className="flex-shrink-0">
-                              <img 
-                                src={app.icon} 
-                                alt={app.name}
-                                className="w-12 h-12 rounded-lg object-cover"
-                              />
+                          {category.featuredApps.slice(0, 3).map((appId, index) => (
+                            <div key={appId} className="flex-shrink-0">
+                              <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                                <span className="text-gray-400 text-xs">App {index + 1}</span>
+                              </div>
                             </div>
                           ))}
                           {category.featuredApps.length === 3 && (
@@ -156,13 +154,11 @@ export default function CategoriesClient({ popularCategories, otherCategories }:
                       <div className="mt-4 p-4 bg-white rounded-lg shadow-sm border border-gray-200 group-hover:shadow-md transition-shadow">
                         <h4 className="text-sm font-medium text-gray-700 mb-3">Featured Apps</h4>
                         <div className="flex space-x-3">
-                          {category.featuredApps.map((app) => (
-                            <div key={app.id} className="flex-shrink-0">
-                              <img 
-                                src={app.icon} 
-                                alt={app.name}
-                                className="w-12 h-12 rounded-lg object-cover"
-                              />
+                          {category.featuredApps.slice(0, 3).map((appId, index) => (
+                            <div key={appId} className="flex-shrink-0">
+                              <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                                <span className="text-gray-400 text-xs">App {index + 1}</span>
+                              </div>
                             </div>
                           ))}
                           {category.featuredApps.length === 3 && (

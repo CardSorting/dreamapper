@@ -1,6 +1,6 @@
 import HeroSection from '@/components/HeroSection'
 import AppCard from '@/components/AppCard'
-import CategoryCard from '@/components/CategoryCard'
+import RankingChart from '@/components/RankingChart'
 import { getApps, getCategories } from '@/lib/api'
 import Link from 'next/link'
 import { ArrowRight, TrendingUp, Sparkles } from 'lucide-react'
@@ -18,33 +18,14 @@ export default async function HomePage() {
       {/* Hero Section */}
       <HeroSection />
 
-      {/* Categories Section */}
+      {/* Ranking Chart Section */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
-              Browse by Category
-            </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Discover apps organized by category to find exactly what you're looking for
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
-            {categories.map((category) => (
-              <CategoryCard key={category.id} category={category} />
-            ))}
-          </div>
-          
-          <div className="text-center mt-8">
-            <Link 
-              href="/categories" 
-              className="btn-secondary inline-flex items-center space-x-2"
-            >
-              <span>View All Categories</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+          <RankingChart 
+            topCharts={topCharts} 
+            featuredApps={featuredApps} 
+            newReleases={newReleases} 
+          />
         </div>
       </section>
 

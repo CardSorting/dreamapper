@@ -58,28 +58,28 @@ export async function GET(request: Request) {
 
     // Apply all conditions
     if (conditions.length > 0) {
-      query = query.where(and(...conditions))
+      query = query.where(and(...conditions)) as any
     }
 
     // Apply sorting
     switch (sortBy) {
       case 'rating':
-        query = query.orderBy(desc(apps.rating))
+        query = query.orderBy(desc(apps.rating)) as any
         break
       case 'newest':
-        query = query.orderBy(desc(apps.lastUpdated))
+        query = query.orderBy(desc(apps.lastUpdated)) as any
         break
       case 'name':
-        query = query.orderBy(asc(apps.name))
+        query = query.orderBy(asc(apps.name)) as any
         break
       case 'price-low':
-        query = query.orderBy(asc(apps.price))
+        query = query.orderBy(asc(apps.price)) as any
         break
       case 'price-high':
-        query = query.orderBy(desc(apps.price))
+        query = query.orderBy(desc(apps.price)) as any
         break
       default: // popularity
-        query = query.orderBy(desc(apps.reviewCount))
+        query = query.orderBy(desc(apps.reviewCount)) as any
     }
 
     const results = await query

@@ -76,8 +76,7 @@ export const accounts = pgTable('accounts', {
 })
 
 export const sessions = pgTable('sessions', {
-  id: text('id').primaryKey(),
-  sessionToken: text('session_token').notNull().unique(),
+  sessionToken: text('session_token').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   expires: timestamp('expires').notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
