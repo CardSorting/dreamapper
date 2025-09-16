@@ -9,12 +9,13 @@ interface RankingChartProps {
   topCharts: App[]
   featuredApps: App[]
   newReleases: App[]
+  defaultTab?: RankingType
 }
 
 type RankingType = 'popular' | 'rated' | 'featured' | 'new' | 'free'
 
-export default function RankingChart({ topCharts, featuredApps, newReleases }: RankingChartProps) {
-  const [activeTab, setActiveTab] = useState<RankingType>('popular')
+export default function RankingChart({ topCharts, featuredApps, newReleases, defaultTab = 'popular' }: RankingChartProps) {
+  const [activeTab, setActiveTab] = useState<RankingType>(defaultTab)
 
   const getRankingData = () => {
     switch (activeTab) {
