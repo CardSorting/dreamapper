@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import CategorySidebar from '@/components/CategorySidebar'
 import Pagination from '@/components/Pagination'
-import CategorySearchBar from '@/components/CategorySearchBar'
+import CategoryPageSearchBar from '@/components/CategoryPageSearchBar'
 import SortDropdown from '@/components/SortDropdown'
 import ViewToggle from '@/components/ViewToggle'
 import AppsDisplay from '@/components/AppsDisplay'
@@ -83,7 +83,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         {/* Search Bar */}
         <div className="bg-white border-b border-gray-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <CategorySearchBar categoryId={params.id} />
+            <CategoryPageSearchBar categoryId={params.id} />
           </div>
         </div>
 
