@@ -32,13 +32,13 @@ export default function AppScreenshots({ screenshots, appName }: AppScreenshotsP
 
   return (
     <>
-      <div className="card p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">Screenshots</h2>
+      <div>
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Screenshots</h2>
         
         {/* Main Screenshot */}
         <div className="relative mb-4">
           <div 
-            className="relative aspect-[4/3] rounded-lg overflow-hidden cursor-pointer group"
+            className="relative aspect-[9/16] max-w-xs mx-auto sm:max-w-sm rounded-2xl overflow-hidden cursor-pointer group shadow-lg"
             onClick={() => openModal(selectedIndex)}
           >
             <Image
@@ -79,14 +79,14 @@ export default function AppScreenshots({ screenshots, appName }: AppScreenshotsP
 
         {/* Thumbnail Strip */}
         {screenshots.length > 1 && (
-          <div className="flex space-x-2 overflow-x-auto pb-2">
+          <div className="flex space-x-3 overflow-x-auto pb-2 justify-center sm:justify-start">
             {screenshots.map((screenshot, index) => (
               <button
                 key={index}
                 onClick={() => setSelectedIndex(index)}
-                className={`relative w-20 h-15 rounded-lg overflow-hidden flex-shrink-0 transition-all duration-200 ${
+                className={`relative w-12 h-20 sm:w-16 sm:h-28 rounded-xl overflow-hidden flex-shrink-0 transition-all duration-200 ${
                   index === selectedIndex
-                    ? 'ring-2 ring-primary-500 scale-105'
+                    ? 'ring-2 ring-blue-500 scale-105'
                     : 'hover:scale-105'
                 }`}
               >
