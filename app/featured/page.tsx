@@ -52,23 +52,23 @@ export default async function FeaturedPage() {
           </div>
           
           {/* Main Header */}
-          <div className="py-8">
-            <div className="flex items-start justify-between">
-              <div className="flex-1">
-                <div className="flex items-center space-x-3 mb-2">
+          <div className="py-6 md:py-8">
+            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between">
+              <div className="flex-1 mb-6 lg:mb-0">
+                <div className="flex items-center space-x-3 mb-3">
                   <div className="w-8 h-8 bg-gradient-to-r from-primary-500 to-purple-600 rounded-lg flex items-center justify-center">
                     <Sparkles className="w-4 h-4 text-white" />
                   </div>
                   <span className="text-sm font-semibold text-primary-600 uppercase tracking-wide">Featured</span>
                 </div>
-                <h1 className="text-5xl font-bold text-gray-900 tracking-tight leading-tight mb-3">
+                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight leading-tight mb-4">
                   Featured Apps
                 </h1>
-                <p className="text-xl text-gray-600 leading-relaxed max-w-3xl">
+                <p className="text-lg md:text-xl text-gray-600 leading-relaxed">
                   Our editorial team's handpicked selection of exceptional mobile applications that represent the pinnacle of design, innovation, and user experience in today's digital landscape.
                 </p>
               </div>
-              <div className="text-right ml-8">
+              <div className="lg:text-right lg:ml-8">
                 <div className="bg-gray-50 rounded-lg p-4">
                   <p className="text-sm font-semibold text-gray-900">Editorial Team</p>
                   <p className="text-xs text-gray-600 mb-2">App Store Curators</p>
@@ -84,22 +84,22 @@ export default async function FeaturedPage() {
       </div>
 
       {/* Main Editorial Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
           {/* Main Content Area */}
           <div className="lg:col-span-3">
             {/* Editorial Introduction */}
-            <article className="mb-16">
-              <div className="bg-gradient-to-r from-gray-50 to-white border-l-4 border-primary-500 pl-8 pr-8 py-8 rounded-r-lg">
-                <div className="flex items-start space-x-4 mb-6">
+            <article className="mb-12 md:mb-16">
+              <div className="bg-gradient-to-r from-gray-50 to-white border-l-4 border-primary-500 pl-4 md:pl-8 pr-4 md:pr-8 py-6 md:py-8 rounded-r-lg">
+                <div className="flex flex-col sm:flex-row sm:items-start space-y-4 sm:space-y-0 sm:space-x-4 mb-6">
                   <div className="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0">
                     <User className="w-6 h-6 text-primary-600" />
                   </div>
                   <div>
-                    <h2 className="text-3xl font-bold text-gray-900 mb-2 leading-tight">
+                    <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 leading-tight">
                       {editorialSections[0]?.title}
                     </h2>
-                    <div className="flex items-center space-x-4 text-sm text-gray-500">
+                    <div className="flex flex-wrap items-center gap-2 md:gap-4 text-sm text-gray-500">
                       <span>By Editorial Team</span>
                       <span>•</span>
                       <span>{new Date().toLocaleDateString('en-US', { 
@@ -118,8 +118,8 @@ export default async function FeaturedPage() {
                   </p>
                   
                   {/* Pull Quote */}
-                  <blockquote className="border-l-4 border-primary-300 pl-6 py-4 my-8 bg-primary-50 rounded-r-lg">
-                    <p className="text-xl font-semibold text-gray-800 italic leading-relaxed">
+                  <blockquote className="border-l-4 border-primary-300 pl-4 md:pl-6 py-4 my-6 md:my-8 bg-primary-50 rounded-r-lg">
+                    <p className="text-lg md:text-xl font-semibold text-gray-800 italic leading-relaxed">
                       "Each featured app represents excellence in its category, offering users exceptional experiences that go beyond the ordinary."
                     </p>
                     <cite className="text-sm text-gray-600 mt-2 block">— Editorial Team</cite>
@@ -129,19 +129,19 @@ export default async function FeaturedPage() {
             </article>
 
             {/* Featured Apps */}
-            <div className="space-y-32">
+            <div className="space-y-20 md:space-y-32">
               {featuredApps.map((app, index) => (
                 <article key={app.id} className="relative">
                   {/* Article Separator */}
                   {index > 0 && (
-                    <div className="mb-16">
+                    <div className="mb-12 md:mb-16">
                       <div className="flex items-center justify-center">
                         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent"></div>
-                        <div className="mx-8 flex items-center space-x-3 bg-white px-6 py-3 rounded-full border-2 border-gray-200 shadow-sm">
+                        <div className="mx-4 md:mx-8 flex items-center space-x-2 md:space-x-3 bg-white px-4 md:px-6 py-2 md:py-3 rounded-full border-2 border-gray-200 shadow-sm">
                           <div className="w-2 h-2 bg-primary-500 rounded-full"></div>
                           <div className="w-2 h-2 bg-primary-400 rounded-full"></div>
                           <div className="w-2 h-2 bg-primary-300 rounded-full"></div>
-                          <span className="text-sm font-semibold text-gray-600 mx-2">Featured App #{index + 1}</span>
+                          <span className="text-xs md:text-sm font-semibold text-gray-600 mx-1 md:mx-2">Featured App #{index + 1}</span>
                           <div className="w-2 h-2 bg-primary-300 rounded-full"></div>
                           <div className="w-2 h-2 bg-primary-400 rounded-full"></div>
                           <div className="w-2 h-2 bg-primary-500 rounded-full"></div>
@@ -154,32 +154,31 @@ export default async function FeaturedPage() {
                   {/* Independent Article */}
                   <div className="bg-white border border-gray-200 rounded-3xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden">
                     {/* Article Header */}
-                    <header className="bg-gradient-to-r from-gray-50 to-white border-b border-gray-200 px-12 py-10">
+                    <header className="bg-gradient-to-r from-gray-50 to-white border-b border-gray-200 px-4 md:px-12 py-6 md:py-10">
                       {/* Article Meta */}
-                      <div className="flex items-center justify-between mb-8">
-                        <div className="flex items-center space-x-6 text-sm text-gray-500">
-                          <span className="bg-primary-100 text-primary-700 px-4 py-2 rounded-full font-semibold uppercase tracking-wide text-xs">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 md:mb-8 space-y-4 sm:space-y-0">
+                        <div className="flex flex-wrap items-center gap-2 md:gap-6 text-sm text-gray-500">
+                          <span className="bg-primary-100 text-primary-700 px-3 md:px-4 py-1 md:py-2 rounded-full font-semibold uppercase tracking-wide text-xs">
                             {app.category}
                           </span>
-                          <span>•</span>
-                          <span>{new Date().toLocaleDateString('en-US', { 
-                            weekday: 'long',
-                            month: 'long', 
-                            day: 'numeric',
-                            year: 'numeric'
+                          <span className="hidden sm:inline">•</span>
+                          <span className="text-xs md:text-sm">{new Date().toLocaleDateString('en-US', { 
+                            weekday: 'short',
+                            month: 'short', 
+                            day: 'numeric'
                           })}</span>
-                          <span>•</span>
-                          <span>By Editorial Team</span>
+                          <span className="hidden sm:inline">•</span>
+                          <span className="text-xs md:text-sm">By Editorial Team</span>
                         </div>
-                        <div className="flex items-center space-x-2 bg-yellow-50 border border-yellow-200 px-4 py-2 rounded-full">
+                        <div className="flex items-center space-x-2 bg-yellow-50 border border-yellow-200 px-3 md:px-4 py-2 rounded-full self-start sm:self-auto">
                           <Award className="w-4 h-4 text-yellow-600" />
-                          <span className="text-sm font-semibold text-yellow-800">Editor's Choice</span>
+                          <span className="text-xs md:text-sm font-semibold text-yellow-800">Editor's Choice</span>
                         </div>
                       </div>
 
                       {/* Main Article Title */}
-                      <div className="flex items-start space-x-8 mb-8">
-                        <div className="w-32 h-32 bg-gray-100 rounded-3xl flex items-center justify-center overflow-hidden shadow-xl flex-shrink-0">
+                      <div className="flex flex-col sm:flex-row sm:items-start space-y-4 sm:space-y-0 sm:space-x-6 md:space-x-8 mb-6 md:mb-8">
+                        <div className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 bg-gray-100 rounded-3xl flex items-center justify-center overflow-hidden shadow-xl flex-shrink-0 mx-auto sm:mx-0">
                           {app.icon ? (
                             <Image 
                               src={app.icon} 
@@ -189,72 +188,72 @@ export default async function FeaturedPage() {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <div className="w-20 h-20 bg-primary-100 rounded-2xl flex items-center justify-center">
-                              <span className="text-primary-600 font-bold text-3xl">
+                            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-primary-100 rounded-2xl flex items-center justify-center">
+                              <span className="text-primary-600 font-bold text-2xl sm:text-3xl">
                                 {app.name.charAt(0)}
                               </span>
                             </div>
                           )}
                         </div>
-                        <div className="flex-1">
-                          <h2 className="text-5xl font-bold text-gray-900 mb-4 leading-tight">
+                        <div className="flex-1 text-center sm:text-left">
+                          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-3 md:mb-4 leading-tight">
                             {app.name}
                           </h2>
-                          <div className="flex items-center space-x-8 text-xl text-gray-600 mb-6">
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 md:gap-8 text-lg md:text-xl text-gray-600 mb-4 md:mb-6">
                             <span className="font-medium">by {app.developer}</span>
-                            <span>•</span>
-                            <span className="font-bold text-gray-900 text-2xl">
+                            <span className="hidden sm:inline">•</span>
+                            <span className="font-bold text-gray-900 text-xl md:text-2xl">
                               {app.isFree ? 'Free' : `$${app.price.toFixed(2)}`}
                             </span>
                           </div>
                           
                           {/* Key Stats */}
-                          <div className="grid grid-cols-4 gap-6 bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 bg-white rounded-2xl p-4 md:p-6 border border-gray-200 shadow-sm">
                             <div className="text-center">
-                              <div className="flex items-center justify-center space-x-2 mb-2">
-                                <Star className="w-5 h-5 text-yellow-500 fill-current" />
-                                <span className="text-2xl font-bold text-gray-900">
+                              <div className="flex items-center justify-center space-x-1 md:space-x-2 mb-1 md:mb-2">
+                                <Star className="w-4 h-4 md:w-5 md:h-5 text-yellow-500 fill-current" />
+                                <span className="text-lg md:text-2xl font-bold text-gray-900">
                                   {(app.averageRating || app.rating).toFixed(1)}
                                 </span>
                               </div>
-                              <div className="text-sm text-gray-600">
+                              <div className="text-xs md:text-sm text-gray-600">
                                 {app.ratingCount?.toLocaleString() || app.reviewCount.toLocaleString()} reviews
                               </div>
                             </div>
                             <div className="text-center">
-                              <div className="flex items-center justify-center space-x-2 mb-2">
-                                <Download className="w-5 h-5 text-gray-400" />
-                                <span className="text-2xl font-bold text-gray-900">
+                              <div className="flex items-center justify-center space-x-1 md:space-x-2 mb-1 md:mb-2">
+                                <Download className="w-4 h-4 md:w-5 md:h-5 text-gray-400" />
+                                <span className="text-lg md:text-2xl font-bold text-gray-900">
                                   {app.downloadCount?.toLocaleString() || '1M+'}
                                 </span>
                               </div>
-                              <div className="text-sm text-gray-600">downloads</div>
+                              <div className="text-xs md:text-sm text-gray-600">downloads</div>
                             </div>
                             <div className="text-center">
-                              <div className="flex items-center justify-center space-x-2 mb-2">
-                                <Calendar className="w-5 h-5 text-gray-400" />
-                                <span className="text-2xl font-bold text-gray-900">
+                              <div className="flex items-center justify-center space-x-1 md:space-x-2 mb-1 md:mb-2">
+                                <Calendar className="w-4 h-4 md:w-5 md:h-5 text-gray-400" />
+                                <span className="text-lg md:text-2xl font-bold text-gray-900">
                                   {app.version}
                                 </span>
                               </div>
-                              <div className="text-sm text-gray-600">version</div>
+                              <div className="text-xs md:text-sm text-gray-600">version</div>
                             </div>
                             <div className="text-center">
-                              <div className="flex items-center justify-center space-x-2 mb-2">
-                                <span className="text-2xl font-bold text-gray-900">
+                              <div className="flex items-center justify-center space-x-1 md:space-x-2 mb-1 md:mb-2">
+                                <span className="text-lg md:text-2xl font-bold text-gray-900">
                                   {app.size}
                                 </span>
                               </div>
-                              <div className="text-sm text-gray-600">app size</div>
+                              <div className="text-xs md:text-sm text-gray-600">app size</div>
                             </div>
                           </div>
                         </div>
                       </div>
 
                       {/* Tags */}
-                      <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-2 md:gap-3">
                         {app.tags.slice(0, 8).map((tag, tagIndex) => (
-                          <span key={tagIndex} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200 transition-colors">
+                          <span key={tagIndex} className="px-3 md:px-4 py-1 md:py-2 bg-gray-100 text-gray-700 rounded-full text-xs md:text-sm font-medium hover:bg-gray-200 transition-colors">
                             {tag}
                           </span>
                         ))}
@@ -262,13 +261,13 @@ export default async function FeaturedPage() {
                     </header>
 
                     {/* Article Content */}
-                    <div className="px-12 py-10">
-                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                    <div className="px-4 md:px-12 py-6 md:py-10">
+                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
                         {/* Main Content */}
                         <div className="lg:col-span-2">
                           {/* Article Body */}
-                          <div className="prose prose-xl max-w-none mb-12">
-                            <div className="text-2xl text-gray-700 leading-relaxed mb-8 font-medium">
+                          <div className="prose prose-xl max-w-none mb-8 md:mb-12">
+                            <div className="text-lg md:text-2xl text-gray-700 leading-relaxed mb-6 md:mb-8 font-medium">
                               <ExpandableText 
                                 text={app.description}
                                 maxLength={300}
@@ -277,27 +276,27 @@ export default async function FeaturedPage() {
                             </div>
                             
                             {/* Editorial Analysis */}
-                            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-500 pl-8 py-6 my-10 rounded-r-xl">
-                              <h4 className="text-xl font-bold text-blue-900 mb-4">Editorial Analysis</h4>
+                            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-500 pl-4 md:pl-8 py-4 md:py-6 my-6 md:my-10 rounded-r-xl">
+                              <h4 className="text-lg md:text-xl font-bold text-blue-900 mb-3 md:mb-4">Editorial Analysis</h4>
                               <ExpandableText 
                                 text={app.longDescription}
                                 maxLength={600}
-                                className="text-blue-800 leading-relaxed text-lg"
+                                className="text-blue-800 leading-relaxed text-base md:text-lg"
                               />
                             </div>
                           </div>
 
                           {/* Key Features */}
                           {app.features && app.features.length > 0 && (
-                            <div className="mb-12">
-                              <h3 className="text-3xl font-bold text-gray-900 mb-8 border-b-2 border-gray-200 pb-3">
+                            <div className="mb-8 md:mb-12">
+                              <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 md:mb-8 border-b-2 border-gray-200 pb-2 md:pb-3">
                                 Key Features
                               </h3>
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                                 {app.features.slice(0, 10).map((feature, featureIndex) => (
-                                  <div key={featureIndex} className="flex items-start space-x-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
-                                    <div className="w-3 h-3 bg-primary-500 rounded-full flex-shrink-0 mt-1"></div>
-                                    <span className="text-gray-700 text-base font-medium leading-relaxed">{feature}</span>
+                                  <div key={featureIndex} className="flex items-start space-x-3 md:space-x-4 p-3 md:p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
+                                    <div className="w-2 h-2 md:w-3 md:h-3 bg-primary-500 rounded-full flex-shrink-0 mt-1 md:mt-1"></div>
+                                    <span className="text-gray-700 text-sm md:text-base font-medium leading-relaxed">{feature}</span>
                                   </div>
                                 ))}
                               </div>
@@ -306,11 +305,11 @@ export default async function FeaturedPage() {
 
                           {/* Screenshots Gallery */}
                           {app.screenshots && app.screenshots.length > 0 && (
-                            <div className="mb-12">
-                              <h3 className="text-3xl font-bold text-gray-900 mb-8 border-b-2 border-gray-200 pb-3">
+                            <div className="mb-8 md:mb-12">
+                              <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 md:mb-8 border-b-2 border-gray-200 pb-2 md:pb-3">
                                 App Screenshots
                               </h3>
-                              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
                                 {app.screenshots.slice(0, 4).map((screenshot, screenshotIndex) => (
                                   <div key={screenshotIndex} className="aspect-[9/16] bg-gray-100 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300">
                                     <Image 
@@ -327,14 +326,14 @@ export default async function FeaturedPage() {
                           )}
 
                           {/* Editorial Verdict */}
-                          <div className="bg-gradient-to-r from-green-50 to-blue-50 border-2 border-green-200 rounded-2xl p-8 mb-8">
-                            <div className="flex items-start space-x-6">
-                              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                                <Award className="w-8 h-8 text-green-600" />
+                          <div className="bg-gradient-to-r from-green-50 to-blue-50 border-2 border-green-200 rounded-2xl p-6 md:p-8 mb-6 md:mb-8">
+                            <div className="flex flex-col sm:flex-row sm:items-start space-y-4 sm:space-y-0 sm:space-x-6">
+                              <div className="w-12 h-12 md:w-16 md:h-16 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mx-auto sm:mx-0">
+                                <Award className="w-6 h-6 md:w-8 md:h-8 text-green-600" />
                               </div>
-                              <div>
-                                <h4 className="text-2xl font-bold text-gray-900 mb-4">Editorial Verdict</h4>
-                                <p className="text-gray-700 leading-relaxed text-lg">
+                              <div className="text-center sm:text-left">
+                                <h4 className="text-xl md:text-2xl font-bold text-gray-900 mb-3 md:mb-4">Editorial Verdict</h4>
+                                <p className="text-gray-700 leading-relaxed text-base md:text-lg">
                                   {app.name} stands out as an exceptional example of mobile app design and functionality. 
                                   With its impressive user ratings and innovative features, it represents the gold standard 
                                   for apps in the {app.category} category.
@@ -448,28 +447,30 @@ export default async function FeaturedPage() {
                     </div>
                     
                     {/* Article Footer */}
-                    <footer className="bg-gray-50 border-t border-gray-200 px-12 py-8">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-6">
-                          <div className="flex items-center space-x-2">
+                    <footer className="bg-gray-50 border-t border-gray-200 px-4 md:px-12 py-6 md:py-8">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center space-y-3 sm:space-y-0 sm:space-x-6">
+                          <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-2">
                             <span className="text-sm text-gray-600">Share this review:</span>
-                            <button className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors">
-                              <span className="text-sm font-medium">Twitter</span>
-                            </button>
-                            <button className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors">
-                              <span className="text-sm font-medium">Facebook</span>
-                            </button>
+                            <div className="flex space-x-2">
+                              <button className="px-3 py-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors">
+                                <span className="text-sm font-medium">Twitter</span>
+                              </button>
+                              <button className="px-3 py-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors">
+                                <span className="text-sm font-medium">Facebook</span>
+                              </button>
+                            </div>
                           </div>
                         </div>
-                        <div className="flex items-center space-x-4">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center space-y-3 sm:space-y-0 sm:space-x-4">
                           <Link 
                             href={`/app/${app.id}`}
-                            className="btn-primary flex items-center space-x-2"
+                            className="btn-primary flex items-center justify-center space-x-2"
                           >
                             <span>View Full Details</span>
                             <ArrowRight className="w-4 h-4" />
                           </Link>
-                          <button className="btn-secondary flex items-center space-x-2">
+                          <button className="btn-secondary flex items-center justify-center space-x-2">
                             <span>Download</span>
                             <ExternalLink className="w-4 h-4" />
                           </button>
@@ -482,17 +483,17 @@ export default async function FeaturedPage() {
             </div>
 
             {/* Editorial Insight */}
-            <article className="mt-20 pt-16 border-t-2 border-gray-200">
-              <div className="bg-gradient-to-r from-gray-50 to-white border-l-4 border-primary-500 pl-8 pr-8 py-8 rounded-r-lg">
-                <div className="flex items-start space-x-4 mb-6">
+            <article className="mt-16 md:mt-20 pt-12 md:pt-16 border-t-2 border-gray-200">
+              <div className="bg-gradient-to-r from-gray-50 to-white border-l-4 border-primary-500 pl-4 md:pl-8 pr-4 md:pr-8 py-6 md:py-8 rounded-r-lg">
+                <div className="flex flex-col sm:flex-row sm:items-start space-y-4 sm:space-y-0 sm:space-x-4 mb-6">
                   <div className="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0">
                     <Sparkles className="w-6 h-6 text-primary-600" />
                   </div>
                   <div>
-                    <h2 className="text-3xl font-bold text-gray-900 mb-2 leading-tight">
+                    <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 leading-tight">
                       {editorialSections[1]?.title}
                     </h2>
-                    <div className="flex items-center space-x-4 text-sm text-gray-500">
+                    <div className="flex flex-wrap items-center gap-2 md:gap-4 text-sm text-gray-500">
                       <span>Editorial Analysis</span>
                       <span>•</span>
                       <span>{new Date().toLocaleDateString('en-US', { 
@@ -513,8 +514,8 @@ export default async function FeaturedPage() {
           </div>
 
           {/* Main Sidebar */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-8 space-y-8">
+          <div className="lg:col-span-1 mt-8 lg:mt-0">
+            <div className="lg:sticky lg:top-8 space-y-6 md:space-y-8">
               {/* Newsletter Signup */}
               <div className="bg-gradient-to-br from-primary-500 to-purple-600 rounded-xl p-6 text-white shadow-lg">
                 <div className="flex items-center space-x-3 mb-4">
