@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { Category } from '@/lib/mockData'
+import { Category } from '@/db/schema'
 
 interface CategorySearchBarProps {
   categories: Category[]

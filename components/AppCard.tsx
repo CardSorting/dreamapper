@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { Star, Download, Heart, Share2 } from 'lucide-react'
-import { App } from '@/lib/mockData'
+import { App } from '@/db/schema'
 import { AppIcon } from '@/lib/iconUtils'
 
 interface AppCardProps {

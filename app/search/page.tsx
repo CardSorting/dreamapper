@@ -4,7 +4,7 @@ import SearchBar from '@/components/SearchBar'
 import FilterBar from '@/components/FilterBar'
 import LoadingSkeleton from '@/components/LoadingSkeleton'
 import { searchApps } from '@/lib/api'
-import { App } from '@/lib/mockData'
+import { App } from '@/db/schema'
 
 interface SearchPageProps {
   searchParams: {

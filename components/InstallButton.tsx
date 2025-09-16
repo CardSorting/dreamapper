@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Download, Check, X, AlertCircle } from 'lucide-react'
-import { App } from '@/lib/mockData'
+import { App } from '@/db/schema'
 import AppInstallation from './AppInstallation'
 
 interface InstallButtonProps {

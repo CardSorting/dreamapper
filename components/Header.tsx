@@ -2,13 +2,15 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Search, Menu, X, Smartphone, Laptop, Tablet, User } from 'lucide-react'
+import { useSession, signOut } from 'next-auth/react'
+import { Search, Menu, X, Smartphone, Laptop, Tablet, User, LogOut } from 'lucide-react'
 import SearchBar from './SearchBar'
 import NotificationBell from './NotificationBell'
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const { data: session, status } = useSession()
 
   const categories = [
     { name: 'Games', icon: '🎮' },
@@ -61,13 +63,40 @@ export default function Header() {
 
           {/* Right Side Actions */}
           <div className="hidden lg:flex items-center space-x-4">
-            <NotificationBell />
-            <Link 
-              href="/profile" 
-              className="p-2 text-gray-600 hover:text-primary-600 transition-colors"
-            >
-              <User className="w-5 h-5" />
-            </Link>
+            {session ? (
+              <>
+                <NotificationBell />
+                <Link 
+                  href="/profile" 
+                  className="flex items-center space-x-2 p-2 text-gray-600 hover:text-primary-600 transition-colors"
+                >
+                  {session.user?.image ? (
+                    <img 
+                      src={session.user.image} 
+                      alt={session.user.name || 'User'} 
+                      className="w-6 h-6 rounded-full"
+                    />
+                  ) : (
+                    <User className="w-5 h-5" />
+                  )}
+                  <span className="text-sm font-medium">{session.user?.name}</span>
+                </Link>
+                <button
+                  onClick={() => signOut()}
+                  className="p-2 text-gray-600 hover:text-red-600 transition-colors"
+                  title="Sign out"
+                >
+                  <LogOut className="w-5 h-5" />
+                </button>
+              </>
+            ) : (
+              <Link 
+                href="/auth/signin" 
+                className="btn-primary"
+              >
+                Sign In
+              </Link>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -106,6 +135,48 @@ export default function Header() {
                   Analytics
                 </Link>
               </nav>
+
+              {/* Mobile Authentication */}
+              <div className="pt-4 border-t border-gray-200">
+                {session ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                      {session.user?.image ? (
+                        <img 
+                          src={session.user.image} 
+                          alt={session.user.name || 'User'} 
+                          className="w-8 h-8 rounded-full"
+                        />
+                      ) : (
+                        <User className="w-8 h-8 text-gray-400" />
+                      )}
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-gray-900">{session.user?.name}</p>
+                        <p className="text-xs text-gray-500">{session.user?.email}</p>
+                      </div>
+                    </div>
+                    <Link 
+                      href="/profile" 
+                      className="block py-2 text-gray-700 hover:text-primary-600 font-medium"
+                    >
+                      Profile
+                    </Link>
+                    <button
+                      onClick={() => signOut()}
+                      className="block w-full text-left py-2 text-red-600 hover:text-red-700 font-medium"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                ) : (
+                  <Link 
+                    href="/auth/signin" 
+                    className="block w-full text-center py-2 px-4 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+                  >
+                    Sign In
+                  </Link>
+                )}
+              </div>
 
               {/* Mobile Categories */}
               <div className="pt-4 border-t border-gray-200">

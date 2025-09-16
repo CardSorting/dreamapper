@@ -1,15 +1,67 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useSession, signOut } from 'next-auth/react'
 import { User, Download, Heart, CreditCard, Bell, Settings, LogOut, Edit3 } from 'lucide-react'
-import { currentUser, userDownloads, userPurchases, userNotifications } from '@/lib/userData'
-import { apps } from '@/lib/mockData'
+import { App } from '@/db/schema'
+import { getApps } from '@/lib/clientApi'
 
 export default function UserProfile() {
+  const { data: session, status } = useSession()
   const [activeTab, setActiveTab] = useState<'profile' | 'downloads' | 'purchases' | 'wishlist' | 'notifications'>('profile')
-  const [notifications, setNotifications] = useState(userNotifications)
+  const [notifications, setNotifications] = useState<any[]>([])
+  const [apps, setApps] = useState<App[]>([])
+  const [userData, setUserData] = useState<any>(null)
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const allApps = await getApps()
+        setApps(allApps)
+        
+        // Fetch user data from API
+        const response = await fetch('/api/user')
+        if (response.ok) {
+          const data = await response.json()
+          setUserData(data.user)
+          setNotifications(data.notifications || [])
+        }
+      } catch (error) {
+        console.error('Failed to fetch data:', error)
+      }
+    }
+    
+    if (session) {
+      fetchData()
+    }
+  }, [session])
+
+  if (status === 'loading') {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!session) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Please sign in</h2>
+          <p className="text-gray-600 mb-6">You need to be signed in to view your profile.</p>
+          <Link href="/auth/signin" className="btn-primary">
+            Sign In
+          </Link>
+        </div>
+      </div>
+    )
+  }
 
   const markNotificationAsRead = (notificationId: string) => {
     setNotifications(prev => 
@@ -33,28 +85,34 @@ export default function UserProfile() {
               {/* User Info */}
               <div className="text-center mb-6">
                 <div className="relative w-20 h-20 mx-auto mb-4">
-                  <Image
-                    src={currentUser.avatar}
-                    alt={currentUser.name}
-                    fill
-                    className="rounded-full object-cover"
-                  />
+                  {session.user?.image ? (
+                    <Image
+                      src={session.user.image}
+                      alt={session.user.name || 'User'}
+                      fill
+                      className="rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center">
+                      <User className="w-10 h-10 text-gray-600" />
+                    </div>
+                  )}
                 </div>
-                <h2 className="text-xl font-bold text-gray-900">{currentUser.name}</h2>
-                <p className="text-gray-600">{currentUser.email}</p>
+                <h2 className="text-xl font-bold text-gray-900">{session.user?.name || 'User'}</h2>
+                <p className="text-gray-600">{session.user?.email}</p>
                 <p className="text-sm text-gray-500 mt-1">
-                  Member since {new Date(currentUser.joinDate).toLocaleDateString()}
+                  Member since {userData?.createdAt ? new Date(userData.createdAt).toLocaleDateString() : 'Recently'}
                 </p>
               </div>
 
               {/* Stats */}
               <div className="grid grid-cols-2 gap-4 mb-6">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-primary-600">{currentUser.totalDownloads}</div>
+                  <div className="text-2xl font-bold text-primary-600">{userData?.totalDownloads || 0}</div>
                   <div className="text-sm text-gray-600">Downloads</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-primary-600">{currentUser.purchases.length}</div>
+                  <div className="text-2xl font-bold text-primary-600">{userData?.purchases?.length || 0}</div>
                   <div className="text-sm text-gray-600">Purchases</div>
                 </div>
               </div>
@@ -119,7 +177,10 @@ export default function UserProfile() {
                   <Settings className="w-5 h-5" />
                   <span>Settings</span>
                 </button>
-                <button className="w-full flex items-center space-x-3 px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-2">
+                <button 
+                  onClick={() => signOut()}
+                  className="w-full flex items-center space-x-3 px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-2"
+                >
                   <LogOut className="w-5 h-5" />
                   <span>Sign Out</span>
                 </button>
@@ -144,7 +205,7 @@ export default function UserProfile() {
                       <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
                       <input
                         type="text"
-                        value={currentUser.name}
+                        value={session.user?.name || ''}
                         className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                         readOnly
                       />
@@ -153,7 +214,7 @@ export default function UserProfile() {
                       <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
                       <input
                         type="email"
-                        value={currentUser.email}
+                        value={session.user?.email || ''}
                         className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                         readOnly
                       />
@@ -170,7 +231,7 @@ export default function UserProfile() {
                         <div className="text-sm text-gray-600">Receive notifications about app updates and new releases</div>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" checked={currentUser.preferences.notifications} className="sr-only peer" />
+                        <input type="checkbox" checked={userData?.preferences?.notifications || false} className="sr-only peer" />
                         <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                       </label>
                     </div>
@@ -180,7 +241,7 @@ export default function UserProfile() {
                         <div className="text-sm text-gray-600">Receive email notifications about your account</div>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" checked={currentUser.preferences.emailUpdates} className="sr-only peer" />
+                        <input type="checkbox" checked={userData?.preferences?.emailUpdates || false} className="sr-only peer" />
                         <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                       </label>
                     </div>
@@ -194,7 +255,7 @@ export default function UserProfile() {
                 <div className="card p-6">
                   <h3 className="text-lg font-bold text-gray-900 mb-4">Downloaded Apps</h3>
                   <div className="space-y-4">
-                    {userDownloads.map((download) => {
+                    {userData?.downloads?.map((download: any) => {
                       const app = getAppById(download.appId)
                       if (!app) return null
                       
@@ -232,7 +293,7 @@ export default function UserProfile() {
                 <div className="card p-6">
                   <h3 className="text-lg font-bold text-gray-900 mb-4">Purchase History</h3>
                   <div className="space-y-4">
-                    {userPurchases.map((purchase) => {
+                    {userData?.purchases?.map((purchase: any) => {
                       const app = getAppById(purchase.appId)
                       if (!app) return null
                       
@@ -270,7 +331,7 @@ export default function UserProfile() {
                 <div className="card p-6">
                   <h3 className="text-lg font-bold text-gray-900 mb-4">Wishlist</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {currentUser.wishlist.map((appId) => {
+                    {userData?.wishlist?.map((appId: any) => {
                       const app = getAppById(appId)
                       if (!app) return null
                       

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Download, Check, X, AlertCircle, Smartphone, Tablet, Laptop } from 'lucide-react'
-import { App } from '@/lib/mockData'
+import { App } from '@/db/schema'
 
 interface AppInstallationProps {
   app: App

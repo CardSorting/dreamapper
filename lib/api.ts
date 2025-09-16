@@ -1,6 +1,5 @@
-import { App, Category, Review } from './mockData'
 import { db } from '@/db'
-import { apps, categories, reviews } from '@/db/schema'
+import { apps, categories, reviews, App, Category, Review } from '@/db/schema'
 import { eq, like, desc, and, or, ne, inArray, gte, lt, asc, count } from 'drizzle-orm'
 
 // During build time, use database directly

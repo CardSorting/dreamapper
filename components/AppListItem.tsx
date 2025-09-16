@@ -1,4 +1,4 @@
-import { App } from '@/lib/mockData'
+import { App } from '@/db/schema'
 import Link from 'next/link'
 import { Star, Download, DollarSign } from 'lucide-react'
 import { AppIcon } from '@/lib/iconUtils'

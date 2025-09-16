@@ -1,9 +1,10 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Star, Download } from 'lucide-react'
-import { featuredApps } from '@/lib/mockData'
+import { getApps } from '@/lib/api'
 
-export default function HeroSection() {
+export default async function HeroSection() {
+  const featuredApps = await getApps({ type: 'featured' })
   const featuredApp = featuredApps[0]
 
   return (

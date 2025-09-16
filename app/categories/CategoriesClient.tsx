@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import CategoryCard from '@/components/CategoryCard'
 import CategorySearchBar from '@/components/CategorySearchBar'
-import { Category } from '@/lib/mockData'
+import { Category } from '@/db/schema'
 
 interface CategoriesClientProps {
   popularCategories: (Category & { featuredApps?: any[] })[]

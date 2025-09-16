@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import FeaturedAppsCarousel from './FeaturedAppsCarousel'
-import { Category, App } from '@/lib/mockData'
+import { Category, App } from '@/db/schema'
 
 // Create a type that extends Category but overrides featuredApps
 type CategoryWithFeaturedApps = Omit<Category, 'featuredApps'> & {

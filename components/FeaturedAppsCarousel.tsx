@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react'
 import Link from 'next/link'
-import { App } from '@/lib/mockData'
+import { App } from '@/db/schema'
 
 interface FeaturedAppsCarouselProps {
   apps: App[]

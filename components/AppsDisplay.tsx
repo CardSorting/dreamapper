@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { App } from '@/lib/mockData'
+import { App } from '@/db/schema'
 import AppCard from './AppCard'
 import AppListItem from './AppListItem'
 
