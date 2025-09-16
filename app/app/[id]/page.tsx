@@ -33,56 +33,60 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
     }
 
     return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
       {/* Back Button */}
-      <div className="bg-white border-b border-gray-100">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div className="bg-white/80 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <Link 
             href="/" 
-            className="inline-flex items-center space-x-2 text-gray-500 hover:text-gray-700 transition-colors text-sm"
+            className="inline-flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-all duration-200 text-sm font-medium group"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back</span>
+            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-200" />
+            <span>Back to Home</span>
           </Link>
         </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="space-y-6">
-            {/* App Header - Simplified */}
-            <div className="flex items-start space-x-4 pb-6 border-b border-gray-100">
-              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex-shrink-0 shadow-sm">
-                <Image
-                  src={app.icon}
-                  alt={app.name}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-              
-              <div className="flex-1 min-w-0">
-                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-1 truncate">{app.name}</h1>
-                <p className="text-gray-600 mb-3 text-sm sm:text-base">{app.developer}</p>
-                
-                <div className="flex items-center space-x-3 mb-4">
-                  <div className="flex items-center space-x-1">
-                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                    <span className="font-semibold text-gray-900 text-sm sm:text-base">{formatRating(app.rating)}</span>
-                  </div>
-                  <span className="text-gray-400">•</span>
-                  <span className="text-gray-500 text-xs sm:text-sm">({formatReviewCount(app.reviewCount)} reviews)</span>
-                </div>
-
-                <div className="flex items-center space-x-3">
-                  <InstallButton 
-                    app={app}
+            {/* App Header - Enhanced */}
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+              <div className="flex items-start space-x-6">
+                <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden flex-shrink-0 shadow-lg ring-4 ring-white">
+                  <Image
+                    src={app.icon}
+                    alt={app.name}
+                    fill
+                    className="object-cover"
                   />
-                  <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors">
-                    <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </button>
-                  <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors">
-                    <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </button>
+                </div>
+                
+                <div className="flex-1 min-w-0">
+                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 truncate">{app.name}</h1>
+                  <p className="text-gray-600 mb-4 text-base sm:text-lg font-medium">{app.developer}</p>
+                  
+                  <div className="flex items-center space-x-4 mb-6">
+                    <div className="flex items-center space-x-2 bg-yellow-50 px-3 py-1.5 rounded-full">
+                      <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                      <span className="font-bold text-gray-900 text-base">{formatRating(app.rating)}</span>
+                    </div>
+                    <span className="text-gray-400">•</span>
+                    <span className="text-gray-500 text-sm">({formatReviewCount(app.reviewCount)} reviews)</span>
+                    <span className="text-gray-400">•</span>
+                    <span className="text-gray-500 text-sm">{app.category}</span>
+                  </div>
+
+                  <div className="flex items-center space-x-4">
+                    <InstallButton 
+                      app={app}
+                    />
+                    <button className="p-3 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all duration-200 group">
+                      <Share2 className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
+                    </button>
+                    <button className="p-3 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all duration-200 group">
+                      <Heart className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -92,65 +96,77 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
               <AppScreenshots screenshots={app.screenshots} appName={app.name} />
             </div>
 
-            {/* Description - Simplified */}
-            <div className="mb-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-3">About This App</h2>
-              <p className="text-gray-600 leading-relaxed text-sm">{app.longDescription}</p>
+            {/* Description - Enhanced */}
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                <div className="w-1 h-6 bg-blue-500 rounded-full mr-3"></div>
+                About This App
+              </h2>
+              <p className="text-gray-700 leading-relaxed text-base">{app.longDescription}</p>
             </div>
 
-            {/* Key Features - Simplified */}
+            {/* Key Features - Enhanced */}
             {app.features.length > 0 && (
-              <div className="mb-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-3">What's New</h2>
-                <ul className="space-y-2">
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                  <div className="w-1 h-6 bg-green-500 rounded-full mr-3"></div>
+                  What's New
+                </h2>
+                <ul className="space-y-3">
                   {app.features.slice(0, 3).map((feature, index) => (
-                    <li key={index} className="flex items-start space-x-2 text-sm text-gray-600">
-                      <div className="w-1.5 h-1.5 bg-gray-400 rounded-full mt-2 flex-shrink-0"></div>
-                      <span>{feature}</span>
+                    <li key={index} className="flex items-start space-x-3 text-gray-700">
+                      <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <span className="text-base">{feature}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             )}
 
-            {/* App Information - Moved from sidebar */}
-            <div className="mb-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-3">App Information</h2>
+            {/* App Information - Enhanced */}
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
+                <div className="w-1 h-6 bg-purple-500 rounded-full mr-3"></div>
+                App Information
+              </h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="bg-gray-50 rounded-lg p-3">
-                  <div className="text-xs text-gray-500 mb-1">Size</div>
-                  <div className="font-medium text-gray-900 text-sm">{app.size}</div>
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 hover:shadow-md transition-all duration-200 group">
+                  <div className="text-xs text-blue-600 font-medium mb-2 uppercase tracking-wide">Size</div>
+                  <div className="font-bold text-gray-900 text-lg group-hover:text-blue-700 transition-colors">{app.size}</div>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-3">
-                  <div className="text-xs text-gray-500 mb-1">Category</div>
-                  <div className="font-medium text-gray-900 text-sm">{app.category}</div>
+                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-4 hover:shadow-md transition-all duration-200 group">
+                  <div className="text-xs text-green-600 font-medium mb-2 uppercase tracking-wide">Category</div>
+                  <div className="font-bold text-gray-900 text-lg group-hover:text-green-700 transition-colors">{app.category}</div>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-3">
-                  <div className="text-xs text-gray-500 mb-1">Age Rating</div>
-                  <div className="font-medium text-gray-900 text-sm">{app.ageRating}</div>
+                <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-4 hover:shadow-md transition-all duration-200 group">
+                  <div className="text-xs text-orange-600 font-medium mb-2 uppercase tracking-wide">Age Rating</div>
+                  <div className="font-bold text-gray-900 text-lg group-hover:text-orange-700 transition-colors">{app.ageRating}</div>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-3">
-                  <div className="text-xs text-gray-500 mb-1">Version</div>
-                  <div className="font-medium text-gray-900 text-sm">{app.version}</div>
+                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-4 hover:shadow-md transition-all duration-200 group">
+                  <div className="text-xs text-purple-600 font-medium mb-2 uppercase tracking-wide">Version</div>
+                  <div className="font-bold text-gray-900 text-lg group-hover:text-purple-700 transition-colors">{app.version}</div>
                 </div>
               </div>
             </div>
 
-            {/* Reviews - Simplified */}
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-gray-900">Reviews & Ratings</h2>
-                <button className="text-sm text-blue-600 hover:text-blue-700 font-medium">
-                  See All
+            {/* Reviews - Enhanced */}
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-bold text-gray-900 flex items-center">
+                  <div className="w-1 h-6 bg-yellow-500 rounded-full mr-3"></div>
+                  Reviews & Ratings
+                </h2>
+                <button className="text-sm text-blue-600 hover:text-blue-700 font-medium px-4 py-2 rounded-lg hover:bg-blue-50 transition-all duration-200">
+                  See All Reviews
                 </button>
               </div>
               
               {appReviews.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-6">
                   {appReviews.slice(0, 2).map((review) => (
-                    <div key={review.id} className="border-b border-gray-100 pb-4 last:border-b-0">
-                      <div className="flex items-start space-x-3">
-                        <div className="relative w-8 h-8 rounded-full overflow-hidden bg-gray-200">
+                    <div key={review.id} className="bg-gray-50 rounded-xl p-4 hover:bg-gray-100 transition-all duration-200">
+                      <div className="flex items-start space-x-4">
+                        <div className="relative w-10 h-10 rounded-full overflow-hidden bg-gray-200 ring-2 ring-white shadow-sm">
                           <Image
                             src={review.userAvatar}
                             alt={review.userName}
@@ -159,13 +175,13 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center space-x-2 mb-1">
-                            <span className="font-medium text-gray-900 text-sm">{review.userName}</span>
+                          <div className="flex items-center space-x-3 mb-2">
+                            <span className="font-semibold text-gray-900 text-base">{review.userName}</span>
                             <div className="flex items-center space-x-1">
                               {[...Array(5)].map((_, i) => (
                                 <Star
                                   key={i}
-                                  className={`w-3 h-3 ${
+                                  className={`w-4 h-4 ${
                                     i < review.rating
                                       ? 'fill-yellow-400 text-yellow-400'
                                       : 'text-gray-300'
@@ -173,32 +189,36 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                                 />
                               ))}
                             </div>
+                            <span className="text-xs text-gray-500">{review.date}</span>
                           </div>
-                          <p className="text-gray-600 text-sm line-clamp-2">{review.content}</p>
+                          <p className="text-gray-700 text-sm leading-relaxed">{review.content}</p>
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-6">
-                  <div className="text-2xl mb-2">⭐</div>
-                  <p className="text-gray-500 text-sm mb-3">No reviews yet</p>
-                  <button className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+                <div className="text-center py-8">
+                  <div className="text-4xl mb-4">⭐</div>
+                  <p className="text-gray-500 text-base mb-4">No reviews yet</p>
+                  <button className="text-sm text-blue-600 hover:text-blue-700 font-medium px-6 py-2 rounded-lg border border-blue-200 hover:bg-blue-50 transition-all duration-200">
                     Be the first to review
                   </button>
                 </div>
               )}
             </div>
 
-            {/* Related Apps - Moved from sidebar */}
+            {/* Related Apps - Enhanced */}
             {relatedApps.length > 0 && (
-              <div className="mb-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">More from {app.category}</h2>
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
+                  <div className="w-1 h-6 bg-indigo-500 rounded-full mr-3"></div>
+                  More from {app.category}
+                </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {relatedApps.slice(0, 6).map((relatedApp) => (
-                    <div key={relatedApp.id} className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-100">
-                      <div className="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0">
+                    <div key={relatedApp.id} className="group flex items-center space-x-4 p-4 rounded-xl hover:bg-gray-50 transition-all duration-200 border border-gray-100 hover:border-gray-200 hover:shadow-sm">
+                      <div className="relative w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 shadow-sm group-hover:shadow-md transition-shadow duration-200">
                         <Image
                           src={relatedApp.icon}
                           alt={relatedApp.name}
@@ -207,11 +227,11 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-medium text-gray-900 text-sm truncate">{relatedApp.name}</h4>
-                        <p className="text-xs text-gray-500 truncate">{relatedApp.developer}</p>
-                        <div className="flex items-center space-x-1 mt-1">
+                        <h4 className="font-semibold text-gray-900 text-sm truncate group-hover:text-blue-600 transition-colors">{relatedApp.name}</h4>
+                        <p className="text-xs text-gray-500 truncate mt-1">{relatedApp.developer}</p>
+                        <div className="flex items-center space-x-1 mt-2">
                           <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                          <span className="text-xs text-gray-600">{relatedApp.rating.toFixed(1)}</span>
+                          <span className="text-xs text-gray-600 font-medium">{relatedApp.rating.toFixed(1)}</span>
                         </div>
                       </div>
                     </div>
