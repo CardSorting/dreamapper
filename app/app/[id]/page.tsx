@@ -12,14 +12,15 @@ import InstallButton from '@/components/InstallButton'
 import AppStoreStats from '@/components/AppStoreStats'
 
 interface AppDetailPageProps {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 export default async function AppDetailPage({ params }: AppDetailPageProps) {
   try {
-    const { app, reviews: appReviews, relatedApps } = await getApp(params.id)
+    const { id } = await params
+    const { app, reviews: appReviews, relatedApps } = await getApp(id)
 
     const formatRating = (rating: number) => {
       return rating.toFixed(1)

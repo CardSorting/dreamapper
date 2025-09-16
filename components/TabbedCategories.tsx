@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import FeaturedAppsCarousel from './FeaturedAppsCarousel'
 import { Category, App } from '@/db/schema'
 
@@ -102,9 +103,12 @@ export default function TabbedCategories({ categories }: TabbedCategoriesProps) 
                 <p className="text-gray-600 mb-6">
                   Check back soon for featured apps in this category
                 </p>
-                <button className="inline-flex items-center px-4 py-2 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors">
+                <Link 
+                  href={`/categories/${activeCategory.id}`}
+                  className="inline-flex items-center px-4 py-2 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors"
+                >
                   Browse All {activeCategory.name} Apps
-                </button>
+                </Link>
               </div>
             )}
 

@@ -5,9 +5,10 @@ import { eq, inArray, and, or, like, gte, lt, desc, asc, count } from 'drizzle-o
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || '12')
@@ -17,14 +18,14 @@ export async function GET(
     const subcategory = searchParams.get('subcategory')
     const search = searchParams.get('search')
 
-    const category = await db.select().from(categories).where(eq(categories.id, params.id)).limit(1)
+    const category = await db.select().from(categories).where(eq(categories.id, id)).limit(1)
     
     if (!category.length) {
       return NextResponse.json({ error: 'Category not found' }, { status: 404 })
     }
 
     // Build conditions for filtering
-    const conditions = [eq(apps.category, category[0].name)]
+    const conditions = [eq(apps.category, category[0]!.name)]
 
     // Price filter
     if (price) {
@@ -117,12 +118,12 @@ export async function GET(
     query = query.limit(limit).offset(offset) as any
 
     const categoryApps = await query
-    const featuredApps = await db.select().from(apps).where(inArray(apps.id, category[0].featuredApps))
+    const featuredApps = await db.select().from(apps).where(inArray(apps.id, category[0]!.featuredApps))
 
     const totalPages = Math.ceil(total / limit)
 
     return NextResponse.json({
-      category: category[0],
+      category: category[0]!,
       apps: categoryApps,
       featuredApps,
       pagination: {

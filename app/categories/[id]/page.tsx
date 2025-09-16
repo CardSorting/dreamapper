@@ -10,10 +10,10 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 
 interface CategoryPageProps {
-  params: {
+  params: Promise<{
     id: string
-  }
-  searchParams: {
+  }>
+  searchParams: Promise<{
     page?: string
     limit?: string
     price?: string
@@ -22,23 +22,25 @@ interface CategoryPageProps {
     subcategory?: string
     search?: string
     view?: string
-  }
+  }>
 }
 
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
   try {
-    const page = parseInt(searchParams.page || '1')
-    const limit = parseInt(searchParams.limit || '12')
+    const { id } = await params
+    const resolvedSearchParams = await searchParams
+    const page = parseInt(resolvedSearchParams.page || '1')
+    const limit = parseInt(resolvedSearchParams.limit || '12')
     
     const [categoryData, allCategories] = await Promise.all([
-      getCategory(params.id, {
+      getCategory(id, {
         page,
         limit,
-        price: searchParams.price,
-        rating: searchParams.rating,
-        sortBy: searchParams.sortBy,
-        subcategory: searchParams.subcategory,
-        search: searchParams.search
+        ...(resolvedSearchParams.price && { price: resolvedSearchParams.price }),
+        ...(resolvedSearchParams.rating && { rating: resolvedSearchParams.rating }),
+        ...(resolvedSearchParams.sortBy && { sortBy: resolvedSearchParams.sortBy }),
+        ...(resolvedSearchParams.subcategory && { subcategory: resolvedSearchParams.subcategory }),
+        ...(resolvedSearchParams.search && { search: resolvedSearchParams.search })
       }),
       getCategories()
     ])
@@ -65,9 +67,9 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                   <h1 className="text-3xl font-bold text-gray-900">{category.name}</h1>
                   <p className="text-gray-600">
                     {pagination.totalItems.toLocaleString()} apps available
-                    {searchParams.search && (
+                    {resolvedSearchParams.search && (
                       <span className="ml-2 text-primary-600">
-                        • Searching for "{searchParams.search}"
+                        • Searching for "{resolvedSearchParams.search}"
                       </span>
                     )}
                   </p>
@@ -83,7 +85,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         {/* Search Bar */}
         <div className="bg-white border-b border-gray-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <CategoryPageSearchBar categoryId={params.id} />
+            <CategoryPageSearchBar categoryId={id} />
           </div>
         </div>
 
@@ -113,15 +115,15 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                       'No apps found'
                     )}
                   </h2>
-                  {searchParams.search && (
+                  {resolvedSearchParams.search && (
                     <p className="text-sm text-gray-600 mt-1">
-                      Search results for "{searchParams.search}"
+                      Search results for "{resolvedSearchParams.search}"
                     </p>
                   )}
                 </div>
                 
                 {/* Sort Dropdown */}
-                <SortDropdown currentSort={searchParams.sortBy || 'popularity'} />
+                <SortDropdown currentSort={resolvedSearchParams.sortBy || 'popularity'} />
               </div>
 
               {/* Apps Display */}
@@ -144,14 +146,14 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                   <div className="text-6xl mb-4">{category.icon}</div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">No apps found</h2>
                   <p className="text-gray-600 mb-4">
-                    {searchParams.search 
-                      ? `No apps found matching "${searchParams.search}"`
+                    {resolvedSearchParams.search 
+                      ? `No apps found matching "${resolvedSearchParams.search}"`
                       : 'There are no apps in this category yet.'
                     }
                   </p>
-                  {searchParams.search && (
+                  {resolvedSearchParams.search && (
                     <Link
-                      href={`/categories/${params.id}`}
+                      href={`/categories/${id}`}
                       className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-primary-600 bg-primary-100 hover:bg-primary-200 transition-colors"
                     >
                       Clear search

@@ -100,6 +100,10 @@ export async function getApp(id: string): Promise<{
       }
       
       const app = appResult[0]
+      if (!app) {
+        throw new Error('App not found')
+      }
+      
       const appReviews = await db.select().from(reviews).where(eq(reviews.appId, id))
       const relatedApps = await db.select().from(apps)
         .where(and(
@@ -180,6 +184,9 @@ export async function getCategory(id: string, params?: {
       }
 
       const category = categoryResult[0]
+      if (!category) {
+        throw new Error('Category not found')
+      }
       
       // Build conditions for filtering
       const conditions = [eq(apps.category, category.name)]

@@ -6,6 +6,10 @@ import { getApps } from '@/lib/api'
 export default async function HeroSection() {
   const featuredApps = await getApps({ type: 'featured' })
   const featuredApp = featuredApps[0]
+  
+  if (!featuredApp) {
+    return null
+  }
 
   return (
     <section className="bg-gradient-to-br from-primary-50 to-primary-100 py-16">

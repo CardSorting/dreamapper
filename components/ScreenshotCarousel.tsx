@@ -121,7 +121,7 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
             {/* Main Image */}
             <div className="relative">
               <Image
-                src={screenshots[lightboxIndex]}
+                src={screenshots[lightboxIndex] || ''}
                 alt={`${appName} screenshot ${lightboxIndex + 1}`}
                 width={1200}
                 height={800}

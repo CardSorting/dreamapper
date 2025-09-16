@@ -274,13 +274,13 @@ export default function RankingChart({ topCharts, featuredApps, newReleases, def
           <div className="grid grid-cols-4 gap-6 text-center">
             <div>
               <div className="text-2xl font-bold text-gray-900">
-                {currentApps.length > 0 ? (currentApps[0].averageRating || currentApps[0].rating).toFixed(1) : '0.0'}
+                {currentApps.length > 0 ? (currentApps[0]?.averageRating || currentApps[0]?.rating || 0).toFixed(1) : '0.0'}
               </div>
               <div className="text-xs text-gray-600">Top Rating</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-gray-900">
-                {currentApps.length > 0 ? (currentApps[0].downloadCount?.toLocaleString() || currentApps[0].reviewCount.toLocaleString()) : '0'}
+                {currentApps.length > 0 ? (currentApps[0]?.downloadCount?.toLocaleString() || currentApps[0]?.reviewCount?.toLocaleString() || '0') : '0'}
               </div>
               <div className="text-xs text-gray-600">Most Downloads</div>
             </div>

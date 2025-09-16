@@ -5,25 +5,26 @@ import { eq, and, ne } from 'drizzle-orm'
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const app = await db.select().from(apps).where(eq(apps.id, params.id)).limit(1)
+    const { id } = await params
+    const app = await db.select().from(apps).where(eq(apps.id, id)).limit(1)
     
     if (!app.length) {
       return NextResponse.json({ error: 'App not found' }, { status: 404 })
     }
 
-    const appReviews = await db.select().from(reviews).where(eq(reviews.appId, params.id))
+    const appReviews = await db.select().from(reviews).where(eq(reviews.appId, id))
     const relatedApps = await db.select().from(apps)
       .where(and(
-        eq(apps.category, app[0].category),
-        ne(apps.id, params.id)
+        eq(apps.category, app[0]!.category),
+        ne(apps.id, id)
       ))
       .limit(4)
 
     return NextResponse.json({
-      app: app[0],
+      app: app[0]!,
       reviews: appReviews,
       relatedApps
     })

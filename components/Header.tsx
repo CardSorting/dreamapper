@@ -40,9 +40,53 @@ export default function Header() {
             <Link href="/" className="text-gray-700 hover:text-primary-600 font-medium">
               Home
             </Link>
-            <Link href="/categories" className="text-gray-700 hover:text-primary-600 font-medium">
-              Categories
-            </Link>
+            <div className="relative group">
+              <Link href="/categories" className="text-gray-700 hover:text-primary-600 font-medium flex items-center">
+                Categories
+                <svg className="ml-1 w-4 h-4 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </Link>
+              
+              {/* Mega Menu */}
+              <div className="absolute top-full left-0 w-screen max-w-4xl bg-white border border-gray-200 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 mt-2">
+                <div className="p-6">
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    {categories.map((category) => (
+                      <Link
+                        key={category.name}
+                        href={`/categories/${category.name.toLowerCase()}`}
+                        className="group flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors"
+                      >
+                        <div className="text-2xl group-hover:scale-110 transition-transform">
+                          {category.icon}
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
+                            {category.name}
+                          </h3>
+                          <p className="text-sm text-gray-500">
+                            Browse apps
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                  
+                  <div className="mt-6 pt-6 border-t border-gray-200">
+                    <Link 
+                      href="/categories" 
+                      className="inline-flex items-center text-primary-600 hover:text-primary-700 font-medium"
+                    >
+                      View All Categories
+                      <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
             <Link href="/featured" className="text-gray-700 hover:text-primary-600 font-medium">
               Featured
             </Link>

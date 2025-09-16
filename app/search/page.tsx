@@ -7,17 +7,18 @@ import { searchApps } from '@/lib/api'
 import { App } from '@/db/schema'
 
 interface SearchPageProps {
-  searchParams: {
+  searchParams: Promise<{
     q?: string
     category?: string
     price?: string
     rating?: string
     sortBy?: string
-  }
+  }>
 }
 
 async function SearchResults({ searchParams }: { searchParams: SearchPageProps['searchParams'] }) {
-  if (!searchParams.q) {
+  const resolvedSearchParams = await searchParams
+  if (!resolvedSearchParams.q) {
     return (
       <div className="text-center py-12">
         <div className="text-6xl mb-4">🔍</div>
@@ -31,11 +32,11 @@ async function SearchResults({ searchParams }: { searchParams: SearchPageProps['
 
   try {
     const { results, total, query } = await searchApps({
-      q: searchParams.q,
-      category: searchParams.category,
-      price: searchParams.price,
-      rating: searchParams.rating,
-      sortBy: searchParams.sortBy
+      q: resolvedSearchParams.q,
+      ...(resolvedSearchParams.category && { category: resolvedSearchParams.category }),
+      ...(resolvedSearchParams.price && { price: resolvedSearchParams.price }),
+      ...(resolvedSearchParams.rating && { rating: resolvedSearchParams.rating }),
+      ...(resolvedSearchParams.sortBy && { sortBy: resolvedSearchParams.sortBy })
     })
 
     if (results.length === 0) {

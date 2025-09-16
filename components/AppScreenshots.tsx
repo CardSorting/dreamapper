@@ -45,7 +45,7 @@ export default function AppScreenshots({ screenshots, appName }: AppScreenshotsP
             onClick={() => openModal(selectedIndex)}
           >
             <Image
-              src={screenshots[selectedIndex]}
+              src={screenshots[selectedIndex] || ''}
               alt={`${appName} screenshot ${selectedIndex + 1}`}
               fill
               className="object-cover group-hover:scale-105 transition-transform duration-200"
@@ -118,7 +118,7 @@ export default function AppScreenshots({ screenshots, appName }: AppScreenshotsP
 
             <div className="relative">
               <Image
-                src={screenshots[selectedIndex]}
+                src={screenshots[selectedIndex] || ''}
                 alt={`${appName} screenshot ${selectedIndex + 1}`}
                 width={800}
                 height={600}

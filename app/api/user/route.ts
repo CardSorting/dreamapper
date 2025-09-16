@@ -20,7 +20,7 @@ export async function GET() {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
 
-    const userId = user[0].id
+    const userId = user[0]!.id
 
     // Get user preferences
     const preferences = await db.select().from(userPreferences).where(eq(userPreferences.userId, userId)).limit(1)
@@ -36,7 +36,7 @@ export async function GET() {
 
     return NextResponse.json({
       user: {
-        ...user[0],
+        ...user[0]!,
         preferences: preferences[0] || { notifications: true, emailUpdates: true, darkMode: false },
         totalDownloads: downloads.length,
         purchases: purchases,
