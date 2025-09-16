@@ -19,15 +19,35 @@ export default function RankingChart({ topCharts, featuredApps, newReleases }: R
   const getRankingData = () => {
     switch (activeTab) {
       case 'popular':
-        return topCharts.slice(0, 10)
+        // Most popular based on popularity score and download count
+        return [...topCharts].sort((a, b) => {
+          const aScore = (a.popularityScore || 0) + (a.downloadCount || 0) / 1000000
+          const bScore = (b.popularityScore || 0) + (b.downloadCount || 0) / 1000000
+          return bScore - aScore
+        }).slice(0, 10)
       case 'rated':
-        return [...topCharts].sort((a, b) => (b.averageRating || b.rating) - (a.averageRating || a.rating)).slice(0, 10)
+        // Highest rated apps
+        return [...topCharts].sort((a, b) => {
+          const aRating = a.averageRating || a.rating
+          const bRating = b.averageRating || b.rating
+          if (aRating === bRating) {
+            return (b.ratingCount || b.reviewCount) - (a.ratingCount || a.reviewCount)
+          }
+          return bRating - aRating
+        }).slice(0, 10)
       case 'featured':
-        return featuredApps.slice(0, 10)
+        // Featured apps
+        return [...topCharts].filter(app => app.isFeatured).sort((a, b) => (b.popularityScore || 0) - (a.popularityScore || 0)).slice(0, 10)
       case 'new':
-        return newReleases.slice(0, 10)
+        // New releases
+        return [...topCharts].filter(app => app.isNewRelease).sort((a, b) => {
+          const aDate = new Date(a.releaseDate || a.createdAt)
+          const bDate = new Date(b.releaseDate || b.createdAt)
+          return bDate.getTime() - aDate.getTime()
+        }).slice(0, 10)
       case 'free':
-        return [...topCharts].filter(app => app.isFree).slice(0, 10)
+        // Best free apps
+        return [...topCharts].filter(app => app.isFree).sort((a, b) => (b.popularityScore || 0) - (a.popularityScore || 0)).slice(0, 10)
       default:
         return topCharts.slice(0, 10)
     }
