@@ -5,6 +5,7 @@ import CategoryPageSearchBar from '@/components/CategoryPageSearchBar'
 import SortDropdown from '@/components/SortDropdown'
 import ViewToggle from '@/components/ViewToggle'
 import AppsDisplay from '@/components/AppsDisplay'
+import Breadcrumb from '@/components/Breadcrumb'
 import { getCategory, getCategories } from '@/lib/api'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
@@ -52,12 +53,23 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         {/* Header */}
         <div className="bg-white border-b border-gray-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            {/* Enhanced Breadcrumbs */}
+            <Breadcrumb 
+              items={[
+                { label: 'Home', href: '/', icon: '🏠' },
+                { label: 'Categories', href: '/categories' },
+                { label: category.name, icon: category.icon, current: true }
+              ]}
+              className="mb-4"
+            />
+            
+            {/* Quick Back Button */}
             <Link 
               href="/categories" 
-              className="inline-flex items-center space-x-2 text-gray-600 hover:text-primary-600 transition-colors mb-4"
+              className="inline-flex items-center space-x-2 text-gray-600 hover:text-primary-600 transition-colors mb-4 text-sm"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Back to Categories</span>
+              <span>Back to All Categories</span>
             </Link>
             
             <div className="flex items-center justify-between">

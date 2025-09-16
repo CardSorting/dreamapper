@@ -1,4 +1,5 @@
 import TabbedCategories from '@/components/TabbedCategories'
+import Breadcrumb from '@/components/Breadcrumb'
 import { getCategories, getApps } from '@/lib/api'
 import { Category, App } from '@/db/schema'
 
@@ -30,6 +31,18 @@ export default async function CategoriesPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* Breadcrumbs */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <Breadcrumb 
+            items={[
+              { label: 'Home', href: '/', icon: '🏠' },
+              { label: 'Categories', current: true }
+            ]}
+          />
+        </div>
+      </div>
+
       {/* Hero Section */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

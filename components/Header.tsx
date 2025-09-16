@@ -13,14 +13,14 @@ export default function Header() {
   const { data: session, status } = useSession()
 
   const categories = [
-    { name: 'Games', icon: '🎮' },
-    { name: 'Productivity', icon: '📊' },
-    { name: 'Photo & Video', icon: '📸' },
-    { name: 'Social', icon: '👥' },
-    { name: 'Education', icon: '📚' },
-    { name: 'Health', icon: '💪' },
-    { name: 'Music', icon: '🎵' },
-    { name: 'News', icon: '📰' },
+    { id: 'games', name: 'Games', icon: '🎮' },
+    { id: 'productivity', name: 'Productivity', icon: '📊' },
+    { id: 'photo-video', name: 'Photo & Video', icon: '📸' },
+    { id: 'social', name: 'Social', icon: '👥' },
+    { id: 'education', name: 'Education', icon: '📚' },
+    { id: 'health', name: 'Health', icon: '💪' },
+    { id: 'music', name: 'Music', icon: '🎵' },
+    { id: 'news', name: 'News', icon: '📰' },
   ]
 
   return (
@@ -55,7 +55,7 @@ export default function Header() {
                     {categories.map((category) => (
                       <Link
                         key={category.name}
-                        href={`/categories/${category.name.toLowerCase()}`}
+                        href={`/categories/${category.id}`}
                         className="group flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors"
                       >
                         <div className="text-2xl group-hover:scale-110 transition-transform">
@@ -229,7 +229,7 @@ export default function Header() {
                   {categories.map((category) => (
                     <Link
                       key={category.name}
-                      href={`/categories/${category.name.toLowerCase()}`}
+                      href={`/categories/${category.id}`}
                       className="flex items-center space-x-2 py-2 px-3 rounded-lg hover:bg-gray-100 transition-colors"
                     >
                       <span>{category.icon}</span>
