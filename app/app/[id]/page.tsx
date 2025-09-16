@@ -5,6 +5,8 @@ import { Star, Download, Share2, Heart, ArrowLeft, Shield, Clock, HardDrive } fr
 import { getApp } from '@/lib/api'
 import AppCard from '@/components/AppCard'
 import AppScreenshots from '@/components/AppScreenshots'
+import AppBackgroundSlider from '@/components/AppBackgroundSlider'
+import ScreenshotCarousel from '@/components/ScreenshotCarousel'
 import ReviewForm from '@/components/ReviewForm'
 import InstallButton from '@/components/InstallButton'
 import AppStoreStats from '@/components/AppStoreStats'
@@ -49,52 +51,64 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="space-y-6">
-            {/* App Header - Enhanced */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
-              <div className="flex items-start space-x-6">
-                <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden flex-shrink-0 shadow-lg ring-4 ring-white">
-                  <Image
-                    src={app.icon}
-                    alt={app.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                
-                <div className="flex-1 min-w-0">
-                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 truncate">{app.name}</h1>
-                  <p className="text-gray-600 mb-4 text-base sm:text-lg font-medium">{app.developer}</p>
-                  
-                  <div className="flex items-center space-x-4 mb-6">
-                    <div className="flex items-center space-x-2 bg-yellow-50 px-3 py-1.5 rounded-full">
-                      <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                      <span className="font-bold text-gray-900 text-base">{formatRating(app.rating)}</span>
+            {/* App Header with Background Slider */}
+            <div className="relative rounded-2xl shadow-xl overflow-hidden mb-8">
+              {/* Background Screenshot Slider */}
+              <AppBackgroundSlider screenshots={app.screenshots} appName={app.name} />
+              
+              {/* App Info Overlay */}
+              <div className="absolute inset-0 flex items-end">
+                <div className="w-full p-6 lg:p-8">
+                  <div className="flex items-end space-x-6">
+                    {/* App Icon */}
+                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-3xl overflow-hidden flex-shrink-0 shadow-2xl ring-4 ring-white/20 backdrop-blur-sm">
+                      <Image
+                        src={app.icon}
+                        alt={app.name}
+                        fill
+                        className="object-cover"
+                      />
                     </div>
-                    <span className="text-gray-400">•</span>
-                    <span className="text-gray-500 text-sm">({formatReviewCount(app.reviewCount)} reviews)</span>
-                    <span className="text-gray-400">•</span>
-                    <span className="text-gray-500 text-sm">{app.category}</span>
-                  </div>
+                    
+                    {/* App Details */}
+                    <div className="flex-1 min-w-0 text-white">
+                      <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-2 truncate drop-shadow-lg">
+                        {app.name}
+                      </h1>
+                      <p className="text-white/90 mb-4 text-lg sm:text-xl font-medium drop-shadow-md">
+                        {app.developer}
+                      </p>
+                      
+                      <div className="flex items-center space-x-4 mb-6">
+                        <div className="flex items-center space-x-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">
+                          <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                          <span className="font-bold text-white text-lg">{formatRating(app.rating)}</span>
+                        </div>
+                        <span className="text-white/70">•</span>
+                        <span className="text-white/80 text-sm">({formatReviewCount(app.reviewCount)} reviews)</span>
+                        <span className="text-white/70">•</span>
+                        <span className="text-white/80 text-sm">{app.category}</span>
+                      </div>
 
-                  <div className="flex items-center space-x-4">
-                    <InstallButton 
-                      app={app}
-                    />
-                    <button className="p-3 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all duration-200 group">
-                      <Share2 className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
-                    </button>
-                    <button className="p-3 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all duration-200 group">
-                      <Heart className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
-                    </button>
+                      <div className="flex items-center space-x-4">
+                        <InstallButton 
+                          app={app}
+                        />
+                        <button className="p-3 text-white/80 hover:text-white hover:bg-white/20 rounded-xl transition-all duration-200 group backdrop-blur-sm">
+                          <Share2 className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
+                        </button>
+                        <button className="p-3 text-white/80 hover:text-white hover:bg-white/20 rounded-xl transition-all duration-200 group backdrop-blur-sm">
+                          <Heart className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Screenshots - More prominent */}
-            <div className="mb-6">
-              <AppScreenshots screenshots={app.screenshots} appName={app.name} />
-            </div>
+            {/* Screenshot Carousel */}
+            <ScreenshotCarousel screenshots={app.screenshots} appName={app.name} />
 
             {/* Description - Enhanced */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">

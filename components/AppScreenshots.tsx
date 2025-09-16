@@ -32,7 +32,7 @@ export default function AppScreenshots({ screenshots, appName }: AppScreenshotsP
 
   return (
     <>
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <div className="w-full">
         <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
           <div className="w-1 h-6 bg-emerald-500 rounded-full mr-3"></div>
           Screenshots
@@ -41,7 +41,7 @@ export default function AppScreenshots({ screenshots, appName }: AppScreenshotsP
         {/* Main Screenshot */}
         <div className="relative mb-6">
           <div 
-            className="relative aspect-[9/16] max-w-xs mx-auto sm:max-w-sm rounded-3xl overflow-hidden cursor-pointer group shadow-xl hover:shadow-2xl transition-all duration-300"
+            className="relative aspect-[9/16] max-w-xs mx-auto sm:max-w-sm lg:max-w-md rounded-3xl overflow-hidden cursor-pointer group shadow-xl hover:shadow-2xl transition-all duration-300"
             onClick={() => openModal(selectedIndex)}
           >
             <Image
@@ -82,12 +82,12 @@ export default function AppScreenshots({ screenshots, appName }: AppScreenshotsP
 
         {/* Thumbnail Strip */}
         {screenshots.length > 1 && (
-          <div className="flex space-x-4 overflow-x-auto pb-2 justify-center sm:justify-start">
+          <div className="flex space-x-4 overflow-x-auto pb-2 justify-center lg:justify-start">
             {screenshots.map((screenshot, index) => (
               <button
                 key={index}
                 onClick={() => setSelectedIndex(index)}
-                className={`relative w-14 h-24 sm:w-18 sm:h-32 rounded-2xl overflow-hidden flex-shrink-0 transition-all duration-300 ${
+                className={`relative w-16 h-28 sm:w-20 sm:h-36 lg:w-24 lg:h-40 rounded-2xl overflow-hidden flex-shrink-0 transition-all duration-300 ${
                   index === selectedIndex
                     ? 'ring-3 ring-emerald-500 scale-110 shadow-lg'
                     : 'hover:scale-105 hover:shadow-md'
