@@ -165,65 +165,121 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
             </div>
 
             {/* Description - Enhanced */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
-                <div className="w-1 h-6 bg-blue-500 rounded-full mr-3"></div>
-                About This App
-              </h2>
-              <p className="text-gray-700 leading-relaxed text-base">{app.longDescription}</p>
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-6">
+              <div className="flex items-start space-x-4 mb-6">
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center flex-shrink-0">
+                  <span className="text-white text-xl">📱</span>
+                </div>
+                <div className="flex-1">
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">About This App</h2>
+                  <p className="text-gray-600 text-sm">Discover what makes this app special</p>
+                </div>
+              </div>
+              <div className="prose prose-lg max-w-none">
+                <p className="text-gray-800 leading-relaxed text-lg font-medium">
+                  {app.longDescription}
+                </p>
+              </div>
             </div>
 
             {/* Key Features - Enhanced */}
             {app.features.length > 0 && (
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
-                <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
-                  <div className="w-1 h-6 bg-green-500 rounded-full mr-3"></div>
-                  What's New
-                </h2>
-                <ul className="space-y-3">
-                  {app.features.slice(0, 3).map((feature, index) => (
-                    <li key={index} className="flex items-start space-x-3 text-gray-700">
-                      <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
-                      <span className="text-base">{feature}</span>
-                    </li>
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-6">
+                <div className="flex items-start space-x-4 mb-6">
+                  <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center flex-shrink-0">
+                    <span className="text-white text-xl">✨</span>
+                  </div>
+                  <div className="flex-1">
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">What's New</h2>
+                    <p className="text-gray-600 text-sm">Latest features and improvements</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {app.features.slice(0, 6).map((feature, index) => (
+                    <div key={index} className="group p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl border border-green-100 hover:border-green-200 transition-all duration-200 hover:shadow-md">
+                      <div className="flex items-start space-x-3">
+                        <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <span className="text-white text-xs font-bold">{index + 1}</span>
+                        </div>
+                        <span className="text-gray-800 font-medium text-sm leading-relaxed">{feature}</span>
+                      </div>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
             )}
 
             {/* App Information - Enhanced */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
-                <div className="w-1 h-6 bg-purple-500 rounded-full mr-3"></div>
-                App Information
-              </h2>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 hover:shadow-md transition-all duration-200 group">
-                  <div className="text-xs text-blue-600 font-medium mb-2 uppercase tracking-wide">Size</div>
-                  <div className="font-bold text-gray-900 text-lg group-hover:text-blue-700 transition-colors">{app.size}</div>
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-6">
+              <div className="flex items-start space-x-4 mb-8">
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center flex-shrink-0">
+                  <span className="text-white text-xl">ℹ️</span>
                 </div>
-                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-4 hover:shadow-md transition-all duration-200 group">
-                  <div className="text-xs text-green-600 font-medium mb-2 uppercase tracking-wide">Category</div>
-                  <div className="font-bold text-gray-900 text-lg group-hover:text-green-700 transition-colors">{app.category}</div>
+                <div className="flex-1">
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">App Information</h2>
+                  <p className="text-gray-600 text-sm">Technical details and specifications</p>
                 </div>
-                <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-4 hover:shadow-md transition-all duration-200 group">
-                  <div className="text-xs text-orange-600 font-medium mb-2 uppercase tracking-wide">Age Rating</div>
-                  <div className="font-bold text-gray-900 text-lg group-hover:text-orange-700 transition-colors">{app.ageRating}</div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="group">
+                  <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 border border-blue-200 hover:border-blue-300">
+                    <div className="flex items-center space-x-3 mb-3">
+                      <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                        <span className="text-white text-sm">💾</span>
+                      </div>
+                      <div className="text-xs text-blue-600 font-semibold uppercase tracking-wide">Size</div>
+                    </div>
+                    <div className="font-bold text-gray-900 text-xl group-hover:text-blue-700 transition-colors">{app.size}</div>
+                  </div>
                 </div>
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-4 hover:shadow-md transition-all duration-200 group">
-                  <div className="text-xs text-purple-600 font-medium mb-2 uppercase tracking-wide">Version</div>
-                  <div className="font-bold text-gray-900 text-lg group-hover:text-purple-700 transition-colors">{app.version}</div>
+                <div className="group">
+                  <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 border border-green-200 hover:border-green-300">
+                    <div className="flex items-center space-x-3 mb-3">
+                      <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                        <span className="text-white text-sm">📂</span>
+                      </div>
+                      <div className="text-xs text-green-600 font-semibold uppercase tracking-wide">Category</div>
+                    </div>
+                    <div className="font-bold text-gray-900 text-xl group-hover:text-green-700 transition-colors">{app.category}</div>
+                  </div>
+                </div>
+                <div className="group">
+                  <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 border border-orange-200 hover:border-orange-300">
+                    <div className="flex items-center space-x-3 mb-3">
+                      <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
+                        <span className="text-white text-sm">👶</span>
+                      </div>
+                      <div className="text-xs text-orange-600 font-semibold uppercase tracking-wide">Age Rating</div>
+                    </div>
+                    <div className="font-bold text-gray-900 text-xl group-hover:text-orange-700 transition-colors">{app.ageRating}</div>
+                  </div>
+                </div>
+                <div className="group">
+                  <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 border border-purple-200 hover:border-purple-300">
+                    <div className="flex items-center space-x-3 mb-3">
+                      <div className="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center">
+                        <span className="text-white text-sm">🔢</span>
+                      </div>
+                      <div className="text-xs text-purple-600 font-semibold uppercase tracking-wide">Version</div>
+                    </div>
+                    <div className="font-bold text-gray-900 text-xl group-hover:text-purple-700 transition-colors">{app.version}</div>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Reviews - Enhanced */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-gray-900 flex items-center">
-                  <div className="w-1 h-6 bg-yellow-500 rounded-full mr-3"></div>
-                  Reviews & Ratings
-                </h2>
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-6">
+              <div className="flex items-center justify-between mb-8">
+                <div className="flex items-start space-x-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-2xl flex items-center justify-center flex-shrink-0">
+                    <span className="text-white text-xl">⭐</span>
+                  </div>
+                  <div className="flex-1">
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">Reviews & Ratings</h2>
+                    <p className="text-gray-600 text-sm">What users are saying about this app</p>
+                  </div>
+                </div>
                 <button className="text-sm text-blue-600 hover:text-blue-700 font-medium px-4 py-2 rounded-lg hover:bg-blue-50 transition-all duration-200">
                   See All Reviews
                 </button>
