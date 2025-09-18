@@ -50,8 +50,9 @@ export default function AIModelsClient() {
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
+  const [dataSource, setDataSource] = useState<'database' | 'civitai' | 'civitai-fallback'>('database')
 
-  const fetchModels = async (reset = false) => {
+  const fetchModels = async (reset = false, forceRefresh = false) => {
     try {
       if (reset) {
         setLoading(true)
@@ -69,6 +70,10 @@ export default function AIModelsClient() {
         _t: Date.now().toString() // Cache-busting timestamp
       })
 
+      if (forceRefresh) {
+        params.set('refresh', 'true')
+      }
+
       if (searchQuery) params.set('query', searchQuery)
       if (selectedType !== 'all') params.set('type', selectedType)
 
@@ -82,49 +87,61 @@ export default function AIModelsClient() {
 
       const data = await response.json()
       
+      // Track data source
+      const source = response.headers.get('X-Data-Source') as 'database' | 'civitai' | 'civitai-fallback' || 'database'
+      setDataSource(source)
+      
       if (data.items) {
-        // Convert CivitAI models to our app format
-        const convertedModels = data.items.map((model: any) => {
-          const latestVersion = model.modelVersions?.[0]
-          const imageOnlyItems = filterImageUrls(latestVersion?.images || [])
-          const primaryImage = imageOnlyItems.find((img: any) => !img.nsfw) || imageOnlyItems[0]
-          const screenshots = imageOnlyItems.filter((img: any) => !img.nsfw).map((img: any) => img.url) || []
-          
-          // Create AI metadata
-          const aiMetadata = {
-            modelType: model.type,
-            trainedWords: latestVersion?.trainedWords || [],
-            baseModel: 'Stable Diffusion',
-            civitaiId: model.id,
-            civitaiVersionId: latestVersion?.id,
-            downloadUrl: latestVersion?.downloadUrl,
-            originalDescription: model.description
-          }
+        let convertedModels
+        
+        // Handle different data sources
+        if (source === 'database') {
+          // Data is already in the correct format from database
+          convertedModels = data.items
+        } else {
+          // Convert CivitAI models to our app format
+          convertedModels = data.items.map((model: any) => {
+            const latestVersion = model.modelVersions?.[0]
+            const imageOnlyItems = filterImageUrls(latestVersion?.images || [])
+            const primaryImage = imageOnlyItems.find((img: any) => !img.nsfw) || imageOnlyItems[0]
+            const screenshots = imageOnlyItems.filter((img: any) => !img.nsfw).map((img: any) => img.url) || []
+            
+            // Create AI metadata
+            const aiMetadata = {
+              modelType: model.type,
+              trainedWords: latestVersion?.trainedWords || [],
+              baseModel: 'Stable Diffusion',
+              civitaiId: model.id,
+              civitaiVersionId: latestVersion?.id,
+              downloadUrl: latestVersion?.downloadUrl,
+              originalDescription: model.description
+            }
 
-          // Store metadata in longDescription
-          const longDescription = `${model.description || ''}\n\n<!-- AI_METADATA:${JSON.stringify(aiMetadata)} -->`
+            // Store metadata in longDescription
+            const longDescription = `${model.description || ''}\n\n<!-- AI_METADATA:${JSON.stringify(aiMetadata)} -->`
 
-          return {
-            id: model.id.toString(),
-            name: model.name,
-            creator: model.creator?.username || 'CivitAI Creator',
-            category: getCategoryFromType(model.type),
-            rating: model.stats?.rating || 0,
-            ratingCount: model.stats?.ratingCount || 0,
-            downloadCount: model.stats?.downloadCount || 0,
-            favoriteCount: model.stats?.favoriteCount || 0,
-            images: screenshots.length > 0 ? screenshots : [primaryImage?.url || '/placeholder-icon.png'],
-            description: `${model.type} • ${model.description?.replace(/<[^>]*>/g, '').substring(0, 150)}...` || '',
-            version: latestVersion?.name || '1.0',
-            size: formatFileSize(latestVersion?.files?.[0]?.sizeKb || 0),
-            tags: [...(model.tags || []), model.type],
-            modelType: model.type,
-            trainedWords: latestVersion?.trainedWords || [],
-            baseModel: 'Stable Diffusion',
-            civitaiId: model.id,
-            nsfw: model.nsfw || false
-          }
-        })
+            return {
+              id: model.id.toString(),
+              name: model.name,
+              creator: model.creator?.username || 'CivitAI Creator',
+              category: getCategoryFromType(model.type),
+              rating: model.stats?.rating || 0,
+              ratingCount: model.stats?.ratingCount || 0,
+              downloadCount: model.stats?.downloadCount || 0,
+              favoriteCount: model.stats?.favoriteCount || 0,
+              images: screenshots.length > 0 ? screenshots : [primaryImage?.url || '/placeholder-icon.png'],
+              description: `${model.type} • ${model.description?.replace(/<[^>]*>/g, '').substring(0, 150)}...` || '',
+              version: latestVersion?.name || '1.0',
+              size: formatFileSize(latestVersion?.files?.[0]?.sizeKb || 0),
+              tags: [...(model.tags || []), model.type],
+              modelType: model.type,
+              trainedWords: latestVersion?.trainedWords || [],
+              baseModel: 'Stable Diffusion',
+              civitaiId: model.id,
+              nsfw: model.nsfw || false
+            }
+          })
+        }
 
         if (reset) {
           setModels(convertedModels)
@@ -245,9 +262,22 @@ export default function AIModelsClient() {
         </form>
 
         <div className="flex items-center justify-between">
-          <p className="text-gray-600">
-            {models.length} models found
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="text-gray-600">
+              {models.length} models found
+            </p>
+            {dataSource && (
+              <span className={`text-xs px-2 py-1 rounded-full ${
+                dataSource === 'database' 
+                  ? 'bg-green-100 text-green-700' 
+                  : dataSource === 'civitai'
+                  ? 'bg-blue-100 text-blue-700'
+                  : 'bg-yellow-100 text-yellow-700'
+              }`}>
+                {dataSource === 'database' ? '📀 Cached' : dataSource === 'civitai' ? '🌐 Live' : '⚠️ Fallback'}
+              </span>
+            )}
+          </div>
 
           <div className="flex items-center gap-2">
             <button
