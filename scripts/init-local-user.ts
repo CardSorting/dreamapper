@@ -18,8 +18,8 @@ async function initializeLocalUser() {
   
   const newUser = await db.insert(users).values({
     id: userId,
-    name: 'Local User',
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face',
+    name: 'dreamer',
+    avatar: null,
   }).returning()
   
   console.log('Created local user:', newUser[0])

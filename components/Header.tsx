@@ -16,6 +16,41 @@ import {
   ChevronDown,
   Sparkles
 } from 'lucide-react'
+
+// SVG Bee Icon Component
+const BeeIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+  <svg 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    {/* Bee body */}
+    <ellipse cx="12" cy="14" rx="6" ry="8" fill="#F59E0B" stroke="#D97706" strokeWidth="1"/>
+    
+    {/* Bee stripes */}
+    <rect x="9" y="10" width="6" height="2" fill="#92400E" rx="1"/>
+    <rect x="9" y="13" width="6" height="2" fill="#92400E" rx="1"/>
+    <rect x="9" y="16" width="6" height="2" fill="#92400E" rx="1"/>
+    
+    {/* Bee head */}
+    <circle cx="12" cy="8" r="4" fill="#F59E0B" stroke="#D97706" strokeWidth="1"/>
+    
+    {/* Bee eyes */}
+    <circle cx="10.5" cy="7" r="1" fill="#1F2937"/>
+    <circle cx="13.5" cy="7" r="1" fill="#1F2937"/>
+    
+    {/* Bee antennae */}
+    <line x1="9" y1="5" x2="8" y2="3" stroke="#1F2937" strokeWidth="1.5" strokeLinecap="round"/>
+    <line x1="15" y1="5" x2="16" y2="3" stroke="#1F2937" strokeWidth="1.5" strokeLinecap="round"/>
+    <circle cx="8" cy="3" r="0.8" fill="#1F2937"/>
+    <circle cx="16" cy="3" r="0.8" fill="#1F2937"/>
+    
+    {/* Bee wings */}
+    <ellipse cx="8" cy="10" rx="2" ry="3" fill="#E5E7EB" fillOpacity="0.8" stroke="#9CA3AF" strokeWidth="0.5"/>
+    <ellipse cx="16" cy="10" rx="2" ry="3" fill="#E5E7EB" fillOpacity="0.8" stroke="#9CA3AF" strokeWidth="0.5"/>
+  </svg>
+)
 import SearchBar from './SearchBar'
 import NotificationBell from './NotificationBell'
 
@@ -182,14 +217,14 @@ export default function Header() {
                         />
                       ) : (
                         <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
-                          <User className="w-4 h-4 text-white" />
+                          <BeeIcon className="w-4 h-4 text-white" />
                         </div>
                       )}
                       <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-400 border-2 border-white rounded-full"></div>
                     </div>
                     <div className="flex flex-col items-start">
                       <span className="text-sm font-medium text-gray-900">
-                        {session.user?.name || 'User'}
+                        {session.user?.name || 'dreamer'}
                       </span>
                       <span className="text-xs text-gray-500">Pro Member</span>
                     </div>
@@ -209,12 +244,12 @@ export default function Header() {
                             />
                           ) : (
                             <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
-                              <User className="w-5 h-5 text-white" />
+                              <BeeIcon className="w-5 h-5 text-white" />
                             </div>
                           )}
                           <div>
                             <p className="text-sm font-medium text-gray-900">
-                              {session.user?.name || 'User'}
+                              {session.user?.name || 'dreamer'}
                             </p>
                             <p className="text-xs text-gray-500">
                               Local User
@@ -325,12 +360,12 @@ export default function Header() {
                     />
                   ) : (
                     <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
-                      <User className="w-5 h-5 text-white" />
+                      <BeeIcon className="w-5 h-5 text-white" />
                     </div>
                   )}
                   <div className="flex-1">
                     <p className="text-sm font-medium text-gray-900">
-                      {session.user?.name || 'User'}
+                      {session.user?.name || 'dreamer'}
                     </p>
                     <p className="text-xs text-gray-500">Pro Member</p>
                   </div>

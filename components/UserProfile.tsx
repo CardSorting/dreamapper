@@ -26,6 +26,41 @@ import {
   List
 } from 'lucide-react'
 
+// SVG Bee Icon Component
+const BeeIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+  <svg 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    {/* Bee body */}
+    <ellipse cx="12" cy="14" rx="6" ry="8" fill="#F59E0B" stroke="#D97706" strokeWidth="1"/>
+    
+    {/* Bee stripes */}
+    <rect x="9" y="10" width="6" height="2" fill="#92400E" rx="1"/>
+    <rect x="9" y="13" width="6" height="2" fill="#92400E" rx="1"/>
+    <rect x="9" y="16" width="6" height="2" fill="#92400E" rx="1"/>
+    
+    {/* Bee head */}
+    <circle cx="12" cy="8" r="4" fill="#F59E0B" stroke="#D97706" strokeWidth="1"/>
+    
+    {/* Bee eyes */}
+    <circle cx="10.5" cy="7" r="1" fill="#1F2937"/>
+    <circle cx="13.5" cy="7" r="1" fill="#1F2937"/>
+    
+    {/* Bee antennae */}
+    <line x1="9" y1="5" x2="8" y2="3" stroke="#1F2937" strokeWidth="1.5" strokeLinecap="round"/>
+    <line x1="15" y1="5" x2="16" y2="3" stroke="#1F2937" strokeWidth="1.5" strokeLinecap="round"/>
+    <circle cx="8" cy="3" r="0.8" fill="#1F2937"/>
+    <circle cx="16" cy="3" r="0.8" fill="#1F2937"/>
+    
+    {/* Bee wings */}
+    <ellipse cx="8" cy="10" rx="2" ry="3" fill="#E5E7EB" fillOpacity="0.8" stroke="#9CA3AF" strokeWidth="0.5"/>
+    <ellipse cx="16" cy="10" rx="2" ry="3" fill="#E5E7EB" fillOpacity="0.8" stroke="#9CA3AF" strokeWidth="0.5"/>
+  </svg>
+)
+
 interface UserModel {
   download: any
   model: {
@@ -316,12 +351,12 @@ export default function UserProfile() {
                       className="rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center">
-                      <User className="w-10 h-10 text-gray-600" />
+                    <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                      <BeeIcon className="w-10 h-10 text-white" />
                     </div>
                   )}
                 </div>
-                <h2 className="text-xl font-bold text-gray-900">{session.user?.name || 'User'}</h2>
+                <h2 className="text-xl font-bold text-gray-900">{session.user?.name || 'dreamer'}</h2>
                 <p className="text-gray-600">Local User</p>
                 <p className="text-sm text-gray-500 mt-1">
                   Model Manager

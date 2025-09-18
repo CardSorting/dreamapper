@@ -172,7 +172,7 @@ export async function getOrCreateDefaultUser(): Promise<LocalUser> {
   }
   
   // Create a default user for local deployment
-  return createUser('Local User', 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face')
+  return createUser('dreamer')
 }
 
 // Initialize session for local deployment (auto-login)
