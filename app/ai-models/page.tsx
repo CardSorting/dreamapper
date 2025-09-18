@@ -1,0 +1,32 @@
+import { Suspense } from 'react'
+import { Metadata } from 'next'
+import AIModelsClient from './AIModelsClient'
+import LoadingSkeleton from '@/components/LoadingSkeleton'
+
+export const metadata: Metadata = {
+  title: 'AI Models - DreamBees Apps',
+  description: 'Discover and download the latest AI models for image generation, style transfer, and more.',
+  keywords: 'AI models, Stable Diffusion, LORA, Checkpoint, TextualInversion, ControlNet, CivitAI'
+}
+
+export default function AIModelsPage() {
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold mb-4">AI Models</h1>
+            <p className="text-xl text-purple-100 max-w-3xl mx-auto">
+              Discover cutting-edge AI models for image generation, style transfer, and creative applications.
+              From Stable Diffusion checkpoints to specialized LoRAs and ControlNets.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <Suspense fallback={<LoadingSkeleton />}>
+        <AIModelsClient />
+      </Suspense>
+    </div>
+  )
+}

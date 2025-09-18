@@ -150,8 +150,12 @@ export default function AppCard({ app, showCategory = false, variant = 'default'
                 )}
                 <div className="flex items-center space-x-1 text-sm text-gray-500">
                   <span>{app.size}</span>
-                  <span>•</span>
-                  <span>{app.ageRating}</span>
+                  {app.ageRating && app.ageRating !== 'Everyone' && (
+                    <>
+                      <span>•</span>
+                      <span>{app.ageRating}</span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -227,8 +231,12 @@ export default function AppCard({ app, showCategory = false, variant = 'default'
             <div className="flex items-center justify-between mt-3">
               <div className="flex items-center space-x-1 text-xs text-gray-500">
                 <span>{app.size}</span>
-                <span>•</span>
-                <span>{app.ageRating}</span>
+                {app.ageRating && app.ageRating !== 'Everyone' && (
+                  <>
+                    <span>•</span>
+                    <span>{app.ageRating}</span>
+                  </>
+                )}
               </div>
               {app.isFree ? (
                 <button className="btn-primary text-xs py-1 px-3 flex items-center space-x-1">

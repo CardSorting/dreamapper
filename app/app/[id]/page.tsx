@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Star, Download, Share2, Heart, ArrowLeft, Shield, Clock, HardDrive } from 'lucide-react'
 import { getApp } from '@/lib/api'
+import { extractAIMetadata } from '@/lib/civitai'
 import AppCard from '@/components/AppCard'
 import AppScreenshots from '@/components/AppScreenshots'
 import AppBackgroundSlider from '@/components/AppBackgroundSlider'
@@ -21,6 +22,10 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
   try {
     const { id } = await params
     const { app, reviews: appReviews, relatedApps } = await getApp(id)
+    
+    // Extract AI metadata and clean description
+    const aiMetadata = extractAIMetadata(app)
+    const cleanDescription = aiMetadata.originalDescription || app.longDescription.replace(/<!-- AI_METADATA:.+? -->/, '').trim()
 
     const formatRating = (rating: number) => {
       return rating.toFixed(1)
@@ -177,9 +182,56 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                 </div>
               </div>
               <div className="prose prose-lg max-w-none">
-                <p className="text-gray-800 leading-relaxed text-lg font-medium">
-                  {app.longDescription}
-                </p>
+                {/* AI Model Info */}
+                {aiMetadata.modelType && (
+                  <div className="mb-6 p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-purple-200">
+                    <div className="flex items-center space-x-3 mb-3">
+                      <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 border border-purple-200">
+                        🤖 {aiMetadata.modelType}
+                      </span>
+                      {aiMetadata.baseModel && (
+                        <span className="text-sm text-gray-600">
+                          Base: {aiMetadata.baseModel}
+                        </span>
+                      )}
+                    </div>
+                    
+                    {aiMetadata.trainedWords && aiMetadata.trainedWords.length > 0 && (
+                      <div className="mb-3">
+                        <h4 className="text-sm font-medium text-gray-700 mb-2">Trigger Words:</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {aiMetadata.trainedWords.slice(0, 8).map((word, index) => (
+                            <code key={index} className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded border">
+                              {word}
+                            </code>
+                          ))}
+                          {aiMetadata.trainedWords.length > 8 && (
+                            <span className="text-xs text-gray-500 px-2 py-1">
+                              +{aiMetadata.trainedWords.length - 8} more
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    
+                    {aiMetadata.downloadUrl && (
+                      <a 
+                        href={aiMetadata.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center text-sm text-blue-600 hover:text-blue-800 font-medium"
+                      >
+                        <Download className="w-4 h-4 mr-1" />
+                        Download Model File
+                      </a>
+                    )}
+                  </div>
+                )}
+                
+                <div 
+                  className="text-gray-800 leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: cleanDescription }}
+                />
               </div>
             </div>
 
@@ -244,17 +296,19 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                     <div className="font-bold text-gray-900 text-xl group-hover:text-green-700 transition-colors">{app.category}</div>
                   </div>
                 </div>
-                <div className="group">
-                  <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 border border-orange-200 hover:border-orange-300">
-                    <div className="flex items-center space-x-3 mb-3">
-                      <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
-                        <span className="text-white text-sm">👶</span>
+                {app.ageRating && app.ageRating !== 'Everyone' && (
+                  <div className="group">
+                    <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 border border-orange-200 hover:border-orange-300">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
+                          <span className="text-white text-sm">👶</span>
+                        </div>
+                        <div className="text-xs text-orange-600 font-semibold uppercase tracking-wide">Age Rating</div>
                       </div>
-                      <div className="text-xs text-orange-600 font-semibold uppercase tracking-wide">Age Rating</div>
+                      <div className="font-bold text-gray-900 text-xl group-hover:text-orange-700 transition-colors">{app.ageRating}</div>
                     </div>
-                    <div className="font-bold text-gray-900 text-xl group-hover:text-orange-700 transition-colors">{app.ageRating}</div>
                   </div>
-                </div>
+                )}
                 <div className="group">
                   <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 border border-purple-200 hover:border-purple-300">
                     <div className="flex items-center space-x-3 mb-3">

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useSession, signOut } from 'next-auth/react'
-import { Search, Menu, X, Smartphone, Laptop, Tablet, User, LogOut, PenTool } from 'lucide-react'
+import { Search, Menu, X, Smartphone, Laptop, Tablet, User, LogOut } from 'lucide-react'
 import SearchBar from './SearchBar'
 import NotificationBell from './NotificationBell'
 
@@ -39,6 +39,10 @@ export default function Header() {
           <nav className="hidden md:flex items-center space-x-8">
             <Link href="/" className="text-gray-700 hover:text-primary-600 font-medium">
               Home
+            </Link>
+            <Link href="/ai-models" className="text-gray-700 hover:text-primary-600 font-medium flex items-center">
+              <span className="mr-1">🤖</span>
+              AI Models
             </Link>
             <div className="relative group">
               <Link href="/categories" className="text-gray-700 hover:text-primary-600 font-medium flex items-center">
@@ -87,15 +91,8 @@ export default function Header() {
                 </div>
               </div>
             </div>
-            <Link href="/editorial" className="text-gray-700 hover:text-primary-600 font-medium flex items-center space-x-1">
-              <PenTool className="w-4 h-4" />
-              <span>Editorial</span>
-            </Link>
             <Link href="/top-charts" className="text-gray-700 hover:text-primary-600 font-medium">
               Top Charts
-            </Link>
-            <Link href="/analytics" className="text-gray-700 hover:text-primary-600 font-medium">
-              Analytics
             </Link>
           </nav>
 
@@ -167,18 +164,15 @@ export default function Header() {
                 <Link href="/" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
                   Home
                 </Link>
+                <Link href="/ai-models" className="block py-2 text-gray-700 hover:text-primary-600 font-medium flex items-center">
+                  <span className="mr-2">🤖</span>
+                  AI Models
+                </Link>
                 <Link href="/categories" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
                   Categories
                 </Link>
-                <Link href="/editorial" className="block py-2 text-gray-700 hover:text-primary-600 font-medium flex items-center space-x-2">
-                  <PenTool className="w-4 h-4" />
-                  <span>Editorial</span>
-                </Link>
                 <Link href="/top-charts" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
                   Top Charts
-                </Link>
-                <Link href="/analytics" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
-                  Analytics
                 </Link>
               </nav>
 
