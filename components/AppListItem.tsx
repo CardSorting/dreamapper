@@ -1,7 +1,8 @@
 import { App } from '@/db/schema'
 import Link from 'next/link'
-import { Star, Download, DollarSign } from 'lucide-react'
+import { Star, Download } from 'lucide-react'
 import { AppIcon } from '@/lib/iconUtils'
+import { ensureArray, getSafeImageUrl } from '@/lib/jsonUtils'
 
 interface AppListItemProps {
   app: App
@@ -17,7 +18,7 @@ export default function AppListItem({ app }: AppListItemProps) {
         {/* App Icon */}
         <div className="flex-shrink-0">
           <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden">
-            <AppIcon icon={app.images && app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'} name={app.name} size={64} />
+            <AppIcon icon={getSafeImageUrl(app.images)} name={app.name} size={64} />
           </div>
         </div>
 
@@ -29,7 +30,7 @@ export default function AppListItem({ app }: AppListItemProps) {
                 {app.name}
               </h3>
               <p className="text-sm text-gray-600 mt-1">
-                {app.developer}
+                {app.creator}
               </p>
               <p className="text-sm text-gray-700 mt-2 overflow-hidden" style={{
                 display: '-webkit-box',
@@ -40,18 +41,11 @@ export default function AppListItem({ app }: AppListItemProps) {
               </p>
             </div>
 
-            {/* Price */}
+            {/* Model Type */}
             <div className="flex-shrink-0 ml-4">
-              {app.isFree ? (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                  Free
-                </span>
-              ) : (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                  <DollarSign className="w-3 h-3 mr-1" />
-                  {app.price}
-                </span>
-              )}
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                {app.modelType}
+              </span>
             </div>
           </div>
 
@@ -63,7 +57,7 @@ export default function AppListItem({ app }: AppListItemProps) {
                 {app.rating.toFixed(1)}
               </span>
               <span className="text-sm text-gray-500">
-                ({app.reviewCount.toLocaleString()})
+                ({app.ratingCount.toLocaleString()})
               </span>
             </div>
             
@@ -78,9 +72,9 @@ export default function AppListItem({ app }: AppListItemProps) {
           </div>
 
           {/* Tags */}
-          {app.tags && app.tags.length > 0 && (
+          {app.tags && ensureArray(app.tags).length > 0 && (
             <div className="flex flex-wrap gap-1 mt-3">
-              {app.tags.slice(0, 3).map((tag, index) => (
+              {ensureArray(app.tags).slice(0, 3).map((tag, index) => (
                 <span
                   key={index}
                   className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800"

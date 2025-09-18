@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Star, Download } from 'lucide-react'
 import { getApps } from '@/lib/api'
+import { ensureArray } from '@/lib/jsonUtils'
 
 export default async function HeroSection() {
   const featuredApps = await getApps({ type: 'featured' })
@@ -112,9 +113,9 @@ export default async function HeroSection() {
                       </div>
 
                       {/* Tags */}
-                      {featuredApp.tags && featuredApp.tags.length > 0 && (
+                      {featuredApp.tags && ensureArray(featuredApp.tags).length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1">
-                          {featuredApp.tags.slice(0, 3).map((tag, index) => (
+                          {ensureArray(featuredApp.tags).slice(0, 3).map((tag, index) => (
                             <span 
                               key={index}
                               className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-md font-medium"

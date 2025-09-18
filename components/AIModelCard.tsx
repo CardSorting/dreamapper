@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Download, Tag, Eye, Play } from 'lucide-react'
 import { extractAIMetadata } from '@/lib/civitai'
+import { ensureArray } from '@/lib/jsonUtils'
 import VideoPlayer from './VideoPlayer'
 
 interface AIModelCardProps {
@@ -203,10 +204,10 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
           {/* Flexible content area */}
           <div className="flex-1 flex flex-col">
             {/* Tags */}
-            {model.tags && model.tags.length > 0 && (
+            {model.tags && ensureArray(model.tags).length > 0 && (
               <div className="mb-3">
                 <div className="flex flex-wrap gap-1">
-                  {model.tags.slice(0, 3).map((tag, index) => (
+                  {ensureArray(model.tags).slice(0, 3).map((tag, index) => (
                     <span
                       key={index}
                       className="px-2 py-0.5 bg-gray-50 text-gray-600 text-xs rounded border border-gray-200 flex items-center"

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Star } from 'lucide-react'
 import { App } from '@/db/schema'
+import { ensureArray } from '@/lib/jsonUtils'
 
 interface SimpleAppCardProps {
   app: App
@@ -108,9 +109,9 @@ export default function SimpleAppCard({ app }: SimpleAppCardProps) {
                 </div>
 
                 {/* Tags */}
-                {app.tags && app.tags.length > 0 && (
+                {app.tags && ensureArray(app.tags).length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-1">
-                    {app.tags.slice(0, 4).map((tag, index) => (
+                    {ensureArray(app.tags).slice(0, 4).map((tag, index) => (
                       <span 
                         key={index}
                         className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-md font-medium"
