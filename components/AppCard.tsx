@@ -12,11 +12,13 @@ interface AppCardProps {
 }
 
 export default function AppCard({ app, showCategory = false, variant = 'default' }: AppCardProps) {
-  const formatRating = (rating: number) => {
-    return rating.toFixed(1)
+  const formatRating = (rating: number | null | undefined) => {
+    if (!rating || isNaN(rating)) return '0.0'
+    return Math.max(0, Math.min(5, rating)).toFixed(1)
   }
 
-  const formatReviewCount = (count: number) => {
+  const formatReviewCount = (count: number | null | undefined) => {
+    if (!count || isNaN(count)) return '0'
     if (count >= 1000000) {
       return `${(count / 1000000).toFixed(1)}M`
     } else if (count >= 1000) {

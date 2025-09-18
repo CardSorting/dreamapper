@@ -1,6 +1,6 @@
 import HeroSection from '@/components/HeroSection'
-import AppCard from '@/components/AppCard'
-import RankingChart from '@/components/RankingChart'
+import SimpleAppCard from '@/components/SimpleAppCard'
+import SimpleRanking from '@/components/SimpleRanking'
 import { getApps, getCategories } from '@/lib/api'
 import Link from 'next/link'
 import { ArrowRight, TrendingUp, Sparkles } from 'lucide-react'
@@ -18,10 +18,10 @@ export default async function HomePage() {
       {/* Hero Section */}
       <HeroSection />
 
-      {/* Ranking Chart Section */}
+      {/* Simple Ranking Section */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <RankingChart 
+          <SimpleRanking 
             topCharts={topCharts} 
             featuredApps={featuredApps} 
             newReleases={newReleases} 
@@ -53,7 +53,7 @@ export default async function HomePage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {featuredApps.map((app) => (
-              <AppCard key={`featured-${app.id}`} app={app} />
+              <SimpleAppCard key={`featured-${app.id}`} app={app} />
             ))}
           </div>
         </div>
@@ -83,7 +83,7 @@ export default async function HomePage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {topCharts.slice(0, 6).map((app) => (
-              <AppCard key={`topcharts-${app.id}`} app={app} />
+              <SimpleAppCard key={`topcharts-${app.id}`} app={app} />
             ))}
           </div>
         </div>
@@ -112,7 +112,7 @@ export default async function HomePage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {newReleases.slice(0, 8).map((app) => (
-              <AppCard key={`newreleases-${app.id}`} app={app} />
+              <SimpleAppCard key={`newreleases-${app.id}`} app={app} />
             ))}
           </div>
         </div>
