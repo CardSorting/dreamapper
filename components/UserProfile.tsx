@@ -14,6 +14,10 @@ export default function UserProfile() {
   const [notifications, setNotifications] = useState<any[]>([])
   const [apps, setApps] = useState<App[]>([])
   const [userData, setUserData] = useState<any>(null)
+  const [preferences, setPreferences] = useState({
+    notifications: false,
+    emailUpdates: false
+  })
 
   useEffect(() => {
     const fetchData = async () => {
@@ -27,6 +31,10 @@ export default function UserProfile() {
           const data = await response.json()
           setUserData(data.user)
           setNotifications(data.notifications || [])
+          setPreferences({
+            notifications: data.user?.preferences?.notifications || false,
+            emailUpdates: data.user?.preferences?.emailUpdates || false
+          })
         }
       } catch (error) {
         console.error('Failed to fetch data:', error)
@@ -69,6 +77,66 @@ export default function UserProfile() {
         notif.id === notificationId ? { ...notif, isRead: true } : notif
       )
     )
+  }
+
+  const handlePreferenceChange = async (key: 'notifications' | 'emailUpdates', value: boolean) => {
+    // Update local state immediately
+    setPreferences(prev => ({
+      ...prev,
+      [key]: value
+    }))
+
+    // Update user data state
+    setUserData((prev: any) => ({
+      ...prev,
+      preferences: {
+        ...prev?.preferences,
+        [key]: value
+      }
+    }))
+
+    // TODO: Add API call to persist changes
+    try {
+      const response = await fetch('/api/user/preferences', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          [key]: value
+        })
+      })
+
+      if (!response.ok) {
+        // Revert on error
+        setPreferences(prev => ({
+          ...prev,
+          [key]: !value
+        }))
+        setUserData((prev: any) => ({
+          ...prev,
+          preferences: {
+            ...prev?.preferences,
+            [key]: !value
+          }
+        }))
+        console.error('Failed to update preferences')
+      }
+    } catch (error) {
+      // Revert on error
+      setPreferences(prev => ({
+        ...prev,
+        [key]: !value
+      }))
+      setUserData((prev: any) => ({
+        ...prev,
+        preferences: {
+          ...prev?.preferences,
+          [key]: !value
+        }
+      }))
+      console.error('Failed to update preferences:', error)
+    }
   }
 
   const unreadCount = notifications.filter(n => !n.isRead).length
@@ -231,7 +299,12 @@ export default function UserProfile() {
                         <div className="text-sm text-gray-600">Receive notifications about app updates and new releases</div>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" checked={userData?.preferences?.notifications || false} className="sr-only peer" />
+                        <input 
+                          type="checkbox" 
+                          checked={preferences.notifications} 
+                          onChange={(e) => handlePreferenceChange('notifications', e.target.checked)}
+                          className="sr-only peer" 
+                        />
                         <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                       </label>
                     </div>
@@ -241,7 +314,12 @@ export default function UserProfile() {
                         <div className="text-sm text-gray-600">Receive email notifications about your account</div>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" checked={userData?.preferences?.emailUpdates || false} className="sr-only peer" />
+                        <input 
+                          type="checkbox" 
+                          checked={preferences.emailUpdates} 
+                          onChange={(e) => handlePreferenceChange('emailUpdates', e.target.checked)}
+                          className="sr-only peer" 
+                        />
                         <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                       </label>
                     </div>
