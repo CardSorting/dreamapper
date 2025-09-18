@@ -176,7 +176,7 @@ export default function RankingChart({ topCharts, featuredApps, newReleases, def
           <div className="space-y-2">
             {currentApps.map((app, index) => (
               <div 
-                key={app.id} 
+                key={`ranking-${activeTab}-${app.id}`} 
                 className="flex items-center space-x-4 p-4 rounded-lg hover:bg-gray-50 transition-colors group border border-transparent hover:border-gray-200"
               >
                 {/* Rank */}

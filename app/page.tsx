@@ -53,7 +53,7 @@ export default async function HomePage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {featuredApps.map((app) => (
-              <AppCard key={app.id} app={app} />
+              <AppCard key={`featured-${app.id}`} app={app} />
             ))}
           </div>
         </div>
@@ -83,7 +83,7 @@ export default async function HomePage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {topCharts.slice(0, 6).map((app) => (
-              <AppCard key={app.id} app={app} />
+              <AppCard key={`topcharts-${app.id}`} app={app} />
             ))}
           </div>
         </div>
@@ -112,7 +112,7 @@ export default async function HomePage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {newReleases.slice(0, 8).map((app) => (
-              <AppCard key={app.id} app={app} />
+              <AppCard key={`newreleases-${app.id}`} app={app} />
             ))}
           </div>
         </div>
