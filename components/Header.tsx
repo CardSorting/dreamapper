@@ -13,7 +13,6 @@ import {
   Palette,
   Image,
   Bot,
-  Settings,
   ChevronDown,
   Sparkles
 } from 'lucide-react'
@@ -232,13 +231,6 @@ export default function Header() {
                           <User className="w-4 h-4" />
                           <span>Profile</span>
                         </Link>
-                        <Link 
-                          href="/settings" 
-                          className="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200"
-                        >
-                          <Settings className="w-4 h-4" />
-                          <span>Settings</span>
-                        </Link>
                       </div>
                       
                       <div className="border-t border-gray-100 py-2">
@@ -352,13 +344,6 @@ export default function Header() {
                   >
                     <User className="w-4 h-4" />
                     <span className="text-sm">Profile</span>
-                  </Link>
-                  <Link 
-                    href="/settings" 
-                    className="flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors duration-200"
-                  >
-                    <Settings className="w-4 h-4" />
-                    <span className="text-sm">Settings</span>
                   </Link>
                 </div>
               </div>
