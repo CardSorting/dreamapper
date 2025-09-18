@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { Star, Download, Heart, Tag, Zap, FileText } from 'lucide-react'
+import { Download, Tag, Eye } from 'lucide-react'
 import { extractAIMetadata } from '@/lib/civitai'
 
 interface AIModelCardProps {
@@ -136,51 +136,13 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
               </h3>
               <p className="text-sm text-gray-600 truncate">{model.creator}</p>
             </div>
-            {model.rating > 0 && (
-              <div className="flex items-center ml-2">
-                <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                <span className="text-sm font-medium text-gray-700 ml-1">
-                  {model.rating.toFixed(1)}
-                </span>
-              </div>
-            )}
           </div>
 
           {/* Flexible content area */}
           <div className="flex-1 flex flex-col">
-            {/* Description */}
-            <p className="text-sm text-gray-600 mb-2 line-clamp-2">
-              {model.description}
-            </p>
-
-            {/* Trained Words */}
-            {trainedWords && trainedWords.length > 0 && (
-              <div className="mb-2">
-                <div className="flex items-center text-xs text-gray-500 mb-1">
-                  <Zap className="w-3 h-3 mr-1" />
-                  Trigger Words:
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {trainedWords.slice(0, 3).map((word, index) => (
-                    <span
-                      key={index}
-                      className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded border border-blue-200"
-                    >
-                      {word}
-                    </span>
-                  ))}
-                  {trainedWords.length > 3 && (
-                    <span className="px-2 py-0.5 bg-gray-50 text-gray-500 text-xs rounded border border-gray-200">
-                      +{trainedWords.length - 3}
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-
             {/* Tags */}
             {model.tags && model.tags.length > 0 && (
-              <div className="mb-2">
+              <div className="mb-3">
                 <div className="flex flex-wrap gap-1">
                   {model.tags.slice(0, 3).map((tag, index) => (
                     <span
@@ -199,30 +161,13 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
                 </div>
               </div>
             )}
-          </div>
 
-          {/* Footer */}
-          <div className="flex items-center justify-between text-sm mt-auto pt-2">
-            <div className="flex items-center space-x-3 text-gray-500">
-              <span className="flex items-center">
-                <FileText className="w-3 h-3 mr-1" />
-                {model.size}
-              </span>
-              {model.version && model.version !== 'nanmb' && model.version !== '1.0' && (
-                <span>v{model.version}</span>
-              )}
-            </div>
-            
-            <div className="flex items-center space-x-2">
-              {model.ratingCount > 0 && (
-                <span className="flex items-center text-gray-500">
-                  <Heart className="w-3 h-3 mr-1" />
-                  {model.ratingCount}
-                </span>
-              )}
-              <span className="font-semibold text-green-600">
-                Free
-              </span>
+            {/* View Details Button */}
+            <div className="mt-auto">
+              <button className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-3 rounded-lg transition-colors duration-200 flex items-center justify-center">
+                <Eye className="w-4 h-4 mr-2" />
+                View Details
+              </button>
             </div>
           </div>
         </div>

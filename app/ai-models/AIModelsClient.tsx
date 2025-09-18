@@ -3,8 +3,6 @@
 import { useState, useEffect } from 'react'
 import { Search, Filter, Grid3X3, List, ChevronDown, Loader2 } from 'lucide-react'
 import LazyAIModelCard from '@/components/LazyAIModelCard'
-import { extractAIMetadata } from '@/lib/civitai'
-import { filterImageUrls } from '@/lib/imageUtils'
 
 interface AIModel {
   id: string
@@ -62,22 +60,16 @@ export default function AIModelsClient() {
       }
 
       const params = new URLSearchParams({
-        action: 'models',
         limit: '20',
         page: reset ? '1' : page.toString(),
         sort: sortBy,
-        nsfw: 'false',
         _t: Date.now().toString() // Cache-busting timestamp
       })
 
-      if (forceRefresh) {
-        params.set('refresh', 'true')
-      }
+      if (searchQuery) params.set('search', searchQuery)
+      if (selectedType !== 'all') params.set('category', selectedType)
 
-      if (searchQuery) params.set('query', searchQuery)
-      if (selectedType !== 'all') params.set('type', selectedType)
-
-      const response = await fetch(`/api/civitai?${params}`, {
+      const response = await fetch(`/api/apps?${params}`, {
         cache: 'no-store',
         headers: {
           'Cache-Control': 'no-cache'
@@ -87,61 +79,12 @@ export default function AIModelsClient() {
 
       const data = await response.json()
       
-      // Track data source
-      const source = response.headers.get('X-Data-Source') as 'database' | 'civitai' | 'civitai-fallback' || 'database'
-      setDataSource(source)
+      // Set data source to database since we're using /api/apps
+      setDataSource('database')
       
-      if (data.items) {
-        let convertedModels
-        
-        // Handle different data sources
-        if (source === 'database') {
-          // Data is already in the correct format from database
-          convertedModels = data.items
-        } else {
-          // Convert CivitAI models to our app format
-          convertedModels = data.items.map((model: any) => {
-            const latestVersion = model.modelVersions?.[0]
-            const imageOnlyItems = filterImageUrls(latestVersion?.images || [])
-            const primaryImage = imageOnlyItems.find((img: any) => !img.nsfw) || imageOnlyItems[0]
-            const screenshots = imageOnlyItems.filter((img: any) => !img.nsfw).map((img: any) => img.url) || []
-            
-            // Create AI metadata
-            const aiMetadata = {
-              modelType: model.type,
-              trainedWords: latestVersion?.trainedWords || [],
-              baseModel: 'Stable Diffusion',
-              civitaiId: model.id,
-              civitaiVersionId: latestVersion?.id,
-              downloadUrl: latestVersion?.downloadUrl,
-              originalDescription: model.description
-            }
-
-            // Store metadata in longDescription
-            const longDescription = `${model.description || ''}\n\n<!-- AI_METADATA:${JSON.stringify(aiMetadata)} -->`
-
-            return {
-              id: model.id.toString(),
-              name: model.name,
-              creator: model.creator?.username || 'CivitAI Creator',
-              category: getCategoryFromType(model.type),
-              rating: model.stats?.rating || 0,
-              ratingCount: model.stats?.ratingCount || 0,
-              downloadCount: model.stats?.downloadCount || 0,
-              favoriteCount: model.stats?.favoriteCount || 0,
-              images: screenshots.length > 0 ? screenshots : [primaryImage?.url || '/placeholder-icon.png'],
-              description: `${model.type} • ${model.description?.replace(/<[^>]*>/g, '').substring(0, 150)}...` || '',
-              version: latestVersion?.name || '1.0',
-              size: formatFileSize(latestVersion?.files?.[0]?.sizeKb || 0),
-              tags: [...(model.tags || []), model.type],
-              modelType: model.type,
-              trainedWords: latestVersion?.trainedWords || [],
-              baseModel: 'Stable Diffusion',
-              civitaiId: model.id,
-              nsfw: model.nsfw || false
-            }
-          })
-        }
+      if (data && Array.isArray(data)) {
+        // Data is already in the correct format from database
+        const convertedModels = data
 
         if (reset) {
           setModels(convertedModels)
@@ -149,7 +92,8 @@ export default function AIModelsClient() {
           setModels(prev => [...prev, ...convertedModels])
         }
 
-        setHasMore(data.metadata?.nextPage != null)
+        // Simple pagination: if we got fewer models than requested, no more pages
+        setHasMore(convertedModels.length === 20)
         if (!reset) setPage(prev => prev + 1)
       }
 
@@ -163,22 +107,6 @@ export default function AIModelsClient() {
     }
   }
 
-  const getCategoryFromType = (type: string) => {
-    const categoryMap: Record<string, string> = {
-      'Checkpoint': 'AI Models',
-      'LORA': 'Style Transfer',
-    }
-    return categoryMap[type] || 'AI Models'
-  }
-
-  const formatFileSize = (sizeKb: number) => {
-    if (sizeKb === 0) return 'Unknown'
-    const sizeMB = sizeKb / 1024
-    if (sizeMB >= 1024) {
-      return `${(sizeMB / 1024).toFixed(1)}GB`
-    }
-    return `${sizeMB.toFixed(0)}MB`
-  }
 
   useEffect(() => {
     fetchModels(true)

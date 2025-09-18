@@ -90,8 +90,8 @@ export async function GET(request: Request) {
             totalCount = countResult.length
           }
 
-          // If we have models in the database and not forcing refresh, return them
-          if (dbModels.length > 0 && !forceRefresh) {
+          // If not forcing refresh, return database results (even if empty)
+          if (!forceRefresh) {
             const response = {
               items: dbModels,
               metadata: {

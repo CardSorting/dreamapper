@@ -9,6 +9,8 @@ export async function GET(request: Request) {
   const category = searchParams.get('category')
   const search = searchParams.get('search')
   const limit = searchParams.get('limit')
+  const page = searchParams.get('page')
+  const sort = searchParams.get('sort')
 
   try {
     // Return specific data types
@@ -55,10 +57,31 @@ export async function GET(request: Request) {
           ) as any
         }
 
-        // Apply limit if specified
-        if (limit) {
-          query = query.limit(parseInt(limit)) as any
+        // Apply sorting
+        if (sort) {
+          switch (sort) {
+            case 'Most Downloaded':
+              query = query.orderBy(desc(aiModels.downloadCount)) as any
+              break
+            case 'Highest Rated':
+              query = query.orderBy(desc(aiModels.rating)) as any
+              break
+            case 'Newest':
+              query = query.orderBy(desc(aiModels.releaseDate)) as any
+              break
+            default:
+              query = query.orderBy(desc(aiModels.downloadCount)) as any
+          }
+        } else {
+          query = query.orderBy(desc(aiModels.downloadCount)) as any
         }
+
+        // Apply pagination
+        const limitNum = limit ? parseInt(limit) : 20
+        const pageNum = page ? parseInt(page) : 1
+        const offset = (pageNum - 1) * limitNum
+        
+        query = query.limit(limitNum).offset(offset) as any
 
         const data = await query
         return NextResponse.json(data)
