@@ -22,23 +22,23 @@ export default function RankingChart({ topCharts, featuredApps, newReleases, def
       case 'popular':
         // Most popular based on popularity score and download count
         return [...topCharts].sort((a, b) => {
-          const aScore = (a.popularityScore || 0) + (a.downloadCount || 0) / 1000000
-          const bScore = (b.popularityScore || 0) + (b.downloadCount || 0) / 1000000
+          const aScore = (a.downloadCount || 0) + (a.downloadCount || 0) / 1000000
+          const bScore = (b.downloadCount || 0) + (b.downloadCount || 0) / 1000000
           return bScore - aScore
         }).slice(0, 10)
       case 'rated':
         // Highest rated apps
         return [...topCharts].sort((a, b) => {
-          const aRating = a.averageRating || a.rating
-          const bRating = b.averageRating || b.rating
+          const aRating = a.rating || a.rating
+          const bRating = b.rating || b.rating
           if (aRating === bRating) {
-            return (b.ratingCount || b.reviewCount) - (a.ratingCount || a.reviewCount)
+            return (b.ratingCount || 0) - (a.ratingCount || 0)
           }
           return bRating - aRating
         }).slice(0, 10)
       case 'featured':
         // Featured apps
-        return [...topCharts].filter(app => app.isFeatured).sort((a, b) => (b.popularityScore || 0) - (a.popularityScore || 0)).slice(0, 10)
+        return [...topCharts].filter(app => app.isFeatured).sort((a, b) => (b.downloadCount || 0) - (a.downloadCount || 0)).slice(0, 10)
       case 'new':
         // New releases
         return [...topCharts].filter(app => app.isNewRelease).sort((a, b) => {
@@ -48,7 +48,7 @@ export default function RankingChart({ topCharts, featuredApps, newReleases, def
         }).slice(0, 10)
       case 'free':
         // Best free apps
-        return [...topCharts].filter(app => app.isFree).sort((a, b) => (b.popularityScore || 0) - (a.popularityScore || 0)).slice(0, 10)
+        return [...topCharts].sort((a, b) => (b.downloadCount || 0) - (a.downloadCount || 0)).slice(0, 10)
       default:
         return topCharts.slice(0, 10)
     }
@@ -209,9 +209,9 @@ export default function RankingChart({ topCharts, featuredApps, newReleases, def
 
                 {/* App Icon */}
                 <div className="flex-shrink-0 w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center overflow-hidden">
-                  {app.icon ? (
+                  {app.images[0] || '/placeholder-icon.png' ? (
                     <img 
-                      src={app.icon} 
+                      src={app.images[0] || '/placeholder-icon.png'} 
                       alt={app.name}
                       className="w-full h-full object-cover"
                     />
@@ -230,29 +230,27 @@ export default function RankingChart({ topCharts, featuredApps, newReleases, def
                     {app.name}
                   </h4>
                   <p className="text-gray-600 truncate">
-                    {app.developer}
+                    {app.creator}
                   </p>
                   <div className="flex items-center space-x-4 mt-1">
                     <div className="flex items-center space-x-1">
                       <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                      <span className="text-sm font-medium text-gray-700">{(app.averageRating || app.rating).toFixed(1)}</span>
+                      <span className="text-sm font-medium text-gray-700">{(app.rating || app.rating).toFixed(1)}</span>
                     </div>
                     <div className="flex items-center space-x-1">
                       <Download className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm text-gray-500">{app.downloadCount?.toLocaleString() || app.reviewCount.toLocaleString()} downloads</span>
+                      <span className="text-sm text-gray-500">{app.downloadCount?.toLocaleString() || app.ratingCount.toLocaleString()} downloads</span>
                     </div>
-                    {app.isFree && (
-                      <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full font-medium">
-                        Free
-                      </span>
-                    )}
+                    <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full font-medium">
+                      Free
+                    </span>
                   </div>
                 </div>
 
                 {/* Price */}
                 <div className="flex-shrink-0 text-right">
                   <div className="text-lg font-bold text-gray-900">
-                    {app.isFree ? 'Free' : `$${app.price.toFixed(2)}`}
+                    Free
                   </div>
                 </div>
 
@@ -274,19 +272,19 @@ export default function RankingChart({ topCharts, featuredApps, newReleases, def
           <div className="grid grid-cols-4 gap-6 text-center">
             <div>
               <div className="text-2xl font-bold text-gray-900">
-                {currentApps.length > 0 ? (currentApps[0]?.averageRating || currentApps[0]?.rating || 0).toFixed(1) : '0.0'}
+                {currentApps.length > 0 ? (currentApps[0]?.rating || currentApps[0]?.rating || 0).toFixed(1) : '0.0'}
               </div>
               <div className="text-xs text-gray-600">Top Rating</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-gray-900">
-                {currentApps.length > 0 ? (currentApps[0]?.downloadCount?.toLocaleString() || currentApps[0]?.reviewCount?.toLocaleString() || '0') : '0'}
+                {currentApps.length > 0 ? (currentApps[0]?.downloadCount?.toLocaleString() || currentApps[0]?.ratingCount?.toLocaleString() || '0') : '0'}
               </div>
               <div className="text-xs text-gray-600">Most Downloads</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-gray-900">
-                {currentApps.filter(app => app.isFree).length}
+                {currentApps.length}
               </div>
               <div className="text-xs text-gray-600">Free Apps</div>
             </div>
