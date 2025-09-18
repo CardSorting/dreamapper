@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import VideoPlayer from './VideoPlayer'
 
 const isVideoUrl = (url?: string) => {
   if (!url || !url.trim()) {
@@ -47,8 +48,9 @@ export default function AppBackgroundSlider({ screenshots, appName }: AppBackgro
             }`}
           >
             {isVideoUrl(screenshot) ? (
-              <video
+              <VideoPlayer
                 src={screenshot}
+                alt={`${appName} screenshot ${index + 1}`}
                 className="w-full h-full object-cover"
                 autoPlay
                 loop

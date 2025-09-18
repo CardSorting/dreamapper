@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, X, Maximize2 } from 'lucide-react'
+import VideoPlayer from './VideoPlayer'
 
 const isVideoUrl = (url?: string) => {
   if (!url || !url.trim()) {
@@ -98,9 +99,10 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                 onClick={() => openLightbox(index)}
               >
                 {isVideoUrl(screenshot) ? (
-                  <video
+                  <VideoPlayer
                     src={screenshot}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    alt={`${appName} screenshot ${index + 1}`}
+                    className="w-full h-full group-hover:scale-105 transition-transform duration-300"
                     autoPlay
                     loop
                     muted
@@ -144,8 +146,9 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
             {/* Main Image/Video */}
             <div className="relative">
               {isVideoUrl(screenshots[lightboxIndex]) ? (
-                <video
-                  src={screenshots[lightboxIndex]}
+                <VideoPlayer
+                  src={screenshots[lightboxIndex] || ''}
+                  alt={`${appName} screenshot ${lightboxIndex + 1}`}
                   className="rounded-2xl shadow-2xl"
                   style={{ maxHeight: '80vh', maxWidth: '100%', objectFit: 'contain' }}
                   autoPlay

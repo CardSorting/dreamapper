@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Star, Download, Share2, Heart, ArrowLeft, Shield, Clock, HardDrive } from 'lucide-react'
+import VideoPlayer from '@/components/VideoPlayer'
 
 const isVideoUrl = (url?: string) => {
   if (!url || !url.trim()) {
@@ -105,9 +106,10 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                     {/* App Icon */}
                     <div className="relative w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-3xl overflow-hidden flex-shrink-0 shadow-2xl ring-4 ring-white/20 backdrop-blur-sm">
                       {isVideoUrl(app.images[0]) ? (
-                        <video
-                          src={app.images[0]}
-                          className="w-full h-full object-cover"
+                        <VideoPlayer
+                          src={app.images[0] || ''}
+                          alt={app.name}
+                          className="w-full h-full"
                           autoPlay
                           loop
                           muted
@@ -234,9 +236,10 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                     <div key={relatedApp.id} className="group flex items-center space-x-4 p-4 rounded-xl hover:bg-gray-50 transition-all duration-200 border border-gray-100 hover:border-gray-200 hover:shadow-sm">
                       <div className="relative w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 shadow-sm group-hover:shadow-md transition-shadow duration-200">
                         {isVideoUrl(relatedApp.images[0]) ? (
-                          <video
-                            src={relatedApp.images[0]}
-                            className="w-full h-full object-cover"
+                          <VideoPlayer
+                            src={relatedApp.images[0] || ''}
+                            alt={relatedApp.name}
+                            className="w-full h-full"
                             autoPlay
                             loop
                             muted

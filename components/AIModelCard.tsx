@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Download, Tag, Eye, Play } from 'lucide-react'
 import { extractAIMetadata } from '@/lib/civitai'
+import VideoPlayer from './VideoPlayer'
 
 interface AIModelCardProps {
   model: {
@@ -88,8 +89,9 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
           <div className="flex items-center space-x-3">
             <div className="relative w-12 h-12 flex-shrink-0">
               {isVideoUrl(model.images[0]) ? (
-                <video
-                  src={model.images[0]}
+                <VideoPlayer
+                  src={model.images[0] || ''}
+                  alt={model.name}
                   className="w-full h-full rounded-lg object-cover"
                   autoPlay
                   loop
@@ -139,8 +141,9 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
         {/* Model Image/Video */}
         <div className="relative aspect-[4/3]">
           {isVideoUrl(model.images[0]) ? (
-            <video
-              src={model.images[0]}
+            <VideoPlayer
+              src={model.images[0] || ''}
+              alt={model.name}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
               autoPlay
               loop
