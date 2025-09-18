@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { Download, Tag, Eye } from 'lucide-react'
+import { Download, Tag, Eye, Play } from 'lucide-react'
 import { extractAIMetadata } from '@/lib/civitai'
 
 interface AIModelCardProps {
@@ -52,6 +52,19 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
     return colors[type || ''] || 'bg-gray-100 text-gray-800 border-gray-200'
   }
 
+  const isVideoUrl = (url?: string) => {
+    if (!url || !url.trim()) {
+      return false
+    }
+
+    // Check if URL ends with video extensions
+    const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv']
+    const lowercaseUrl = url.toLowerCase()
+    
+    return videoExtensions.some(ext => lowercaseUrl.includes(ext)) || 
+           (url.includes('civitai.com') && url.includes('.mp4'))
+  }
+
   const getValidImageUrl = (url?: string) => {
     // Simple gray placeholder as data URI
     const placeholderImage = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='
@@ -60,17 +73,9 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
       return placeholderImage
     }
 
-    // Check if URL ends with video extensions
-    const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv']
-    const lowercaseUrl = url.toLowerCase()
-    
-    if (videoExtensions.some(ext => lowercaseUrl.includes(ext))) {
-      return placeholderImage
-    }
-
-    // Check if URL is from CivitAI and contains video indicators
-    if (url.includes('civitai.com') && url.includes('.mp4')) {
-      return placeholderImage
+    // If it's a video, we'll handle it separately
+    if (isVideoUrl(url)) {
+      return url
     }
 
     return url
@@ -82,17 +87,28 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow">
           <div className="flex items-center space-x-3">
             <div className="relative w-12 h-12 flex-shrink-0">
-              <Image
-                src={getValidImageUrl(model.images[0])}
-                alt={model.name}
-                fill
-                className="rounded-lg object-cover"
-                sizes="48px"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement
-                  target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='
-                }}
-              />
+              {isVideoUrl(model.images[0]) ? (
+                <video
+                  src={model.images[0]}
+                  className="w-full h-full rounded-lg object-cover"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                />
+              ) : (
+                <Image
+                  src={getValidImageUrl(model.images[0])}
+                  alt={model.name}
+                  fill
+                  className="rounded-lg object-cover"
+                  sizes="48px"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement
+                    target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='
+                  }}
+                />
+              )}
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-900 truncate group-hover:text-blue-600">
@@ -120,19 +136,30 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
   return (
     <Link href={`/app/${model.id}`} className="block group h-full">
       <div className={`bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-all duration-200 h-full flex flex-col ${isFeatured ? 'ring-2 ring-blue-500 ring-opacity-50' : ''}`}>
-        {/* Model Image */}
+        {/* Model Image/Video */}
         <div className="relative aspect-[4/3]">
-          <Image
-            src={getValidImageUrl(model.images[0])}
-            alt={model.name}
-            fill
-            className="object-cover group-hover:scale-105 transition-transform duration-200"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement
-              target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='
-            }}
-          />
+          {isVideoUrl(model.images[0]) ? (
+            <video
+              src={model.images[0]}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+              autoPlay
+              loop
+              muted
+              playsInline
+            />
+          ) : (
+            <Image
+              src={getValidImageUrl(model.images[0])}
+              alt={model.name}
+              fill
+              className="object-cover group-hover:scale-105 transition-transform duration-200"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              onError={(e) => {
+                const target = e.target as HTMLImageElement
+                target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='
+              }}
+            />
+          )}
           
           {/* Model Type Badge */}
           {modelType && (
