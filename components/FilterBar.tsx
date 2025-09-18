@@ -10,7 +10,6 @@ interface FilterBarProps {
 
 interface FilterState {
   category: string
-  price: string
   rating: string
   sortBy: string
 }
@@ -22,7 +21,6 @@ export default function FilterBar({ onFilterChange }: FilterBarProps) {
   
   const [filters, setFilters] = useState<FilterState>({
     category: searchParams.get('category') || '',
-    price: searchParams.get('price') || '',
     rating: searchParams.get('rating') || '',
     sortBy: searchParams.get('sortBy') || 'popularity'
   })
@@ -30,19 +28,11 @@ export default function FilterBar({ onFilterChange }: FilterBarProps) {
   useEffect(() => {
     setFilters({
       category: searchParams.get('category') || '',
-      price: searchParams.get('price') || '',
       rating: searchParams.get('rating') || '',
       sortBy: searchParams.get('sortBy') || 'popularity'
     })
   }, [searchParams])
 
-  const priceOptions = [
-    { value: '', label: 'All Prices' },
-    { value: 'free', label: 'Free' },
-    { value: 'paid', label: 'Paid' },
-    { value: 'under5', label: 'Under $5' },
-    { value: 'under10', label: 'Under $10' }
-  ]
 
   const ratingOptions = [
     { value: '', label: 'All Ratings' },
@@ -55,9 +45,7 @@ export default function FilterBar({ onFilterChange }: FilterBarProps) {
     { value: 'popularity', label: 'Most Popular' },
     { value: 'rating', label: 'Highest Rated' },
     { value: 'newest', label: 'Newest' },
-    { value: 'name', label: 'Name A-Z' },
-    { value: 'price-low', label: 'Price: Low to High' },
-    { value: 'price-high', label: 'Price: High to Low' }
+    { value: 'name', label: 'Name A-Z' }
   ]
 
   const handleFilterChange = (key: keyof FilterState, value: string) => {
@@ -79,7 +67,6 @@ export default function FilterBar({ onFilterChange }: FilterBarProps) {
   const clearFilters = () => {
     const clearedFilters = {
       category: '',
-      price: '',
       rating: '',
       sortBy: 'popularity'
     }
@@ -88,7 +75,6 @@ export default function FilterBar({ onFilterChange }: FilterBarProps) {
     // Clear URL parameters
     const params = new URLSearchParams(searchParams.toString())
     params.delete('category')
-    params.delete('price')
     params.delete('rating')
     params.delete('sortBy')
     
@@ -96,7 +82,7 @@ export default function FilterBar({ onFilterChange }: FilterBarProps) {
     onFilterChange?.(clearedFilters)
   }
 
-  const hasActiveFilters = filters.category || filters.price || filters.rating || filters.sortBy !== 'popularity'
+  const hasActiveFilters = filters.category || filters.rating || filters.sortBy !== 'popularity'
 
   return (
     <div className="bg-white border-b border-gray-200 sticky top-16 z-40">
@@ -167,23 +153,6 @@ export default function FilterBar({ onFilterChange }: FilterBarProps) {
                 </select>
               </div>
 
-              {/* Price Filter */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Price
-                </label>
-                <select
-                  value={filters.price}
-                  onChange={(e) => handleFilterChange('price', e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                >
-                  {priceOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
 
               {/* Rating Filter */}
               <div>

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/db'
-import { categories, apps } from '@/db/schema'
+import { categories, aiModels } from '@/db/schema'
 import { eq, inArray, and, or, like, gte, lt, desc, asc, count } from 'drizzle-orm'
 
 export async function GET(
@@ -12,7 +12,6 @@ export async function GET(
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || '12')
-    const price = searchParams.get('price')
     const rating = searchParams.get('rating')
     const sortBy = searchParams.get('sortBy') || 'popularity'
     const subcategory = searchParams.get('subcategory')
@@ -25,33 +24,13 @@ export async function GET(
     }
 
     // Build conditions for filtering
-    const conditions = [eq(apps.category, category[0]!.name)]
+    const conditions = [eq(aiModels.category, category[0]!.name)]
 
-    // Price filter
-    if (price) {
-      switch (price) {
-        case 'free':
-          conditions.push(eq(apps.isFree, true))
-          break
-        case 'paid':
-          conditions.push(eq(apps.isFree, false))
-          break
-        case 'under5':
-          conditions.push(and(eq(apps.isFree, false), lt(apps.price, 5))!)
-          break
-        case 'under10':
-          conditions.push(and(eq(apps.isFree, false), lt(apps.price, 10))!)
-          break
-        case 'under25':
-          conditions.push(and(eq(apps.isFree, false), lt(apps.price, 25))!)
-          break
-      }
-    }
 
     // Rating filter
     if (rating) {
       const minRating = parseFloat(rating.replace('+', ''))
-      conditions.push(gte(apps.rating, minRating))
+      conditions.push(gte(aiModels.rating, minRating))
     }
 
     // Search functionality
@@ -59,9 +38,9 @@ export async function GET(
       const searchLower = `%${search.toLowerCase()}%`
       conditions.push(
         or(
-          like(apps.name, searchLower),
-          like(apps.developer, searchLower),
-          like(apps.description, searchLower)
+          like(aiModels.name, searchLower),
+          like(aiModels.creator, searchLower),
+          like(aiModels.description, searchLower)
         )!
       )
     }
@@ -73,7 +52,7 @@ export async function GET(
     }
 
     // Build query with conditions
-    let query = db.select().from(apps)
+    let query = db.select().from(aiModels)
     if (conditions.length > 0) {
       query = query.where(and(...conditions)) as any
     }
@@ -81,32 +60,26 @@ export async function GET(
     // Apply sorting
     switch (sortBy) {
       case 'rating':
-        query = query.orderBy(desc(apps.averageRating), desc(apps.rating)) as any
+        query = query.orderBy(desc(aiModels.rating), desc(aiModels.rating)) as any
         break
       case 'newest':
-        query = query.orderBy(desc(apps.releaseDate), desc(apps.lastUpdated)) as any
+        query = query.orderBy(desc(aiModels.releaseDate), desc(aiModels.lastUpdated)) as any
         break
       case 'name':
-        query = query.orderBy(asc(apps.name)) as any
-        break
-      case 'price-low':
-        query = query.orderBy(asc(apps.price)) as any
-        break
-      case 'price-high':
-        query = query.orderBy(desc(apps.price)) as any
+        query = query.orderBy(asc(aiModels.name)) as any
         break
       case 'trending':
-        query = query.orderBy(desc(apps.trendingScore)) as any
+        query = query.orderBy(desc(aiModels.downloadCount)) as any
         break
       case 'downloads':
-        query = query.orderBy(desc(apps.downloadCount)) as any
+        query = query.orderBy(desc(aiModels.downloadCount)) as any
         break
       default: // popularity
-        query = query.orderBy(desc(apps.popularityScore), desc(apps.downloadCount)) as any
+        query = query.orderBy(desc(aiModels.downloadCount), desc(aiModels.downloadCount)) as any
     }
 
     // Get total count for pagination
-    let countQuery = db.select({ count: count() }).from(apps)
+    let countQuery = db.select({ count: count() }).from(aiModels)
     if (conditions.length > 0) {
       countQuery = countQuery.where(and(...conditions)) as any
     }
@@ -118,13 +91,13 @@ export async function GET(
     query = query.limit(limit).offset(offset) as any
 
     const categoryApps = await query
-    const featuredApps = await db.select().from(apps).where(inArray(apps.id, category[0]!.featuredApps))
+    const featuredApps = await db.select().from(aiModels).where(inArray(aiModels.id, category[0]!.featuredApps))
 
     const totalPages = Math.ceil(total / limit)
 
     return NextResponse.json({
       category: category[0]!,
-      apps: categoryApps,
+      aiModels: categoryApps,
       featuredApps,
       pagination: {
         currentPage: page,

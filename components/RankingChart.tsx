@@ -12,7 +12,7 @@ interface RankingChartProps {
   defaultTab?: RankingType
 }
 
-type RankingType = 'popular' | 'rated' | 'featured' | 'new' | 'free'
+type RankingType = 'popular' | 'rated' | 'featured' | 'new'
 
 export default function RankingChart({ topCharts, featuredApps, newReleases, defaultTab = 'popular' }: RankingChartProps) {
   const [activeTab, setActiveTab] = useState<RankingType>(defaultTab)
@@ -46,9 +46,6 @@ export default function RankingChart({ topCharts, featuredApps, newReleases, def
           const bDate = new Date(b.releaseDate || b.createdAt)
           return bDate.getTime() - aDate.getTime()
         }).slice(0, 10)
-      case 'free':
-        // Best free apps
-        return [...topCharts].sort((a, b) => (b.downloadCount || 0) - (a.downloadCount || 0)).slice(0, 10)
       default:
         return topCharts.slice(0, 10)
     }
@@ -88,14 +85,6 @@ export default function RankingChart({ topCharts, featuredApps, newReleases, def
         color: 'text-green-600',
         bgColor: 'bg-green-100'
       },
-      {
-        id: 'free' as RankingType,
-        label: 'Free Apps',
-        icon: DollarSign,
-        description: 'Best free apps',
-        color: 'text-emerald-600',
-        bgColor: 'bg-emerald-100'
-      }
     ]
     return tabs
   }
@@ -286,13 +275,13 @@ export default function RankingChart({ topCharts, featuredApps, newReleases, def
               <div className="text-2xl font-bold text-gray-900">
                 {currentApps.length}
               </div>
-              <div className="text-xs text-gray-600">Free Apps</div>
+              <div className="text-xs text-gray-600">Total Apps</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-gray-900">
-                {currentApps.length}
+                {currentApps.reduce((sum, app) => sum + (app.downloadCount || 0), 0).toLocaleString()}
               </div>
-              <div className="text-xs text-gray-600">Total Apps</div>
+              <div className="text-xs text-gray-600">Total Downloads</div>
             </div>
           </div>
         </div>

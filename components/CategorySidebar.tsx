@@ -14,7 +14,6 @@ interface CategorySidebarProps {
 }
 
 interface FilterState {
-  price: string
   rating: string
   sortBy: string
   subcategory?: string
@@ -22,12 +21,11 @@ interface FilterState {
 
 export default function CategorySidebar({ categories }: CategorySidebarProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['price', 'rating']))
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['rating']))
   const router = useRouter()
   const searchParams = useSearchParams()
   
   const [filters, setFilters] = useState<FilterState>({
-    price: searchParams.get('price') || '',
     rating: searchParams.get('rating') || '',
     sortBy: searchParams.get('sortBy') || 'popularity',
     subcategory: searchParams.get('subcategory') || ''
@@ -35,21 +33,12 @@ export default function CategorySidebar({ categories }: CategorySidebarProps) {
 
   useEffect(() => {
     setFilters({
-      price: searchParams.get('price') || '',
       rating: searchParams.get('rating') || '',
       sortBy: searchParams.get('sortBy') || 'popularity',
       subcategory: searchParams.get('subcategory') || ''
     })
   }, [searchParams])
 
-  const priceOptions = [
-    { value: '', label: 'All Prices' },
-    { value: 'free', label: 'Free' },
-    { value: 'paid', label: 'Paid' },
-    { value: 'under5', label: 'Under $5' },
-    { value: 'under10', label: 'Under $10' },
-    { value: 'under25', label: 'Under $25' }
-  ]
 
   const ratingOptions = [
     { value: '', label: 'All Ratings' },
@@ -63,9 +52,7 @@ export default function CategorySidebar({ categories }: CategorySidebarProps) {
     { value: 'popularity', label: 'Most Popular' },
     { value: 'rating', label: 'Highest Rated' },
     { value: 'newest', label: 'Newest' },
-    { value: 'name', label: 'Name A-Z' },
-    { value: 'price-low', label: 'Price: Low to High' },
-    { value: 'price-high', label: 'Price: High to Low' }
+    { value: 'name', label: 'Name A-Z' }
   ]
 
   const subcategoryOptions = [
@@ -96,7 +83,6 @@ export default function CategorySidebar({ categories }: CategorySidebarProps) {
 
   const clearFilters = () => {
     const clearedFilters = {
-      price: '',
       rating: '',
       sortBy: 'popularity',
       subcategory: ''
@@ -105,7 +91,6 @@ export default function CategorySidebar({ categories }: CategorySidebarProps) {
     
     // Clear URL parameters
     const params = new URLSearchParams(searchParams.toString())
-    params.delete('price')
     params.delete('rating')
     params.delete('sortBy')
     params.delete('subcategory')
@@ -123,7 +108,7 @@ export default function CategorySidebar({ categories }: CategorySidebarProps) {
     setExpandedSections(newExpanded)
   }
 
-  const hasActiveFilters = filters.price || filters.rating || filters.sortBy !== 'popularity' || filters.subcategory
+  const hasActiveFilters = filters.rating || filters.sortBy !== 'popularity' || filters.subcategory
 
   return (
     <>
@@ -203,37 +188,6 @@ export default function CategorySidebar({ categories }: CategorySidebarProps) {
             )}
           </div>
 
-          {/* Price Filter */}
-          <div className="mb-6">
-            <button
-              onClick={() => toggleSection('price')}
-              className="flex items-center justify-between w-full text-left font-medium text-gray-900 mb-3"
-            >
-              <span>Price</span>
-              {expandedSections.has('price') ? (
-                <ChevronDown className="w-4 h-4" />
-              ) : (
-                <ChevronRight className="w-4 h-4" />
-              )}
-            </button>
-            {expandedSections.has('price') && (
-              <div className="space-y-2">
-                {priceOptions.map((option) => (
-                  <label key={option.value} className="flex items-center">
-                    <input
-                      type="radio"
-                      name="price"
-                      value={option.value}
-                      checked={filters.price === option.value}
-                      onChange={(e) => handleFilterChange('price', e.target.value)}
-                      className="mr-3 text-primary-600 focus:ring-primary-500"
-                    />
-                    <span className="text-sm text-gray-700">{option.label}</span>
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
 
           {/* Rating Filter */}
           <div className="mb-6">
