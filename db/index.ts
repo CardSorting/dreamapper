@@ -1,13 +1,11 @@
-import { drizzle } from 'drizzle-orm/node-postgres'
-import { Pool } from 'pg'
+import { drizzle } from 'drizzle-orm/better-sqlite3'
+import Database from 'better-sqlite3'
 import * as schema from './schema'
+import { join } from 'path'
 
-// Create PostgreSQL connection pool
-const pool = new Pool({
-  connectionString: "postgresql://newone:tl5kc9yoGqpxu6@108.175.14.173:5432/dreamapps_",
-})
-
-export const db = drizzle(pool, { schema })
+// Create SQLite database connection
+const sqlite = new Database(join(process.cwd(), 'local.db'))
+export const db = drizzle(sqlite, { schema })
 
 // Export schema for use in other files
 export * from './schema'

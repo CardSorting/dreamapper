@@ -53,6 +53,7 @@ async function seedCivitAIModels() {
       if (existing.length === 0) {
         await db.insert(categories).values({
           ...category,
+          featuredApps: JSON.stringify(category.featuredApps),
           createdAt: new Date(),
           updatedAt: new Date()
         })
@@ -132,6 +133,7 @@ async function seedCivitAIModels() {
               version: modelData.version,
               trainedWords: modelData.trainedWords,
               tags: modelData.tags,
+              images: modelData.images,
               updatedAt: new Date()
             })
             .where(eq(aiModels.id, model.id.toString()))
@@ -176,7 +178,7 @@ async function seedCivitAIModels() {
       await db.update(categories)
         .set({
           appCount,
-          featuredApps: featuredAppIds,
+          featuredApps: JSON.stringify(featuredAppIds),
           updatedAt: new Date()
         })
         .where(eq(categories.id, category.id))

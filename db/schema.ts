@@ -1,16 +1,16 @@
-import { pgTable, text, integer, real, timestamp, json, boolean, uuid } from 'drizzle-orm/pg-core'
+import { sqliteTable, text, integer, real, blob, numeric } from 'drizzle-orm/sqlite-core'
 
-export const categories = pgTable('categories', {
+export const categories = sqliteTable('categories', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   icon: text('icon').notNull(),
   appCount: integer('app_count').notNull(),
-  featuredApps: json('featured_apps').notNull().$type<string[]>(),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow()
+  featuredApps: text('featured_apps').notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
-export const aiModels = pgTable('ai_models', {
+export const aiModels = sqliteTable('ai_models', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   creator: text('creator').notNull(),
@@ -30,9 +30,9 @@ export const aiModels = pgTable('ai_models', {
   downloadUrl: text('download_url'),
   
   // AI Model specific
-  trainedWords: json('trained_words').$type<string[]>(),
-  tags: json('tags').notNull().$type<string[]>(),
-  images: json('images').notNull().$type<string[]>(),
+  trainedWords: text('trained_words'),
+  tags: text('tags').notNull(),
+  images: text('images').notNull(),
   
   // Ratings and stats
   rating: real('rating').notNull().default(0),
@@ -42,20 +42,20 @@ export const aiModels = pgTable('ai_models', {
   commentCount: integer('comment_count').notNull().default(0),
   
   // Status flags
-  nsfw: boolean('nsfw').notNull().default(false),
-  isFeatured: boolean('is_featured').notNull().default(false),
-  isEditorChoice: boolean('is_editor_choice').notNull().default(false),
-  isTrending: boolean('is_trending').notNull().default(false),
-  isNewRelease: boolean('is_new_release').notNull().default(false),
+  nsfw: integer('nsfw', { mode: 'boolean' }).notNull().default(false),
+  isFeatured: integer('is_featured', { mode: 'boolean' }).notNull().default(false),
+  isEditorChoice: integer('is_editor_choice', { mode: 'boolean' }).notNull().default(false),
+  isTrending: integer('is_trending', { mode: 'boolean' }).notNull().default(false),
+  isNewRelease: integer('is_new_release', { mode: 'boolean' }).notNull().default(false),
   
   // Timestamps
-  releaseDate: timestamp('release_date').notNull().defaultNow(),
-  lastUpdated: timestamp('last_updated').notNull().defaultNow(),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow()
+  releaseDate: integer('release_date', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  lastUpdated: integer('last_updated', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
-export const reviews = pgTable('reviews', {
+export const reviews = sqliteTable('reviews', {
   id: text('id').primaryKey(),
   modelId: text('model_id').notNull().references(() => aiModels.id, { onDelete: 'cascade' }),
   userName: text('user_name').notNull(),
@@ -65,22 +65,22 @@ export const reviews = pgTable('reviews', {
   content: text('content').notNull(),
   date: text('date').notNull(),
   helpful: integer('helpful').notNull().default(0),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow()
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
 // Auth.js tables
-export const users = pgTable('users', {
+export const users = sqliteTable('users', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
-  emailVerified: timestamp('email_verified'),
+  emailVerified: integer('email_verified', { mode: 'timestamp' }),
   image: text('image'),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow()
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
-export const accounts = pgTable('accounts', {
+export const accounts = sqliteTable('accounts', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   type: text('type').notNull(),
@@ -93,78 +93,78 @@ export const accounts = pgTable('accounts', {
   scope: text('scope'),
   id_token: text('id_token'),
   session_state: text('session_state'),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow()
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
-export const sessions = pgTable('sessions', {
+export const sessions = sqliteTable('sessions', {
   sessionToken: text('session_token').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  expires: timestamp('expires').notNull(),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow()
+  expires: integer('expires', { mode: 'timestamp' }).notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
-export const verificationTokens = pgTable('verification_tokens', {
+export const verificationTokens = sqliteTable('verification_tokens', {
   identifier: text('identifier').notNull(),
   token: text('token').notNull().unique(),
-  expires: timestamp('expires').notNull(),
-  createdAt: timestamp('created_at').notNull().defaultNow()
+  expires: integer('expires', { mode: 'timestamp' }).notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
 // User preferences and data tables
-export const userPreferences = pgTable('user_preferences', {
+export const userPreferences = sqliteTable('user_preferences', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  notifications: boolean('notifications').notNull().default(true),
-  emailUpdates: boolean('email_updates').notNull().default(true),
-  darkMode: boolean('dark_mode').notNull().default(false),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow()
+  notifications: integer('notifications', { mode: 'boolean' }).notNull().default(true),
+  emailUpdates: integer('email_updates', { mode: 'boolean' }).notNull().default(true),
+  darkMode: integer('dark_mode', { mode: 'boolean' }).notNull().default(false),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
-export const userDownloads = pgTable('user_downloads', {
+export const userDownloads = sqliteTable('user_downloads', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   modelId: text('model_id').notNull().references(() => aiModels.id, { onDelete: 'cascade' }),
-  downloadDate: timestamp('download_date').notNull().defaultNow(),
-  installDate: timestamp('install_date'),
-  isInstalled: boolean('is_installed').notNull().default(true),
+  downloadDate: integer('download_date', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  installDate: integer('install_date', { mode: 'timestamp' }),
+  isInstalled: integer('is_installed', { mode: 'boolean' }).notNull().default(true),
   version: text('version').notNull(),
   size: text('size').notNull(),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow()
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
-export const userPurchases = pgTable('user_purchases', {
+export const userPurchases = sqliteTable('user_purchases', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   modelId: text('model_id').notNull().references(() => aiModels.id, { onDelete: 'cascade' }),
-  purchaseDate: timestamp('purchase_date').notNull().defaultNow(),
+  purchaseDate: integer('purchase_date', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
   price: real('price').notNull(),
   paymentMethod: text('payment_method').notNull(),
   transactionId: text('transaction_id').notNull(),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow()
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
-export const userWishlist = pgTable('user_wishlist', {
+export const userWishlist = sqliteTable('user_wishlist', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   modelId: text('model_id').notNull().references(() => aiModels.id, { onDelete: 'cascade' }),
-  createdAt: timestamp('created_at').notNull().defaultNow()
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
-export const userNotifications = pgTable('user_notifications', {
+export const userNotifications = sqliteTable('user_notifications', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   type: text('type').notNull().$type<'model_update' | 'new_release' | 'featured' | 'review_response' | 'wishlist_featured'>(),
   title: text('title').notNull(),
   message: text('message').notNull(),
   modelId: text('model_id').references(() => aiModels.id, { onDelete: 'cascade' }),
-  isRead: boolean('is_read').notNull().default(false),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow()
+  isRead: integer('is_read', { mode: 'boolean' }).notNull().default(false),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
 // Type exports for TypeScript
