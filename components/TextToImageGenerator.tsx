@@ -9,6 +9,7 @@ const mockGeneratedImages = [
   {
     id: '1',
     prompt: 'masterpiece, best quality, A majestic dragon soaring through purple clouds at sunset',
+    negativePrompt: 'blurry, low quality, deformed',
     imageUrl: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=512&h=512&fit=crop&crop=center',
     createdAt: '2 minutes ago',
     likes: 24,
@@ -17,6 +18,7 @@ const mockGeneratedImages = [
   {
     id: '2',
     prompt: 'masterpiece, best quality, Cyberpunk cityscape with neon lights and flying cars',
+    negativePrompt: 'ugly, poorly drawn, bad anatomy',
     imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=512&h=512&fit=crop&crop=center',
     createdAt: '5 minutes ago',
     likes: 18,
@@ -25,6 +27,7 @@ const mockGeneratedImages = [
   {
     id: '3',
     prompt: 'masterpiece, best quality, Peaceful zen garden with cherry blossoms and koi pond',
+    negativePrompt: 'dark, gloomy, dead plants',
     imageUrl: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=512&h=512&fit=crop&crop=center',
     createdAt: '8 minutes ago',
     likes: 31,
@@ -33,6 +36,7 @@ const mockGeneratedImages = [
   {
     id: '4',
     prompt: 'masterpiece, best quality, Abstract geometric patterns in vibrant colors',
+    negativePrompt: 'monochrome, dull colors, simple',
     imageUrl: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=512&h=512&fit=crop&crop=center',
     createdAt: '12 minutes ago',
     likes: 15,
@@ -69,6 +73,7 @@ const samplingMethods = [
 
 export default function TextToImageGenerator() {
   const [prompt, setPrompt] = useState('')
+  const [negativePrompt, setNegativePrompt] = useState('')
   const [selectedModel, setSelectedModel] = useState('illustrious')
   const [isGenerating, setIsGenerating] = useState(false)
   const [generatedImages, setGeneratedImages] = useState(mockGeneratedImages)
@@ -106,6 +111,7 @@ export default function TextToImageGenerator() {
       const newImage = {
         id: Date.now().toString(),
         prompt: prompt,
+        negativePrompt: negativePrompt,
         imageUrl: `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000)}?w=512&h=512&fit=crop&crop=center`,
         createdAt: 'Just now',
         likes: 0,
@@ -328,6 +334,19 @@ export default function TextToImageGenerator() {
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="Describe what you want to create... Be creative and detailed!"
               className="w-full h-32 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
+            />
+          </div>
+
+          {/* Negative Prompt Section */}
+          <div className="mb-6">
+            <label className="block text-sm font-medium text-gray-700 mb-3">
+              Negative Prompt
+            </label>
+            <textarea
+              value={negativePrompt}
+              onChange={(e) => setNegativePrompt(e.target.value)}
+              placeholder="Describe what you want to avoid... (e.g., blurry, low quality, deformed, etc.)"
+              className="w-full h-24 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
             />
           </div>
 
