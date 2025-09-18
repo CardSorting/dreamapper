@@ -30,11 +30,6 @@ const MODEL_TYPES = [
   { value: 'all', label: 'All Types' },
   { value: 'Checkpoint', label: 'Checkpoints' },
   { value: 'LORA', label: 'LoRA' },
-  { value: 'TextualInversion', label: 'Textual Inversion' },
-  { value: 'Controlnet', label: 'ControlNet' },
-  { value: 'Hypernetwork', label: 'Hypernetwork' },
-  { value: 'AestheticGradient', label: 'Aesthetic Gradient' },
-  { value: 'Poses', label: 'Poses' }
 ]
 
 const SORT_OPTIONS = [
@@ -147,11 +142,6 @@ export default function AIModelsClient() {
     const categoryMap: Record<string, string> = {
       'Checkpoint': 'AI Models',
       'LORA': 'Style Transfer',
-      'TextualInversion': 'Text Effects',
-      'Controlnet': 'Image Control',
-      'Hypernetwork': 'AI Models',
-      'AestheticGradient': 'Style Transfer',
-      'Poses': 'Animation'
     }
     return categoryMap[type] || 'AI Models'
   }

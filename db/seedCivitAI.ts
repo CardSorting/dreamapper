@@ -63,7 +63,7 @@ async function seedCivitAIModels() {
     }
 
     // Fetch popular models from different types
-    const modelTypes = ['Checkpoint', 'LORA', 'TextualInversion', 'Controlnet']
+    const modelTypes = ['Checkpoint', 'LORA']
     const allModels = []
 
     console.log('🔍 Fetching models from CivitAI...')

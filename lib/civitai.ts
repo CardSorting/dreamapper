@@ -3,7 +3,7 @@ export interface CivitAIModel {
   id: number
   name: string
   description: string
-  type: 'Checkpoint' | 'TextualInversion' | 'Hypernetwork' | 'AestheticGradient' | 'LORA' | 'Controlnet' | 'Poses'
+  type: 'Checkpoint' | 'LORA'
   nsfw: boolean
   tags: string[]
   mode: 'Archived' | 'TakenDown' | null
@@ -279,11 +279,6 @@ export function convertCivitAIModelToApp(model: CivitAIModel): any {
   const categoryMap: Record<string, string> = {
     'Checkpoint': 'AI Models',
     'LORA': 'Style Transfer',
-    'TextualInversion': 'Text Effects',
-    'Controlnet': 'Image Control',
-    'Hypernetwork': 'AI Models',
-    'AestheticGradient': 'Style Transfer',
-    'Poses': 'Animation'
   }
 
   // Create AI-specific metadata to store in description fields
@@ -355,7 +350,7 @@ export function extractAIMetadata(app: any): {
   
   // Fallback: try to extract from other fields
   const modelType = app.tags?.find((tag: string) => 
-    ['Checkpoint', 'LORA', 'TextualInversion', 'Controlnet', 'Hypernetwork', 'AestheticGradient', 'Poses'].includes(tag)
+    ['Checkpoint', 'LORA'].includes(tag)
   )
   
   return {

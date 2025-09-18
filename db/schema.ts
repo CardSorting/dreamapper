@@ -15,7 +15,7 @@ export const aiModels = pgTable('ai_models', {
   name: text('name').notNull(),
   creator: text('creator').notNull(),
   category: text('category').notNull(),
-  modelType: text('model_type').notNull(), // Checkpoint, LORA, TextualInversion, etc.
+  modelType: text('model_type').notNull(), // Checkpoint, LORA
   baseModel: text('base_model').notNull(), // Stable Diffusion, SDXL, etc.
   
   // CivitAI specific fields

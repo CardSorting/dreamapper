@@ -6,7 +6,7 @@ import LoadingSkeleton from '@/components/LoadingSkeleton'
 export const metadata: Metadata = {
   title: 'AI Models - DreamBees Apps',
   description: 'Discover and download the latest AI models for image generation, style transfer, and more.',
-  keywords: 'AI models, Stable Diffusion, LORA, Checkpoint, TextualInversion, ControlNet, CivitAI'
+  keywords: 'AI models, Stable Diffusion, LORA, Checkpoint, ControlNet, CivitAI'
 }
 
 export default function AIModelsPage() {
