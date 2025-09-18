@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Search, Filter, Grid3X3, List, ChevronDown, Loader2 } from 'lucide-react'
-import AIModelCard from '@/components/AIModelCard'
+import LazyAIModelCard from '@/components/LazyAIModelCard'
 import { extractAIMetadata } from '@/lib/civitai'
 import { filterImageUrls } from '@/lib/imageUtils'
 
@@ -282,7 +282,7 @@ export default function AIModelsClient() {
             : 'space-y-4'
           }>
             {models.map((model) => (
-              <AIModelCard
+              <LazyAIModelCard
                 key={model.id}
                 model={model}
                 variant={viewMode === 'list' ? 'compact' : 'default'}

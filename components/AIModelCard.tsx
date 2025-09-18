@@ -93,7 +93,7 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
     <Link href={`/app/${model.id}`} className="block group h-full">
       <div className={`bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-all duration-200 h-full flex flex-col ${isFeatured ? 'ring-2 ring-blue-500 ring-opacity-50' : ''}`}>
         {/* Model Image */}
-        <div className="relative aspect-square">
+        <div className="relative aspect-[4/3]">
           <Image
             src={model.images[0] && model.images[0].trim() ? model.images[0] : '/placeholder-icon.png'}
             alt={model.name}
@@ -127,9 +127,9 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
         </div>
 
         {/* Content */}
-        <div className="p-4 flex flex-col flex-1">
+        <div className="p-3 flex flex-col flex-1">
           {/* Header */}
-          <div className="flex items-start justify-between mb-2">
+          <div className="flex items-start justify-between mb-1">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-900 truncate group-hover:text-blue-600 mb-1">
                 {model.name}
@@ -149,13 +149,13 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
           {/* Flexible content area */}
           <div className="flex-1 flex flex-col">
             {/* Description */}
-            <p className="text-sm text-gray-600 mb-3 line-clamp-2">
+            <p className="text-sm text-gray-600 mb-2 line-clamp-2">
               {model.description}
             </p>
 
             {/* Trained Words */}
             {trainedWords && trainedWords.length > 0 && (
-              <div className="mb-3">
+              <div className="mb-2">
                 <div className="flex items-center text-xs text-gray-500 mb-1">
                   <Zap className="w-3 h-3 mr-1" />
                   Trigger Words:
@@ -180,7 +180,7 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
 
             {/* Tags */}
             {model.tags && model.tags.length > 0 && (
-              <div className="mb-3">
+              <div className="mb-2">
                 <div className="flex flex-wrap gap-1">
                   {model.tags.slice(0, 3).map((tag, index) => (
                     <span
@@ -202,7 +202,7 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-between text-sm mt-auto pt-3">
+          <div className="flex items-center justify-between text-sm mt-auto pt-2">
             <div className="flex items-center space-x-3 text-gray-500">
               <span className="flex items-center">
                 <FileText className="w-3 h-3 mr-1" />

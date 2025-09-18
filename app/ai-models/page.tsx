@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { Metadata } from 'next'
-import AIModelsClient from './AIModelsClient'
-import LoadingSkeleton from '@/components/LoadingSkeleton'
+import AIModelsClient from '@/app/ai-models/AIModelsClient'
+import { AIModelsPageSkeleton } from '@/components/LoadingSkeleton'
 
 export const metadata: Metadata = {
   title: 'AI Models - DreamBees Apps',
@@ -24,7 +24,7 @@ export default function AIModelsPage() {
         </div>
       </div>
 
-      <Suspense fallback={<LoadingSkeleton />}>
+      <Suspense fallback={<AIModelsPageSkeleton />}>
         <AIModelsClient />
       </Suspense>
     </div>
