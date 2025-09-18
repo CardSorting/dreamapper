@@ -65,13 +65,19 @@ export default function AIModelsClient() {
         limit: '20',
         page: reset ? '1' : page.toString(),
         sort: sortBy,
-        nsfw: 'false'
+        nsfw: 'false',
+        _t: Date.now().toString() // Cache-busting timestamp
       })
 
       if (searchQuery) params.set('query', searchQuery)
       if (selectedType !== 'all') params.set('type', selectedType)
 
-      const response = await fetch(`/api/civitai?${params}`)
+      const response = await fetch(`/api/civitai?${params}`, {
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache'
+        }
+      })
       if (!response.ok) throw new Error('Failed to fetch models')
 
       const data = await response.json()

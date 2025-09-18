@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
 import { civitaiService } from '@/lib/civitai'
 
+// Disable caching for this dynamic API route
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const action = searchParams.get('action') || 'models'
@@ -31,7 +35,14 @@ export async function GET(request: Request) {
         }
 
         const response = await civitaiService.getModels(params)
-        return NextResponse.json(response)
+        const jsonResponse = NextResponse.json(response)
+        
+        // Add cache control headers to prevent unwanted caching
+        jsonResponse.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate')
+        jsonResponse.headers.set('Pragma', 'no-cache')
+        jsonResponse.headers.set('Expires', '0')
+        
+        return jsonResponse
       }
 
       case 'model': {
@@ -41,7 +52,14 @@ export async function GET(request: Request) {
         }
 
         const model = await civitaiService.getModel(parseInt(modelId))
-        return NextResponse.json(model)
+        const jsonResponse = NextResponse.json(model)
+        
+        // Add cache control headers to prevent unwanted caching
+        jsonResponse.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate')
+        jsonResponse.headers.set('Pragma', 'no-cache')
+        jsonResponse.headers.set('Expires', '0')
+        
+        return jsonResponse
       }
 
       case 'tags': {
@@ -54,13 +72,27 @@ export async function GET(request: Request) {
           page, 
           ...(query && { query }) 
         })
-        return NextResponse.json(response)
+        const jsonResponse = NextResponse.json(response)
+        
+        // Add cache control headers to prevent unwanted caching
+        jsonResponse.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate')
+        jsonResponse.headers.set('Pragma', 'no-cache')
+        jsonResponse.headers.set('Expires', '0')
+        
+        return jsonResponse
       }
 
       case 'popular': {
         const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : 20
         const response = await civitaiService.getPopularModels(limit)
-        return NextResponse.json(response)
+        const jsonResponse = NextResponse.json(response)
+        
+        // Add cache control headers to prevent unwanted caching
+        jsonResponse.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate')
+        jsonResponse.headers.set('Pragma', 'no-cache')
+        jsonResponse.headers.set('Expires', '0')
+        
+        return jsonResponse
       }
 
       case 'by-type': {
@@ -71,7 +103,14 @@ export async function GET(request: Request) {
 
         const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : 20
         const response = await civitaiService.getModelsByType(type, limit)
-        return NextResponse.json(response)
+        const jsonResponse = NextResponse.json(response)
+        
+        // Add cache control headers to prevent unwanted caching
+        jsonResponse.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate')
+        jsonResponse.headers.set('Pragma', 'no-cache')
+        jsonResponse.headers.set('Expires', '0')
+        
+        return jsonResponse
       }
 
       default:

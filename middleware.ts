@@ -17,6 +17,7 @@ export default withAuth(
           '/categories',
           '/categories/[id]',
           '/app/[id]',
+          '/ai-models',
           '/featured',
           '/new-releases',
           '/top-charts',
@@ -26,7 +27,9 @@ export default withAuth(
           '/api/auth',
           '/api/apps',
           '/api/categories',
-          '/api/search'
+          '/api/search',
+          '/api/civitai',
+          '/api/rankings'
         ]
         
         // Check if the current path matches any public route pattern

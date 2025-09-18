@@ -119,7 +119,10 @@ export class CivitAIService {
           headers['Authorization'] = `Bearer ${this.apiKey}`
         }
 
-        const response = await fetch(url, { headers })
+        const response = await fetch(url, { 
+          headers,
+          cache: 'no-store'
+        })
         
         if (response.status === 429) {
           // Rate limited, wait and retry
