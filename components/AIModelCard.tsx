@@ -52,6 +52,30 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
     return colors[type || ''] || 'bg-gray-100 text-gray-800 border-gray-200'
   }
 
+  const getValidImageUrl = (url?: string) => {
+    // Simple gray placeholder as data URI
+    const placeholderImage = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='
+
+    if (!url || !url.trim()) {
+      return placeholderImage
+    }
+
+    // Check if URL ends with video extensions
+    const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv']
+    const lowercaseUrl = url.toLowerCase()
+    
+    if (videoExtensions.some(ext => lowercaseUrl.includes(ext))) {
+      return placeholderImage
+    }
+
+    // Check if URL is from CivitAI and contains video indicators
+    if (url.includes('civitai.com') && url.includes('.mp4')) {
+      return placeholderImage
+    }
+
+    return url
+  }
+
   if (isCompact) {
     return (
       <Link href={`/app/${model.id}`} className="block group">
@@ -59,11 +83,15 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
           <div className="flex items-center space-x-3">
             <div className="relative w-12 h-12 flex-shrink-0">
               <Image
-                src={model.images[0] && model.images[0].trim() ? model.images[0] : '/placeholder-icon.png'}
+                src={getValidImageUrl(model.images[0])}
                 alt={model.name}
                 fill
                 className="rounded-lg object-cover"
                 sizes="48px"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement
+                  target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='
+                }}
               />
             </div>
             <div className="flex-1 min-w-0">
@@ -95,11 +123,15 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
         {/* Model Image */}
         <div className="relative aspect-[4/3]">
           <Image
-            src={model.images[0] && model.images[0].trim() ? model.images[0] : '/placeholder-icon.png'}
+            src={getValidImageUrl(model.images[0])}
             alt={model.name}
             fill
             className="object-cover group-hover:scale-105 transition-transform duration-200"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            onError={(e) => {
+              const target = e.target as HTMLImageElement
+              target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='
+            }}
           />
           
           {/* Model Type Badge */}
