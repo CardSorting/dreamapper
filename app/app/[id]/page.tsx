@@ -84,7 +84,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
             {/* App Header with Background Slider */}
             <div className="relative rounded-2xl shadow-xl overflow-hidden mb-8">
               {/* Background Screenshot Slider */}
-              <AppBackgroundSlider screenshots={app.screenshots} appName={app.name} />
+              <AppBackgroundSlider screenshots={app.images} appName={app.name} />
               
               {/* App Info Overlay */}
               <div className="absolute inset-0 flex items-end">
@@ -93,7 +93,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                     {/* App Icon */}
                     <div className="relative w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-3xl overflow-hidden flex-shrink-0 shadow-2xl ring-4 ring-white/20 backdrop-blur-sm">
                       <Image
-                        src={app.icon}
+                        src={app.images[0] || '/placeholder-icon.png'}
                         alt={app.name}
                         fill
                         className="object-cover"
@@ -106,7 +106,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                         {app.name}
                       </h1>
                       <p className="text-white/90 mb-4 text-lg sm:text-xl font-medium drop-shadow-md">
-                        {app.developer}
+                        {app.creator}
                       </p>
                       
                       <div className="flex items-center space-x-4 mb-6">
@@ -115,7 +115,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                           <span className="font-bold text-white text-lg">{formatRating(app.rating)}</span>
                         </div>
                         <span className="text-white/70">•</span>
-                        <span className="text-white/80 text-sm">({formatReviewCount(app.reviewCount)} reviews)</span>
+                        <span className="text-white/80 text-sm">({formatReviewCount(app.ratingCount)} reviews)</span>
                         <span className="text-white/70">•</span>
                         <span className="text-white/80 text-sm">{app.category}</span>
                       </div>
@@ -138,7 +138,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
             </div>
 
             {/* Screenshot Carousel */}
-            <ScreenshotCarousel screenshots={app.screenshots} appName={app.name} />
+            <ScreenshotCarousel screenshots={app.images} appName={app.name} />
 
             {/* App Tags & Category */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
@@ -235,20 +235,20 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
               </div>
             </div>
 
-            {/* Key Features - Enhanced */}
-            {app.features.length > 0 && (
+            {/* Trained Words - Enhanced */}
+            {app.trainedWords && app.trainedWords.length > 0 && (
               <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-6">
                 <div className="flex items-start space-x-4 mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center flex-shrink-0">
-                    <span className="text-white text-xl">✨</span>
+                    <span className="text-white text-xl">⚡</span>
                   </div>
                   <div className="flex-1">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">What's New</h2>
-                    <p className="text-gray-600 text-sm">Latest features and improvements</p>
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">Trigger Words</h2>
+                    <p className="text-gray-600 text-sm">Keywords to use in your prompts</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {app.features.slice(0, 6).map((feature, index) => (
+                  {app.trainedWords.slice(0, 6).map((feature: string, index: number) => (
                     <div key={index} className="group p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl border border-green-100 hover:border-green-200 transition-all duration-200 hover:shadow-md">
                       <div className="flex items-start space-x-3">
                         <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -296,16 +296,16 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                     <div className="font-bold text-gray-900 text-xl group-hover:text-green-700 transition-colors">{app.category}</div>
                   </div>
                 </div>
-                {app.ageRating && app.ageRating !== 'Everyone' && (
+                {app.nsfw && (
                   <div className="group">
                     <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 border border-orange-200 hover:border-orange-300">
                       <div className="flex items-center space-x-3 mb-3">
                         <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
-                          <span className="text-white text-sm">👶</span>
+                          <span className="text-white text-sm">🔞</span>
                         </div>
-                        <div className="text-xs text-orange-600 font-semibold uppercase tracking-wide">Age Rating</div>
+                        <div className="text-xs text-orange-600 font-semibold uppercase tracking-wide">Content Rating</div>
                       </div>
-                      <div className="font-bold text-gray-900 text-xl group-hover:text-orange-700 transition-colors">{app.ageRating}</div>
+                      <div className="font-bold text-gray-900 text-xl group-hover:text-orange-700 transition-colors">18+</div>
                     </div>
                   </div>
                 )}
@@ -399,7 +399,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                     <div key={relatedApp.id} className="group flex items-center space-x-4 p-4 rounded-xl hover:bg-gray-50 transition-all duration-200 border border-gray-100 hover:border-gray-200 hover:shadow-sm">
                       <div className="relative w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 shadow-sm group-hover:shadow-md transition-shadow duration-200">
                         <Image
-                          src={relatedApp.icon}
+                          src={relatedApp.images[0] || '/placeholder-icon.png'}
                           alt={relatedApp.name}
                           fill
                           className="object-cover"
@@ -407,7 +407,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-semibold text-gray-900 text-sm truncate group-hover:text-blue-600 transition-colors">{relatedApp.name}</h4>
-                        <p className="text-xs text-gray-500 truncate mt-1">{relatedApp.developer}</p>
+                        <p className="text-xs text-gray-500 truncate mt-1">{relatedApp.creator}</p>
                         <div className="flex items-center space-x-1 mt-2">
                           <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
                           <span className="text-xs text-gray-600 font-medium">{relatedApp.rating.toFixed(1)}</span>

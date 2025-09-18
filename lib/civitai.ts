@@ -303,42 +303,32 @@ export function convertCivitAIModelToApp(model: CivitAIModel): any {
   return {
     id: model.id.toString(),
     name: model.name,
-    developer: model.creator?.username || 'CivitAI Creator',
+    creator: model.creator?.username || 'CivitAI Creator',
     category: categoryMap[model.type] || 'AI Models',
-    rating: model.stats.rating || 0,
-    reviewCount: model.stats.ratingCount || 0,
-    price: 0, // CivitAI models are free
-    isFree: true,
-    icon: primaryImage?.url || '/placeholder-icon.png',
-    screenshots: screenshots.length > 0 ? screenshots : [primaryImage?.url || '/placeholder-screenshot.png'],
-    description: `${model.type} • ${model.description.replace(/<[^>]*>/g, '').substring(0, 150)}...`, // Include model type in description
-    longDescription,
+    modelType: model.type,
+    baseModel: 'Stable Diffusion',
+    civitaiId: model.id,
+    civitaiVersionId: latestVersion?.id,
+    description: model.description.replace(/<[^>]*>/g, '').substring(0, 200) || 'AI model for creative generation',
+    longDescription: model.description,
     version: latestVersion?.name || '1.0',
     size,
-    ageRating: model.nsfw ? '18+' : 'Everyone',
-    lastUpdated: latestVersion?.createdAt ? new Date(latestVersion.createdAt).toLocaleDateString() : new Date().toLocaleDateString(),
-    features: [model.type, ...(latestVersion?.trainedWords || []).slice(0, 4)], // Include model type and trigger words as features
-    tags: [...model.tags, model.type], // Include model type in tags
-    
+    downloadUrl: latestVersion?.downloadUrl,
+    trainedWords: latestVersion?.trainedWords || [],
+    tags: model.tags,
+    images: screenshots,
+    rating: model.stats.rating || 0,
+    ratingCount: model.stats.ratingCount || 0,
     downloadCount: model.stats.downloadCount || 0,
-    weeklyDownloads: Math.round((model.stats.downloadCount || 0) * 0.1), // Estimate
-    monthlyDownloads: Math.round((model.stats.downloadCount || 0) * 0.3), // Estimate
-    trendingScore: model.stats.favoriteCount || 0,
-    popularityScore: (model.stats.downloadCount || 0) * 0.7 + (model.stats.favoriteCount || 0) * 0.3,
+    favoriteCount: model.stats.favoriteCount || 0,
+    commentCount: model.stats.commentCount || 0,
+    nsfw: model.nsfw || false,
     isFeatured: (model.stats.downloadCount || 0) > 10000,
     isEditorChoice: model.stats.rating > 4.5,
     isTrending: (model.stats.favoriteCount || 0) > 1000,
-    isNewRelease: latestVersion?.createdAt ? (new Date().getTime() - new Date(latestVersion.createdAt).getTime()) < 30 * 24 * 60 * 60 * 1000 : false, // 30 days
+    isNewRelease: latestVersion?.createdAt ? (new Date().getTime() - new Date(latestVersion.createdAt).getTime()) < 30 * 24 * 60 * 60 * 1000 : false,
     releaseDate: latestVersion?.createdAt ? new Date(latestVersion.createdAt) : new Date(),
-    lastFeaturedDate: null,
-    trendingStartDate: null,
-    averageRating: model.stats.rating || 0,
-    ratingCount: model.stats.ratingCount || 0,
-    fiveStarCount: Math.round((model.stats.ratingCount || 0) * 0.6),
-    fourStarCount: Math.round((model.stats.ratingCount || 0) * 0.25),
-    threeStarCount: Math.round((model.stats.ratingCount || 0) * 0.1),
-    twoStarCount: Math.round((model.stats.ratingCount || 0) * 0.04),
-    oneStarCount: Math.round((model.stats.ratingCount || 0) * 0.01),
+    lastUpdated: latestVersion?.createdAt ? new Date(latestVersion.createdAt) : new Date(),
     createdAt: new Date(),
     updatedAt: new Date()
   }

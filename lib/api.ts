@@ -1,6 +1,9 @@
 import { db } from '@/db'
-import { apps, categories, reviews, App, Category, Review } from '@/db/schema'
+import { aiModels, categories, reviews, AIModel, Category, Review } from '@/db/schema'
 import { eq, like, desc, and, or, ne, inArray, gte, lt, asc, count } from 'drizzle-orm'
+
+// Legacy type alias for backward compatibility
+type App = AIModel
 
 // Use database directly when running on server-side (SSR/SSG)
 const isServerSide = typeof window === 'undefined'
@@ -17,25 +20,25 @@ export async function getApps(params?: {
       // Return specific data types
       switch (params?.type) {
         case 'featured':
-          return await db.select().from(apps)
-            .where(eq(apps.isFeatured, true))
-            .orderBy(desc(apps.popularityScore))
+          return await db.select().from(aiModels)
+            .where(eq(aiModels.isFeatured, true))
+            .orderBy(desc(aiModels.downloadCount))
             .limit(6)
         case 'top-charts':
-          return await db.select().from(apps)
-            .orderBy(desc(apps.popularityScore))
+          return await db.select().from(aiModels)
+            .orderBy(desc(aiModels.downloadCount))
             .limit(10)
         case 'new-releases':
-          return await db.select().from(apps)
-            .where(eq(apps.isNewRelease, true))
-            .orderBy(desc(apps.releaseDate))
+          return await db.select().from(aiModels)
+            .where(eq(aiModels.isNewRelease, true))
+            .orderBy(desc(aiModels.releaseDate))
             .limit(8)
         default:
           const conditions = []
 
           // Filter by category
           if (params?.category) {
-            conditions.push(eq(apps.category, params.category))
+            conditions.push(eq(aiModels.category, params.category))
           }
 
           // Search functionality
@@ -43,15 +46,15 @@ export async function getApps(params?: {
             const searchLower = `%${params.search.toLowerCase()}%`
             conditions.push(
               or(
-                like(apps.name, searchLower),
-                like(apps.developer, searchLower),
-                like(apps.category, searchLower)
+                like(aiModels.name, searchLower),
+                like(aiModels.creator, searchLower),
+                like(aiModels.category, searchLower)
               )
             )
           }
 
           // Build query
-          let query = db.select().from(apps)
+          let query = db.select().from(aiModels)
           if (conditions.length > 0) {
             query = query.where(and(...conditions)) as any
           }
@@ -94,7 +97,7 @@ export async function getApp(id: string): Promise<{
   // Use database directly when running on server-side
   if (isServerSide) {
     try {
-      const appResult = await db.select().from(apps).where(eq(apps.id, id)).limit(1)
+      const appResult = await db.select().from(aiModels).where(eq(aiModels.id, id)).limit(1)
       if (!appResult.length) {
         throw new Error('App not found')
       }
@@ -104,11 +107,11 @@ export async function getApp(id: string): Promise<{
         throw new Error('App not found')
       }
       
-      const appReviews = await db.select().from(reviews).where(eq(reviews.appId, id))
-      const relatedApps = await db.select().from(apps)
+      const appReviews = await db.select().from(reviews).where(eq(reviews.modelId, id))
+      const relatedApps = await db.select().from(aiModels)
         .where(and(
-          eq(apps.category, app.category),
-          ne(apps.id, id)
+          eq(aiModels.category, app.category),
+          ne(aiModels.id, id)
         ))
         .limit(4)
       
@@ -189,33 +192,12 @@ export async function getCategory(id: string, params?: {
       }
       
       // Build conditions for filtering
-      const conditions = [eq(apps.category, category.name)]
-
-      // Price filter
-      if (params?.price) {
-        switch (params.price) {
-          case 'free':
-            conditions.push(eq(apps.isFree, true))
-            break
-          case 'paid':
-            conditions.push(eq(apps.isFree, false))
-            break
-          case 'under5':
-            conditions.push(and(eq(apps.isFree, false), lt(apps.price, 5))!)
-            break
-          case 'under10':
-            conditions.push(and(eq(apps.isFree, false), lt(apps.price, 10))!)
-            break
-          case 'under25':
-            conditions.push(and(eq(apps.isFree, false), lt(apps.price, 25))!)
-            break
-        }
-      }
+      const conditions = [eq(aiModels.category, category.name)]
 
       // Rating filter
       if (params?.rating) {
         const minRating = parseFloat(params.rating.replace('+', ''))
-        conditions.push(gte(apps.rating, minRating))
+        conditions.push(gte(aiModels.rating, minRating))
       }
 
       // Search functionality
@@ -223,15 +205,15 @@ export async function getCategory(id: string, params?: {
         const searchLower = `%${params.search.toLowerCase()}%`
         conditions.push(
           or(
-            like(apps.name, searchLower),
-            like(apps.developer, searchLower),
-            like(apps.description, searchLower)
+            like(aiModels.name, searchLower),
+            like(aiModels.creator, searchLower),
+            like(aiModels.description, searchLower)
           )!
         )
       }
 
       // Build query with conditions
-      let query = db.select().from(apps)
+      let query = db.select().from(aiModels)
       if (conditions.length > 0) {
         query = query.where(and(...conditions)) as any
       }
@@ -239,32 +221,26 @@ export async function getCategory(id: string, params?: {
       // Apply sorting
       switch (params?.sortBy || 'popularity') {
         case 'rating':
-          query = query.orderBy(desc(apps.averageRating), desc(apps.rating)) as any
+          query = query.orderBy(desc(aiModels.rating)) as any
           break
         case 'newest':
-          query = query.orderBy(desc(apps.releaseDate), desc(apps.lastUpdated)) as any
+          query = query.orderBy(desc(aiModels.releaseDate), desc(aiModels.lastUpdated)) as any
           break
         case 'name':
-          query = query.orderBy(asc(apps.name)) as any
-          break
-        case 'price-low':
-          query = query.orderBy(asc(apps.price)) as any
-          break
-        case 'price-high':
-          query = query.orderBy(desc(apps.price)) as any
+          query = query.orderBy(asc(aiModels.name)) as any
           break
         case 'trending':
-          query = query.orderBy(desc(apps.trendingScore)) as any
+          query = query.orderBy(desc(aiModels.favoriteCount)) as any
           break
         case 'downloads':
-          query = query.orderBy(desc(apps.downloadCount)) as any
+          query = query.orderBy(desc(aiModels.downloadCount)) as any
           break
         default: // popularity
-          query = query.orderBy(desc(apps.popularityScore), desc(apps.downloadCount)) as any
+          query = query.orderBy(desc(aiModels.downloadCount), desc(aiModels.favoriteCount)) as any
       }
 
       // Get total count for pagination
-      let countQuery = db.select({ count: count() }).from(apps)
+      let countQuery = db.select({ count: count() }).from(aiModels)
       if (conditions.length > 0) {
         countQuery = countQuery.where(and(...conditions)) as any
       }
@@ -278,7 +254,7 @@ export async function getCategory(id: string, params?: {
       query = query.limit(limit).offset(offset) as any
 
       const categoryApps = await query
-      const featuredApps = await db.select().from(apps).where(inArray(apps.id, category.featuredApps))
+      const featuredApps = await db.select().from(aiModels).where(inArray(aiModels.id, category.featuredApps))
 
       const totalPages = Math.ceil(total / limit)
 
@@ -342,41 +318,24 @@ export async function searchApps(params: {
       const searchLower = `%${params.q.toLowerCase()}%`
       conditions.push(
         or(
-          like(apps.name, searchLower),
-          like(apps.developer, searchLower),
-          like(apps.category, searchLower)
+          like(aiModels.name, searchLower),
+          like(aiModels.creator, searchLower),
+          like(aiModels.category, searchLower)
         )
       )
 
       // Apply filters
       if (params.category) {
-        conditions.push(eq(apps.category, params.category))
-      }
-
-      if (params.price) {
-        switch (params.price) {
-          case 'free':
-            conditions.push(eq(apps.isFree, true))
-            break
-          case 'paid':
-            conditions.push(eq(apps.isFree, false))
-            break
-          case 'under5':
-            conditions.push(and(eq(apps.isFree, false), lt(apps.price, 5)))
-            break
-          case 'under10':
-            conditions.push(and(eq(apps.isFree, false), lt(apps.price, 10)))
-            break
-        }
+        conditions.push(eq(aiModels.category, params.category))
       }
 
       if (params.rating) {
         const minRating = parseFloat(params.rating)
-        conditions.push(gte(apps.rating, minRating))
+        conditions.push(gte(aiModels.rating, minRating))
       }
 
       // Build query with conditions and sorting
-      let query = db.select().from(apps)
+      let query = db.select().from(aiModels)
       if (conditions.length > 0) {
         query = query.where(and(...conditions)) as any
       }
@@ -384,22 +343,16 @@ export async function searchApps(params: {
       // Apply sorting
       switch (params.sortBy) {
         case 'rating':
-          query = query.orderBy(desc(apps.rating)) as any
+          query = query.orderBy(desc(aiModels.rating)) as any
           break
         case 'newest':
-          query = query.orderBy(desc(apps.lastUpdated)) as any
+          query = query.orderBy(desc(aiModels.lastUpdated)) as any
           break
         case 'name':
-          query = query.orderBy(asc(apps.name)) as any
-          break
-        case 'price-low':
-          query = query.orderBy(asc(apps.price)) as any
-          break
-        case 'price-high':
-          query = query.orderBy(desc(apps.price)) as any
+          query = query.orderBy(asc(aiModels.name)) as any
           break
         default: // popularity
-          query = query.orderBy(desc(apps.reviewCount)) as any
+          query = query.orderBy(desc(aiModels.downloadCount)) as any
       }
 
       const results = await query

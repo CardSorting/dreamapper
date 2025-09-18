@@ -9,23 +9,22 @@ interface AIModelCardProps {
   model: {
     id: string
     name: string
-    developer: string
+    creator: string
     category: string
     rating: number
-    reviewCount: number
-    price: number
-    isFree: boolean
-    icon: string
-    screenshots: string[]
+    ratingCount: number
+    downloadCount: number
+    favoriteCount: number
+    images: string[]
     description: string
     version: string
     size: string
     tags: string[]
-    downloadCount: number
-    modelType?: string
-    trainedWords?: string[]
-    baseModel?: string
-    civitaiId?: number
+    modelType: string
+    trainedWords: string[]
+    baseModel: string
+    civitaiId: number
+    nsfw: boolean
   }
   variant?: 'default' | 'compact' | 'featured'
 }
@@ -65,7 +64,7 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
           <div className="flex items-center space-x-3">
             <div className="relative w-12 h-12 flex-shrink-0">
               <Image
-                src={model.icon}
+                src={model.images[0] || '/placeholder-icon.png'}
                 alt={model.name}
                 fill
                 className="rounded-lg object-cover"
@@ -76,7 +75,7 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
               <h3 className="font-semibold text-gray-900 truncate group-hover:text-blue-600">
                 {model.name}
               </h3>
-              <p className="text-sm text-gray-600 truncate">{model.developer}</p>
+              <p className="text-sm text-gray-600 truncate">{model.creator}</p>
               <div className="flex items-center space-x-2 mt-1">
                 {modelType && (
                   <span className={`px-2 py-0.5 text-xs font-medium rounded-full border ${getModelTypeColor(modelType)}`}>
@@ -101,7 +100,7 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
         {/* Model Image */}
         <div className="relative aspect-square">
           <Image
-            src={model.screenshots[0] || model.icon}
+            src={model.images[0] || '/placeholder-icon.png'}
             alt={model.name}
             fill
             className="object-cover group-hover:scale-105 transition-transform duration-200"
@@ -139,7 +138,7 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
               <h3 className="font-semibold text-gray-900 truncate group-hover:text-blue-600 mb-1">
                 {model.name}
               </h3>
-              <p className="text-sm text-gray-600 truncate">{model.developer}</p>
+              <p className="text-sm text-gray-600 truncate">{model.creator}</p>
             </div>
             {model.rating > 0 && (
               <div className="flex items-center ml-2">
@@ -216,14 +215,14 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
             </div>
             
             <div className="flex items-center space-x-2">
-              {model.reviewCount > 0 && (
+              {model.ratingCount > 0 && (
                 <span className="flex items-center text-gray-500">
                   <Heart className="w-3 h-3 mr-1" />
-                  {model.reviewCount}
+                  {model.ratingCount}
                 </span>
               )}
               <span className="font-semibold text-green-600">
-                {model.isFree ? 'Free' : `$${model.price}`}
+                Free
               </span>
             </div>
           </div>

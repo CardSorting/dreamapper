@@ -8,23 +8,22 @@ import { extractAIMetadata } from '@/lib/civitai'
 interface AIModel {
   id: string
   name: string
-  developer: string
+  creator: string
   category: string
   rating: number
-  reviewCount: number
-  price: number
-  isFree: boolean
-  icon: string
-  screenshots: string[]
+  ratingCount: number
+  downloadCount: number
+  favoriteCount: number
+  images: string[]
   description: string
   version: string
   size: string
   tags: string[]
-  downloadCount: number
-  modelType?: string
-  trainedWords?: string[]
-  baseModel?: string
-  civitaiId?: number
+  modelType: string
+  trainedWords: string[]
+  baseModel: string
+  civitaiId: number
+  nsfw: boolean
 }
 
 const MODEL_TYPES = [
@@ -105,26 +104,22 @@ export default function AIModelsClient() {
           return {
             id: model.id.toString(),
             name: model.name,
-            developer: model.creator?.username || 'CivitAI Creator',
+            creator: model.creator?.username || 'CivitAI Creator',
             category: getCategoryFromType(model.type),
             rating: model.stats?.rating || 0,
-            reviewCount: model.stats?.ratingCount || 0,
-            price: 0,
-            isFree: true,
-            icon: primaryImage?.url || '/placeholder-icon.png',
-            screenshots: screenshots.length > 0 ? screenshots : [primaryImage?.url || '/placeholder-screenshot.png'],
+            ratingCount: model.stats?.ratingCount || 0,
+            downloadCount: model.stats?.downloadCount || 0,
+            favoriteCount: model.stats?.favoriteCount || 0,
+            images: screenshots.length > 0 ? screenshots : [primaryImage?.url || '/placeholder-icon.png'],
             description: `${model.type} • ${model.description?.replace(/<[^>]*>/g, '').substring(0, 150)}...` || '',
-            longDescription,
             version: latestVersion?.name || '1.0',
             size: formatFileSize(latestVersion?.files?.[0]?.sizeKb || 0),
             tags: [...(model.tags || []), model.type],
-            downloadCount: model.stats?.downloadCount || 0,
-            features: [model.type, ...(latestVersion?.trainedWords || []).slice(0, 4)],
-            // Legacy fields for compatibility
             modelType: model.type,
             trainedWords: latestVersion?.trainedWords || [],
             baseModel: 'Stable Diffusion',
-            civitaiId: model.id
+            civitaiId: model.id,
+            nsfw: model.nsfw || false
           }
         })
 

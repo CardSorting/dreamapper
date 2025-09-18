@@ -1,5 +1,5 @@
 import { db } from './index'
-import { apps, categories } from './schema'
+import { aiModels, categories } from './schema'
 import { civitaiService, convertCivitAIModelToApp } from '../lib/civitai'
 import { eq } from 'drizzle-orm'
 
@@ -114,33 +114,33 @@ async function seedCivitAIModels() {
     for (const model of uniqueModels) {
       try {
         // Check if model already exists
-        const existingModel = await db.select().from(apps)
-          .where(eq(apps.id, model.id.toString()))
+        const existingModel = await db.select().from(aiModels)
+          .where(eq(aiModels.id, model.id.toString()))
           .limit(1)
 
-        // Convert CivitAI model to app format
-        const appData = convertCivitAIModelToApp(model)
+        // Convert CivitAI model to AI model format
+        const modelData = convertCivitAIModelToApp(model)
 
         if (existingModel.length > 0) {
           // Update existing model
-          await db.update(apps)
+          await db.update(aiModels)
             .set({
-              name: appData.name,
-              developer: appData.developer,
-              description: appData.description,
-              longDescription: appData.longDescription,
-              version: appData.version,
-              features: appData.features,
-              tags: appData.tags,
+              name: modelData.name,
+              creator: modelData.creator,
+              description: modelData.description,
+              longDescription: modelData.longDescription,
+              version: modelData.version,
+              trainedWords: modelData.trainedWords,
+              tags: modelData.tags,
               updatedAt: new Date()
             })
-            .where(eq(apps.id, model.id.toString()))
+            .where(eq(aiModels.id, model.id.toString()))
           
           console.log(`  🔄 Updated: ${model.name} (${model.type})`)
           insertedCount++
         } else {
           // Insert new model
-          await db.insert(apps).values(appData)
+          await db.insert(aiModels).values(modelData)
           insertedCount++
           console.log(`  ✅ Inserted: ${model.name} (${model.type})`)
         }
@@ -160,18 +160,18 @@ async function seedCivitAIModels() {
     // Update category counts
     console.log('🔄 Updating category counts...')
     for (const category of AI_CATEGORIES) {
-      const count = await db.select().from(apps)
-        .where(eq(apps.category, category.name))
+      const count = await db.select().from(aiModels)
+        .where(eq(aiModels.category, category.name))
       
       const appCount = count.length
       
-      // Get featured apps (top 3 by popularity in each category)
-      const featuredApps = await db.select().from(apps)
-        .where(eq(apps.category, category.name))
-        .orderBy(apps.popularityScore)
+      // Get featured models (top 3 by download count in each category)
+      const featuredModels = await db.select().from(aiModels)
+        .where(eq(aiModels.category, category.name))
+        .orderBy(aiModels.downloadCount)
         .limit(3)
       
-      const featuredAppIds = featuredApps.map(app => app.id)
+      const featuredAppIds = featuredModels.map(model => model.id)
 
       await db.update(categories)
         .set({

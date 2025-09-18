@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/db'
-import { apps, categories } from '@/db/schema'
+import { aiModels, categories } from '@/db/schema'
 import { eq, like, desc, asc } from 'drizzle-orm'
 
 export async function GET(request: Request) {
@@ -14,22 +14,22 @@ export async function GET(request: Request) {
     // Return specific data types
     switch (type) {
       case 'featured':
-        const featuredApps = await db.select().from(apps)
-          .where(eq(apps.isFeatured, true))
-          .orderBy(desc(apps.popularityScore))
+        const featuredApps = await db.select().from(aiModels)
+          .where(eq(aiModels.isFeatured, true))
+          .orderBy(desc(aiModels.downloadCount))
           .limit(6)
         return NextResponse.json(featuredApps)
       
       case 'top-charts':
-        const topCharts = await db.select().from(apps)
-          .orderBy(desc(apps.popularityScore))
+        const topCharts = await db.select().from(aiModels)
+          .orderBy(desc(aiModels.downloadCount))
           .limit(10)
         return NextResponse.json(topCharts)
       
       case 'new-releases':
-        const newReleases = await db.select().from(apps)
-          .where(eq(apps.isNewRelease, true))
-          .orderBy(desc(apps.releaseDate))
+        const newReleases = await db.select().from(aiModels)
+          .where(eq(aiModels.isNewRelease, true))
+          .orderBy(desc(aiModels.releaseDate))
           .limit(8)
         return NextResponse.json(newReleases)
       
@@ -38,20 +38,20 @@ export async function GET(request: Request) {
         return NextResponse.json(allCategories)
       
       default:
-        let query = db.select().from(apps)
+        let query = db.select().from(aiModels)
 
         // Filter by category
         if (category) {
-          query = query.where(eq(apps.category, category)) as any
+          query = query.where(eq(aiModels.category, category)) as any
         }
 
         // Search functionality
         if (search) {
           const searchLower = `%${search.toLowerCase()}%`
           query = query.where(
-            like(apps.name, searchLower) ||
-            like(apps.developer, searchLower) ||
-            like(apps.category, searchLower)
+            like(aiModels.name, searchLower) ||
+            like(aiModels.creator, searchLower) ||
+            like(aiModels.category, searchLower)
           ) as any
         }
 
