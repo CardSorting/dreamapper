@@ -12,16 +12,6 @@ export default function Header() {
   const [searchQuery, setSearchQuery] = useState('')
   const { data: session, status } = useSession()
 
-  const categories = [
-    { id: 'games', name: 'Games', icon: '🎮' },
-    { id: 'productivity', name: 'Productivity', icon: '📊' },
-    { id: 'photo-video', name: 'Photo & Video', icon: '📸' },
-    { id: 'social', name: 'Social', icon: '👥' },
-    { id: 'education', name: 'Education', icon: '📚' },
-    { id: 'health', name: 'Health', icon: '💪' },
-    { id: 'music', name: 'Music', icon: '🎵' },
-    { id: 'news', name: 'News', icon: '📰' },
-  ]
 
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -44,53 +34,6 @@ export default function Header() {
               <span className="mr-1">🤖</span>
               AI Models
             </Link>
-            <div className="relative group">
-              <Link href="/categories" className="text-gray-700 hover:text-primary-600 font-medium flex items-center">
-                Categories
-                <svg className="ml-1 w-4 h-4 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </Link>
-              
-              {/* Mega Menu */}
-              <div className="absolute top-full left-0 w-screen max-w-4xl bg-white border border-gray-200 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 mt-2">
-                <div className="p-6">
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                    {categories.map((category) => (
-                      <Link
-                        key={category.name}
-                        href={`/categories/${category.id}`}
-                        className="group flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors"
-                      >
-                        <div className="text-2xl group-hover:scale-110 transition-transform">
-                          {category.icon}
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
-                            {category.name}
-                          </h3>
-                          <p className="text-sm text-gray-500">
-                            Browse apps
-                          </p>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                  
-                  <div className="mt-6 pt-6 border-t border-gray-200">
-                    <Link 
-                      href="/categories" 
-                      className="inline-flex items-center text-primary-600 hover:text-primary-700 font-medium"
-                    >
-                      View All Categories
-                      <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
             <Link href="/top-charts" className="text-gray-700 hover:text-primary-600 font-medium">
               Top Charts
             </Link>
@@ -168,9 +111,6 @@ export default function Header() {
                   <span className="mr-2">🤖</span>
                   AI Models
                 </Link>
-                <Link href="/categories" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
-                  Categories
-                </Link>
                 <Link href="/top-charts" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
                   Top Charts
                 </Link>
@@ -218,22 +158,6 @@ export default function Header() {
                 )}
               </div>
 
-              {/* Mobile Categories */}
-              <div className="pt-4 border-t border-gray-200">
-                <h3 className="text-sm font-semibold text-gray-900 mb-3">Categories</h3>
-                <div className="grid grid-cols-2 gap-2">
-                  {categories.map((category) => (
-                    <Link
-                      key={category.name}
-                      href={`/categories/${category.id}`}
-                      className="flex items-center space-x-2 py-2 px-3 rounded-lg hover:bg-gray-100 transition-colors"
-                    >
-                      <span>{category.icon}</span>
-                      <span className="text-sm text-gray-700">{category.name}</span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
             </div>
           </div>
         )}
