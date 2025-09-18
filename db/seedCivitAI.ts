@@ -118,19 +118,32 @@ async function seedCivitAIModels() {
           .where(eq(apps.id, model.id.toString()))
           .limit(1)
 
-        if (existingModel.length > 0) {
-          skippedCount++
-          continue
-        }
-
         // Convert CivitAI model to app format
         const appData = convertCivitAIModelToApp(model)
-        
-        // Insert into database
-        await db.insert(apps).values(appData)
-        insertedCount++
-        
-        console.log(`  ✅ Inserted: ${model.name} (${model.type})`)
+
+        if (existingModel.length > 0) {
+          // Update existing model
+          await db.update(apps)
+            .set({
+              name: appData.name,
+              developer: appData.developer,
+              description: appData.description,
+              longDescription: appData.longDescription,
+              version: appData.version,
+              features: appData.features,
+              tags: appData.tags,
+              updatedAt: new Date()
+            })
+            .where(eq(apps.id, model.id.toString()))
+          
+          console.log(`  🔄 Updated: ${model.name} (${model.type})`)
+          insertedCount++
+        } else {
+          // Insert new model
+          await db.insert(apps).values(appData)
+          insertedCount++
+          console.log(`  ✅ Inserted: ${model.name} (${model.type})`)
+        }
 
         // Add small delay to avoid overwhelming the database
         if (insertedCount % 10 === 0) {

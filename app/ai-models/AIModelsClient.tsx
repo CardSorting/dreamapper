@@ -105,7 +105,7 @@ export default function AIModelsClient() {
           return {
             id: model.id.toString(),
             name: model.name,
-            developer: model.creator?.username || 'Unknown',
+            developer: model.creator?.username || 'CivitAI Creator',
             category: getCategoryFromType(model.type),
             rating: model.stats?.rating || 0,
             reviewCount: model.stats?.ratingCount || 0,

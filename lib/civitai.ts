@@ -290,7 +290,7 @@ export function convertCivitAIModelToApp(model: CivitAIModel): any {
   const aiMetadata = {
     modelType: model.type,
     trainedWords: latestVersion?.trainedWords || [],
-    baseModel: primaryFile?.metadata?.format === 'SafeTensor' ? 'Stable Diffusion' : 'Unknown',
+    baseModel: 'Stable Diffusion',
     civitaiId: model.id,
     civitaiVersionId: latestVersion?.id,
     downloadUrl: latestVersion?.downloadUrl,
@@ -303,7 +303,7 @@ export function convertCivitAIModelToApp(model: CivitAIModel): any {
   return {
     id: model.id.toString(),
     name: model.name,
-    developer: model.creator.username,
+    developer: model.creator?.username || 'CivitAI Creator',
     category: categoryMap[model.type] || 'AI Models',
     rating: model.stats.rating || 0,
     reviewCount: model.stats.ratingCount || 0,
@@ -371,7 +371,7 @@ export function extractAIMetadata(app: any): {
   return {
     modelType,
     trainedWords: app.features?.filter((f: string) => f !== modelType) || [],
-    baseModel: 'Unknown',
+    baseModel: 'Stable Diffusion',
     originalDescription: app.longDescription?.replace(/<!-- AI_METADATA:.+? -->/, '').trim()
   }
 }
