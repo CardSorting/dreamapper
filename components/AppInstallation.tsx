@@ -100,11 +100,11 @@ export default function AppInstallation({ app, onClose }: AppInstallationProps) 
           {/* App Info */}
           <div className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg mb-6">
             <div className="relative w-16 h-16 rounded-xl overflow-hidden">
-              <img src={app.icon} alt={app.name} className="w-full h-full object-cover" />
+              <img src={app.images && app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'} alt={app.name} className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
               <h3 className="font-semibold text-gray-900">{app.name}</h3>
-              <p className="text-sm text-gray-600">{app.developer}</p>
+              <p className="text-sm text-gray-600">{app.creator}</p>
               <p className="text-sm text-gray-500">{app.size}</p>
             </div>
             <div className="text-right">

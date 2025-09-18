@@ -198,9 +198,9 @@ export default function RankingChart({ topCharts, featuredApps, newReleases, def
 
                 {/* App Icon */}
                 <div className="flex-shrink-0 w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center overflow-hidden">
-                  {app.images[0] || '/placeholder-icon.png' ? (
+                  {app.images[0] && app.images[0].trim() ? (
                     <img 
-                      src={app.images[0] || '/placeholder-icon.png'} 
+                      src={app.images[0]} 
                       alt={app.name}
                       className="w-full h-full object-cover"
                     />

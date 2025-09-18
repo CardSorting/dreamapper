@@ -17,7 +17,7 @@ export default function AppListItem({ app }: AppListItemProps) {
         {/* App Icon */}
         <div className="flex-shrink-0">
           <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden">
-            <AppIcon icon={app.icon} name={app.name} size={64} />
+            <AppIcon icon={app.images && app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'} name={app.name} size={64} />
           </div>
         </div>
 

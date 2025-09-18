@@ -341,7 +341,7 @@ export default function UserProfile() {
                         <div key={download.id} className="flex items-center space-x-4 p-4 border border-gray-200 rounded-lg">
                           <div className="relative w-12 h-12 rounded-lg overflow-hidden">
                             <Image
-                              src={app.icon}
+                              src={app.images && app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'}
                               alt={app.name}
                               fill
                               className="object-cover"
@@ -349,7 +349,7 @@ export default function UserProfile() {
                           </div>
                           <div className="flex-1">
                             <h4 className="font-semibold text-gray-900">{app.name}</h4>
-                            <p className="text-sm text-gray-600">{app.developer}</p>
+                            <p className="text-sm text-gray-600">{app.creator}</p>
                             <p className="text-xs text-gray-500">
                               Downloaded {new Date(download.downloadDate).toLocaleDateString()} • v{download.version}
                             </p>
@@ -379,7 +379,7 @@ export default function UserProfile() {
                         <div key={purchase.id} className="flex items-center space-x-4 p-4 border border-gray-200 rounded-lg">
                           <div className="relative w-12 h-12 rounded-lg overflow-hidden">
                             <Image
-                              src={app.icon}
+                              src={app.images && app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'}
                               alt={app.name}
                               fill
                               className="object-cover"
@@ -387,7 +387,7 @@ export default function UserProfile() {
                           </div>
                           <div className="flex-1">
                             <h4 className="font-semibold text-gray-900">{app.name}</h4>
-                            <p className="text-sm text-gray-600">{app.developer}</p>
+                            <p className="text-sm text-gray-600">{app.creator}</p>
                             <p className="text-xs text-gray-500">
                               Purchased {new Date(purchase.purchaseDate).toLocaleDateString()} • {purchase.paymentMethod}
                             </p>
@@ -417,7 +417,7 @@ export default function UserProfile() {
                         <div key={appId} className="flex items-center space-x-4 p-4 border border-gray-200 rounded-lg">
                           <div className="relative w-12 h-12 rounded-lg overflow-hidden">
                             <Image
-                              src={app.icon}
+                              src={app.images && app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'}
                               alt={app.name}
                               fill
                               className="object-cover"
@@ -425,7 +425,7 @@ export default function UserProfile() {
                           </div>
                           <div className="flex-1">
                             <h4 className="font-semibold text-gray-900">{app.name}</h4>
-                            <p className="text-sm text-gray-600">{app.developer}</p>
+                            <p className="text-sm text-gray-600">{app.creator}</p>
                             <div className="flex items-center space-x-2 mt-1">
                               <div className="flex items-center space-x-1">
                                 <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
@@ -436,11 +436,7 @@ export default function UserProfile() {
                             </div>
                           </div>
                           <div className="flex flex-col space-y-2">
-                            {app.isFree ? (
-                              <button className="btn-primary text-sm">Download</button>
-                            ) : (
-                              <button className="btn-primary text-sm">${app.price}</button>
-                            )}
+                            <button className="btn-primary text-sm">Download</button>
                             <button className="text-sm text-gray-500 hover:text-red-500">Remove</button>
                           </div>
                         </div>

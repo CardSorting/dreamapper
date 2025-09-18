@@ -106,7 +106,7 @@ export default function FeaturedAppsCarousel({ apps, categoryName, categoryId }:
             >
               <div className="flex items-start space-x-3">
                 <img
-                  src={app.icon}
+                  src={app.images && app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'}
                   alt={app.name}
                   className="w-12 h-12 rounded-lg object-cover"
                 />

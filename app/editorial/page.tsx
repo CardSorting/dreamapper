@@ -219,9 +219,9 @@ export default async function EditorialHomePage() {
                   <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
                     <div className="text-center">
                       <div className="w-24 h-24 bg-white rounded-2xl flex items-center justify-center overflow-hidden shadow-lg mx-auto mb-4">
-                        {editorialArticles[0].app?.icon ? (
+                        {editorialArticles[0].app?.images && editorialArticles[0].app.images[0] && editorialArticles[0].app.images[0].trim() ? (
                           <Image 
-                            src={editorialArticles[0].app.icon} 
+                            src={editorialArticles[0].app.images && editorialArticles[0].app.images[0] && editorialArticles[0].app.images[0].trim() ? editorialArticles[0].app.images[0] : '/placeholder-icon.png'} 
                             alt={editorialArticles[0].app.name}
                             width={96}
                             height={96}
@@ -300,9 +300,9 @@ export default async function EditorialHomePage() {
               <article key={app.id} className="bg-white rounded-xl p-6 hover:shadow-lg transition-shadow group">
                 <div className="flex items-start space-x-4">
                   <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0">
-                    {app.icon ? (
+                    {app.images && app.images[0] && app.images[0].trim() ? (
                       <Image 
-                        src={app.icon} 
+                        src={app.images[0]} 
                         alt={app.name}
                         width={64}
                         height={64}

@@ -64,7 +64,7 @@ export default async function HeroSection() {
                 </div>
                 <div className="relative w-24 h-24 mx-auto rounded-2xl overflow-hidden">
                   <Image
-                    src={featuredApp.icon}
+                    src={featuredApp.images && featuredApp.images[0] && featuredApp.images[0].trim() ? featuredApp.images[0] : '/placeholder-icon.png'}
                     alt={featuredApp.name}
                     fill
                     className="object-cover"

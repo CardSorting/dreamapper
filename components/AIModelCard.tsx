@@ -59,7 +59,7 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
           <div className="flex items-center space-x-3">
             <div className="relative w-12 h-12 flex-shrink-0">
               <Image
-                src={model.images[0] || '/placeholder-icon.png'}
+                src={model.images[0] && model.images[0].trim() ? model.images[0] : '/placeholder-icon.png'}
                 alt={model.name}
                 fill
                 className="rounded-lg object-cover"
@@ -95,7 +95,7 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
         {/* Model Image */}
         <div className="relative aspect-square">
           <Image
-            src={model.images[0] || '/placeholder-icon.png'}
+            src={model.images[0] && model.images[0].trim() ? model.images[0] : '/placeholder-icon.png'}
             alt={model.name}
             fill
             className="object-cover group-hover:scale-105 transition-transform duration-200"

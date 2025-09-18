@@ -93,7 +93,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                     {/* App Icon */}
                     <div className="relative w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-3xl overflow-hidden flex-shrink-0 shadow-2xl ring-4 ring-white/20 backdrop-blur-sm">
                       <Image
-                        src={app.images[0] || '/placeholder-icon.png'}
+                        src={app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'}
                         alt={app.name}
                         fill
                         className="object-cover"
@@ -399,7 +399,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                     <div key={relatedApp.id} className="group flex items-center space-x-4 p-4 rounded-xl hover:bg-gray-50 transition-all duration-200 border border-gray-100 hover:border-gray-200 hover:shadow-sm">
                       <div className="relative w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 shadow-sm group-hover:shadow-md transition-shadow duration-200">
                         <Image
-                          src={relatedApp.images[0] || '/placeholder-icon.png'}
+                          src={relatedApp.images[0] && relatedApp.images[0].trim() ? relatedApp.images[0] : '/placeholder-icon.png'}
                           alt={relatedApp.name}
                           fill
                           className="object-cover"

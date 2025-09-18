@@ -45,7 +45,7 @@ export default function AppCard({ app, showCategory = false, variant = 'default'
         <div className="p-3">
           <div className="flex items-center space-x-3">
             <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 flex items-center justify-center">
-              <AppIcon icon={app.images[0] || '/placeholder-icon.png'} name={app.name} size={48} />
+              <AppIcon icon={app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'} name={app.name} size={48} />
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-900 truncate group-hover:text-primary-600 transition-colors">
@@ -88,7 +88,7 @@ export default function AppCard({ app, showCategory = false, variant = 'default'
         <div className="p-6">
           <div className="flex items-start space-x-4">
             <div className="relative w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 bg-gray-100 flex items-center justify-center">
-              <AppIcon icon={app.images[0] || '/placeholder-icon.png'} name={app.name} size={80} />
+              <AppIcon icon={app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'} name={app.name} size={80} />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between">
@@ -172,7 +172,7 @@ export default function AppCard({ app, showCategory = false, variant = 'default'
         <div className="flex items-start space-x-3">
           {/* App Icon */}
           <div className="relative w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-gray-100 flex items-center justify-center">
-            <AppIcon icon={app.images[0] || '/placeholder-icon.png'} name={app.name} size={64} />
+            <AppIcon icon={app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'} name={app.name} size={64} />
           </div>
 
           {/* App Info */}

@@ -81,9 +81,9 @@ export default async function FeaturedPage() {
             <div className="lg:w-1/3 mb-8 lg:mb-0">
               <div className="bg-white border border-gray-200 rounded-3xl p-8 shadow-lg">
                 <div className="w-32 h-32 bg-gray-100 rounded-3xl flex items-center justify-center overflow-hidden shadow-xl mx-auto mb-6">
-                  {featuredApp.icon ? (
+                  {featuredApp.images && featuredApp.images[0] && featuredApp.images[0].trim() ? (
                     <Image 
-                      src={featuredApp.icon} 
+                      src={featuredApp.images[0]} 
                       alt={featuredApp.name}
                       width={128}
                       height={128}
