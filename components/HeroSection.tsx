@@ -90,7 +90,7 @@ export default async function HeroSection() {
                   className="btn-primary w-full flex items-center justify-center space-x-2"
                 >
                   <Download className="w-4 h-4" />
-                  <span>{featuredApp.isFree ? 'Download Free' : `$${featuredApp.price}`}</span>
+                  <span>Download Free</span>
                 </Link>
               </div>
             </div>

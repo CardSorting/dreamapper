@@ -118,7 +118,7 @@ export default function InstallButton({
           onClick={handleInstall}
           className="btn-primary"
         >
-          ${app.price}
+          Download Free
         </button>
       )}
 
@@ -141,7 +141,7 @@ export default function InstallButton({
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-gray-900">Purchase {app.name}</h3>
-                <p className="text-sm text-gray-600">This app costs ${app.price}. Continue with purchase?</p>
+                <p className="text-sm text-gray-600">This app is free. Continue with download?</p>
               </div>
             </div>
             <div className="flex space-x-3">
@@ -149,7 +149,7 @@ export default function InstallButton({
                 onClick={handlePurchase}
                 className="flex-1 btn-primary"
               >
-                Purchase ${app.price}
+                Download Free
               </button>
               <button
                 onClick={() => setShowConfirm(false)}

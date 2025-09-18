@@ -108,11 +108,7 @@ export default function AppInstallation({ app, onClose }: AppInstallationProps) 
               <p className="text-sm text-gray-500">{app.size}</p>
             </div>
             <div className="text-right">
-              {app.isFree ? (
-                <span className="text-green-600 font-semibold">Free</span>
-              ) : (
-                <span className="font-semibold">${app.price}</span>
-              )}
+              <span className="text-green-600 font-semibold">Free</span>
             </div>
           </div>
 
