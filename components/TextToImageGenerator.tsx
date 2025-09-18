@@ -106,21 +106,66 @@ export default function TextToImageGenerator() {
 
     setIsGenerating(true)
 
-    // Simulate API call delay
-    setTimeout(() => {
+    try {
+      // Simulate image generation with a random Unsplash image
+      const imageUrl = `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000)}?w=${width}&h=${height}&fit=crop&crop=center`
+      
+      // Save the generated image to our system
+      const response = await fetch('/api/generated-images', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          prompt,
+          negativePrompt,
+          imageUrl,
+          model: models.find(m => m.id === selectedModel)?.name || 'Illustrious',
+          width,
+          height,
+          samplingMethod,
+          samplingSteps,
+          cfgScale,
+          seed: seed || undefined,
+          isPublic: true
+        })
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to save generated image')
+      }
+
+      const data = await response.json()
+      const savedImage = data.image
+
+      // Create display image object
+      const newImage = {
+        id: savedImage.id,
+        prompt: savedImage.prompt,
+        negativePrompt: savedImage.negativePrompt,
+        imageUrl: savedImage.imagePath, // Use the local path
+        createdAt: 'Just now',
+        likes: savedImage.likes,
+        model: savedImage.model
+      }
+
+      setGeneratedImages([newImage, ...generatedImages])
+    } catch (error) {
+      console.error('Error generating image:', error)
+      // Fallback to mock image if API fails
       const newImage = {
         id: Date.now().toString(),
         prompt: prompt,
         negativePrompt: negativePrompt,
-        imageUrl: `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000)}?w=512&h=512&fit=crop&crop=center`,
+        imageUrl: `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000)}?w=${width}&h=${height}&fit=crop&crop=center`,
         createdAt: 'Just now',
         likes: 0,
         model: models.find(m => m.id === selectedModel)?.name || 'Illustrious'
       }
-
       setGeneratedImages([newImage, ...generatedImages])
+    } finally {
       setIsGenerating(false)
-    }, 3000)
+    }
   }
 
   const handleLike = (imageId: string) => {
@@ -380,9 +425,18 @@ export default function TextToImageGenerator() {
                 <h2 className="text-2xl font-bold text-gray-900 mb-1">Generated Images</h2>
                 <p className="text-gray-600">Your AI-generated artwork</p>
               </div>
-              <div className="flex items-center space-x-2 text-sm text-gray-500">
-                <ImageIcon className="w-4 h-4" />
-                <span>{generatedImages.length} images</span>
+              <div className="flex items-center space-x-4">
+                <div className="flex items-center space-x-2 text-sm text-gray-500">
+                  <ImageIcon className="w-4 h-4" />
+                  <span>{generatedImages.length} images</span>
+                </div>
+                <a
+                  href="/gallery"
+                  className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium flex items-center space-x-2"
+                >
+                  <ImageIcon className="w-4 h-4" />
+                  <span>View Gallery</span>
+                </a>
               </div>
             </div>
 

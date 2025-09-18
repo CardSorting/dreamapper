@@ -141,6 +141,27 @@ export const userNotifications = sqliteTable('user_notifications', {
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
 })
 
+export const generatedImages = sqliteTable('generated_images', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  prompt: text('prompt').notNull(),
+  negativePrompt: text('negative_prompt'),
+  imagePath: text('image_path').notNull(), // Path to the saved image file in public directory
+  filename: text('filename').notNull(), // Original filename
+  model: text('model').notNull(),
+  width: integer('width').notNull().default(512),
+  height: integer('height').notNull().default(512),
+  samplingMethod: text('sampling_method').notNull().default('Euler a'),
+  samplingSteps: integer('sampling_steps').notNull().default(20),
+  cfgScale: real('cfg_scale').notNull().default(7),
+  seed: text('seed'),
+  likes: integer('likes').notNull().default(0),
+  isPublic: integer('is_public', { mode: 'boolean' }).notNull().default(true),
+  isFavorite: integer('is_favorite', { mode: 'boolean' }).notNull().default(false),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date())
+})
+
 // Type exports for TypeScript
 export type Category = typeof categories.$inferSelect
 export type NewCategory = typeof categories.$inferInsert
@@ -170,3 +191,5 @@ export type UserWishlistItem = typeof userWishlist.$inferSelect
 export type NewUserWishlistItem = typeof userWishlist.$inferInsert
 export type UserNotification = typeof userNotifications.$inferSelect
 export type NewUserNotification = typeof userNotifications.$inferInsert
+export type GeneratedImage = typeof generatedImages.$inferSelect
+export type NewGeneratedImage = typeof generatedImages.$inferInsert

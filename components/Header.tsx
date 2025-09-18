@@ -27,6 +27,14 @@ export default function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
+            <Link href="/" className="text-gray-700 hover:text-primary-600 font-medium flex items-center">
+              <span className="mr-1">🎨</span>
+              Generate
+            </Link>
+            <Link href="/gallery" className="text-gray-700 hover:text-primary-600 font-medium flex items-center">
+              <span className="mr-1">🖼️</span>
+              Gallery
+            </Link>
             <Link href="/ai-models" className="text-gray-700 hover:text-primary-600 font-medium flex items-center">
               <span className="mr-1">🤖</span>
               AI Models
@@ -95,6 +103,14 @@ export default function Header() {
 
               {/* Mobile Navigation */}
               <nav className="space-y-2">
+                <Link href="/" className="block py-2 text-gray-700 hover:text-primary-600 font-medium flex items-center">
+                  <span className="mr-2">🎨</span>
+                  Generate
+                </Link>
+                <Link href="/gallery" className="block py-2 text-gray-700 hover:text-primary-600 font-medium flex items-center">
+                  <span className="mr-2">🖼️</span>
+                  Gallery
+                </Link>
                 <Link href="/ai-models" className="block py-2 text-gray-700 hover:text-primary-600 font-medium flex items-center">
                   <span className="mr-2">🤖</span>
                   AI Models
