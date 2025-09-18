@@ -31,9 +31,6 @@ export default function Header() {
               <span className="mr-1">🤖</span>
               AI Models
             </Link>
-            <Link href="/top-charts" className="text-gray-700 hover:text-primary-600 font-medium">
-              Top Charts
-            </Link>
           </nav>
 
           {/* Search Bar */}
@@ -104,9 +101,6 @@ export default function Header() {
                 <Link href="/ai-models" className="block py-2 text-gray-700 hover:text-primary-600 font-medium flex items-center">
                   <span className="mr-2">🤖</span>
                   AI Models
-                </Link>
-                <Link href="/top-charts" className="block py-2 text-gray-700 hover:text-primary-600 font-medium">
-                  Top Charts
                 </Link>
               </nav>
 
