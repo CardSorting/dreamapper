@@ -355,14 +355,47 @@ export function extractAIMetadata(app: any): {
   }
   
   // Fallback: try to extract from other fields
-  const modelType = app.tags?.find((tag: string) => 
+  let parsedTags: string[] = []
+  try {
+    parsedTags = typeof app.tags === 'string' ? JSON.parse(app.tags) : (Array.isArray(app.tags) ? app.tags : [])
+  } catch (error) {
+    console.error('Error parsing tags:', error)
+    parsedTags = []
+  }
+  
+  const modelType = parsedTags.find((tag: string) => 
     ['Checkpoint', 'LORA'].includes(tag)
   )
   
-  return {
-    modelType,
-    trainedWords: app.features?.filter((f: string) => f !== modelType) || [],
+  // Parse trainedWords if it's a JSON string
+  let parsedTrainedWords: string[] = []
+  try {
+    parsedTrainedWords = typeof app.trainedWords === 'string' ? JSON.parse(app.trainedWords) : (Array.isArray(app.trainedWords) ? app.trainedWords : [])
+  } catch (error) {
+    console.error('Error parsing trainedWords:', error)
+    parsedTrainedWords = []
+  }
+
+  const result: {
+    modelType?: string
+    trainedWords?: string[]
+    baseModel?: string
+    civitaiId?: number
+    civitaiVersionId?: number
+    downloadUrl?: string
+    originalDescription?: string
+  } = {
     baseModel: 'Stable Diffusion',
     originalDescription: app.longDescription?.replace(/<!-- AI_METADATA:.+? -->/, '').trim()
   }
+
+  if (modelType) {
+    result.modelType = modelType
+  }
+
+  if (parsedTrainedWords.length > 0) {
+    result.trainedWords = parsedTrainedWords.filter((f: string) => f !== modelType)
+  }
+
+  return result
 }
