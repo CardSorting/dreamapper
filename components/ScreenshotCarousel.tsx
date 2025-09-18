@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import Image from 'next/image'
+import CachedImage from './CachedImage'
 import { ChevronLeft, ChevronRight, X, Maximize2 } from 'lucide-react'
 import VideoPlayer from './VideoPlayer'
 
@@ -109,7 +110,7 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                     playsInline
                   />
                 ) : (
-                  <Image
+                  <CachedImage
                     src={screenshot}
                     alt={`${appName} screenshot ${index + 1}`}
                     fill
@@ -158,13 +159,13 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                   controls
                 />
               ) : (
-                <Image
+                <CachedImage
                   src={screenshots[lightboxIndex] && screenshots[lightboxIndex].trim() ? screenshots[lightboxIndex] : '/placeholder-screenshot.png'}
                   alt={`${appName} screenshot ${lightboxIndex + 1}`}
                   width={1200}
                   height={800}
                   className="rounded-2xl shadow-2xl"
-                  style={{ maxHeight: '80vh', objectFit: 'contain' }}
+                  fallback="/placeholder-screenshot.png"
                 />
               )}
 
@@ -210,7 +211,7 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                         playsInline
                       />
                     ) : (
-                      <Image
+                      <CachedImage
                         src={screenshot}
                         alt={`${appName} thumbnail ${index + 1}`}
                         fill

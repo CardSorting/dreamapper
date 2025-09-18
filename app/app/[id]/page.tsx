@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Star, Download, Share2, Heart, ArrowLeft, Shield, Clock, HardDrive } from 'lucide-react'
 import VideoPlayer from '@/components/VideoPlayer'
+import CachedImage from '@/components/CachedImage'
 import { ensureArray, getSafeImageUrl } from '@/lib/jsonUtils'
 
 const isVideoUrl = (url?: string) => {
@@ -117,7 +118,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                           playsInline
                         />
                       ) : (
-                        <Image
+                        <CachedImage
                           src={getSafeImageUrl(app.images, 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg==')}
                           alt={app.name}
                           fill
@@ -247,7 +248,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                             playsInline
                           />
                         ) : (
-                          <Image
+                          <CachedImage
                             src={getSafeImageUrl(relatedApp.images, 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg==')}
                             alt={relatedApp.name}
                             fill

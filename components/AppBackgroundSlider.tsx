@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import CachedImage from './CachedImage'
 import VideoPlayer from './VideoPlayer'
 
 const isVideoUrl = (url?: string) => {
@@ -58,7 +59,7 @@ export default function AppBackgroundSlider({ screenshots, appName }: AppBackgro
                 playsInline
               />
             ) : (
-              <Image
+              <CachedImage
                 src={screenshot}
                 alt={`${appName} screenshot ${index + 1}`}
                 fill
