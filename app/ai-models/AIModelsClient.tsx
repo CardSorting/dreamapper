@@ -89,7 +89,10 @@ export default function AIModelsClient() {
         if (reset) {
           setModels(convertedModels)
         } else {
-          setModels(prev => [...prev, ...convertedModels])
+          // Filter out any models that already exist to prevent duplicates
+          const existingIds = new Set(models.map(m => m.id))
+          const newModels = convertedModels.filter(model => !existingIds.has(model.id))
+          setModels(prev => [...prev, ...newModels])
         }
 
         // Simple pagination: if we got fewer models than requested, no more pages
@@ -245,9 +248,9 @@ export default function AIModelsClient() {
             ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6' 
             : 'space-y-4'
           }>
-            {models.map((model) => (
+            {models.map((model, index) => (
               <LazyAIModelCard
-                key={model.id}
+                key={`${model.id}-${index}`}
                 model={model}
                 variant={viewMode === 'list' ? 'compact' : 'default'}
               />
