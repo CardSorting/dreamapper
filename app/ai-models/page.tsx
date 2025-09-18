@@ -4,7 +4,7 @@ import AIModelsClient from '@/app/ai-models/AIModelsClient'
 import { AIModelsPageSkeleton } from '@/components/LoadingSkeleton'
 
 export const metadata: Metadata = {
-  title: 'AI Models - DreamBees Apps',
+  title: 'AI Models - DreamBees Art',
   description: 'Discover and download the latest AI models for image generation, style transfer, and more.',
   keywords: 'AI models, Stable Diffusion, LORA, Checkpoint, ControlNet, CivitAI'
 }

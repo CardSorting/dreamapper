@@ -1,14 +1,14 @@
-# DreamBees Apps - App Store Boilerplate
+# DreamBees Art - AI Art Generation Platform
 
-A modern, responsive app store built with Next.js, React, and TypeScript, inspired by Apple's App Store design.
+A modern, responsive AI art generation platform built with Next.js, React, and TypeScript, focused on creating stunning digital artwork.
 
 ## Features
 
-- 🏠 **Homepage** with hero section, featured apps, categories, and top charts
-- 📱 **App Detail Pages** with screenshots, reviews, and download buttons
-- 🗂️ **Category Browsing** with organized app listings
-- 🔍 **Search Functionality** (ready for implementation)
-- 📊 **Top Charts** and **New Releases** sections
+- 🎨 **AI Art Generation** with text-to-image capabilities
+- 🤖 **AI Model Library** with various Stable Diffusion models, LoRAs, and ControlNets
+- 🖼️ **Gallery** to showcase and browse generated artwork
+- 🔍 **Search Functionality** for AI models and artwork
+- 📊 **Model Rankings** and popularity charts
 - 🎨 **Modern UI** with Tailwind CSS and responsive design
 - ⚡ **Fast Performance** with Next.js 14 and App Router
 - 📱 **Mobile-First** responsive design
@@ -39,7 +39,7 @@ A modern, responsive app store built with Next.js, React, and TypeScript, inspir
 
 2. **Create a database**:
    ```bash
-   createdb appstore_db
+   createdb dreambeesart_db
    ```
 
 3. **Install dependencies**:
@@ -50,7 +50,7 @@ A modern, responsive app store built with Next.js, React, and TypeScript, inspir
 4. **Set up environment variables**:
    Create a `.env.local` file in the root directory:
    ```bash
-   DATABASE_URL="postgresql://username:password@localhost:5432/appstore_db"
+   DATABASE_URL="postgresql://username:password@localhost:5432/dreambeesart_db"
    ```
    
    Replace `username` and `password` with your PostgreSQL credentials.
@@ -77,54 +77,38 @@ A modern, responsive app store built with Next.js, React, and TypeScript, inspir
 
 ```
 ├── app/                    # Next.js App Router pages
-│   ├── app/[id]/          # Dynamic app detail pages
+│   ├── ai-models/         # AI model library pages
 │   ├── categories/        # Category pages
-│   ├── featured/          # Featured apps page
-│   ├── top-charts/        # Top charts page
-│   └── new-releases/      # New releases page
+│   ├── analytics/         # Analytics and stats
+│   └── profile/           # User profile page
 ├── components/            # Reusable React components
 │   ├── Header.tsx         # Navigation header
 │   ├── Footer.tsx         # Site footer
-│   ├── AppCard.tsx        # App listing card
-│   ├── CategoryCard.tsx   # Category card
+│   ├── AIModelCard.tsx    # AI model card component
+│   ├── TextToImageGenerator.tsx # Main art generation interface
 │   └── HeroSection.tsx    # Homepage hero
 ├── lib/                   # Utilities and data
-│   └── mockData.ts        # Sample app data
-└── public/                # Static assets
+│   ├── civitai.ts         # CivitAI API integration
+│   └── imageCache.ts      # Image caching utilities
+└── public/                # Static assets and cached images
 ```
 
 ## Available Pages
 
-- **Home** (`/`) - Main landing page with featured content
-- **Categories** (`/categories`) - Browse all app categories
-- **Category Detail** (`/categories/[id]`) - Apps in specific category
-- **App Detail** (`/app/[id]`) - Individual app pages
-- **Featured** (`/featured`) - Handpicked featured apps
-- **Top Charts** (`/top-charts`) - Most popular apps
-- **New Releases** (`/new-releases`) - Recently added apps
+- **Home** (`/`) - Main landing page with art generation interface
+- **AI Models** (`/ai-models`) - Browse and discover AI models
+- **Categories** (`/categories`) - Browse model categories
+- **Analytics** (`/analytics`) - Platform statistics and insights
+- **Profile** (`/profile`) - User profile and preferences
 
 ## Customization
 
-### Adding New Apps
+### Adding New AI Models
 
-Edit `lib/mockData.ts` to add new apps to the store:
+The platform integrates with CivitAI to fetch AI models automatically. You can also seed the database with custom models using the seeding scripts:
 
-```typescript
-{
-  id: 'your-app-id',
-  name: 'Your App Name',
-  developer: 'Developer Name',
-  category: 'Category',
-  rating: 4.5,
-  reviewCount: 1000,
-  price: 0, // 0 for free apps
-  isFree: true,
-  icon: 'https://example.com/icon.jpg',
-  screenshots: ['https://example.com/screenshot1.jpg'],
-  description: 'Short description',
-  longDescription: 'Detailed description',
-  // ... other properties
-}
+```bash
+npm run db:seed-civitai
 ```
 
 ### Styling
@@ -136,30 +120,20 @@ The app uses Tailwind CSS with custom color schemes defined in `tailwind.config.
 - Typography (Inter font)
 - Component styles in `app/globals.css`
 
-### Adding New Categories
+### Configuring AI Models
 
-Add new categories to the `categories` array in `lib/mockData.ts`:
-
-```typescript
-{
-  id: 'category-id',
-  name: 'Category Name',
-  icon: '🎮', // Emoji or icon
-  appCount: 100,
-  featuredApps: ['app-id-1', 'app-id-2']
-}
-```
+AI model categories and types are managed in the database schema. See `db/schema.ts` for the model structure and `scripts/` directory for management utilities.
 
 ## Future Enhancements
 
-- [ ] Search functionality with filters
+- [ ] Advanced art generation features
 - [ ] User authentication and profiles
-- [ ] Wishlist and favorites
-- [ ] App reviews and ratings system
-- [ ] Developer dashboard
-- [ ] Payment integration
-- [ ] Admin panel
-- [ ] API integration
+- [ ] Art gallery and sharing
+- [ ] Model rating and review system
+- [ ] Custom model training interface
+- [ ] Batch generation capabilities
+- [ ] Admin panel for model management
+- [ ] API for third-party integrations
 - [ ] Progressive Web App (PWA) features
 
 ## Deployment

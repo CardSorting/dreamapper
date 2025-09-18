@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const SESSION_COOKIE_NAME = 'dreamapps-session'
+const SESSION_COOKIE_NAME = 'dreambeesart-session'
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl

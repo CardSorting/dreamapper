@@ -157,7 +157,7 @@ export const userNotifications: Notification[] = [
     userId: 'user-1',
     type: 'new_release',
     title: 'New App: Procreate',
-    message: 'Procreate, the award-winning digital art app, is now available on DreamBees Apps!',
+    message: 'Procreate, the award-winning digital art app, is now available on DreamBees Art!',
     appId: 'procreate',
     isRead: false,
     createdAt: '2024-01-21T14:15:00Z'

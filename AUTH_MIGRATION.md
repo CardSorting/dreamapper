@@ -1,6 +1,6 @@
 # Auth.js Migration Guide
 
-This document outlines the migration from mock authentication to Auth.js (NextAuth.js) for the DreamBees Apps application.
+This document outlines the migration from mock authentication to Auth.js (NextAuth.js) for the DreamBees Art application.
 
 ## What's Been Changed
 
@@ -43,7 +43,7 @@ Create a `.env.local` file in the project root with the following variables:
 
 ```env
 # Database
-DATABASE_URL="postgresql://username:password@localhost:5432/dreambeesapps"
+DATABASE_URL="postgresql://username:password@localhost:5432/dreambeesart"
 
 # Auth.js
 NEXTAUTH_URL="http://localhost:3000"

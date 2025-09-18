@@ -8,9 +8,9 @@ import AuthSessionProvider from '@/components/SessionProvider'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'DreamBees Apps - Discover Amazing Apps',
-  description: 'Discover and download amazing apps for your devices. The ultimate app store experience.',
-  keywords: 'apps, app store, mobile apps, software, downloads',
+  title: 'DreamBees Art - AI Art Generation Platform',
+  description: 'Create stunning AI-generated artwork and explore the world of digital art creation.',
+  keywords: 'AI art, digital art, art generation, AI models, stable diffusion, creative tools',
 }
 
 export default function RootLayout({

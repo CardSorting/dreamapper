@@ -22,7 +22,7 @@ export default function Header() {
             <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-lg">D</span>
             </div>
-            <span className="text-xl font-bold text-gray-900">DreamBees Apps</span>
+            <span className="text-xl font-bold text-gray-900">DreamBees Art</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -36,7 +36,7 @@ export default function Header() {
           {/* Search Bar */}
           <div className="hidden md:flex items-center flex-1 max-w-md mx-8">
             <SearchBar 
-              placeholder="Search apps..."
+              placeholder="Search models..."
             />
           </div>
 
@@ -90,7 +90,7 @@ export default function Header() {
             <div className="space-y-4">
               {/* Mobile Search */}
               <SearchBar 
-                placeholder="Search apps..."
+                placeholder="Search models..."
               />
 
               {/* Mobile Navigation */}

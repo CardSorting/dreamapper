@@ -1,6 +1,6 @@
 # AI Model Types Cleanup
 
-This document outlines the removal of incompatible AI model types from the DreamBees AI Models platform, keeping only the most essential and server-compatible model types.
+This document outlines the removal of incompatible AI model types from the DreamBees Art platform, keeping only the most essential and server-compatible model types.
 
 ## Changes Made
 
