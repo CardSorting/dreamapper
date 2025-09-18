@@ -43,10 +43,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const user = session?.user || null
 
-  return (
-    <SessionContext.Provider value={{ session, user, status }}>
-      {children}
-    </SessionContext.Provider>
+  const contextValue = {
+    session,
+    user,
+    status
+  }
+
+  return React.createElement(
+    SessionContext.Provider,
+    { value: contextValue },
+    children
   )
 }
 

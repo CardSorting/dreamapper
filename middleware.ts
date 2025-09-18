@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { validateSessionFromRequest, initializeLocalSession, setSessionCookie } from '@/lib/session'
+
+const SESSION_COOKIE_NAME = 'dreamapps-session'
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
@@ -16,14 +17,20 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next()
   }
   
-  // For local deployment, auto-initialize session if none exists
-  const session = await validateSessionFromRequest(req)
+  // For local deployment, create a simple session cookie if none exists
+  const sessionId = req.cookies.get(SESSION_COOKIE_NAME)?.value
   
-  if (!session) {
-    // Create a new session for local deployment
-    const newSession = await initializeLocalSession()
+  if (!sessionId) {
+    // Create a simple session ID for local deployment
+    const newSessionId = crypto.randomUUID()
     const response = NextResponse.next()
-    setSessionCookie(response, newSession.id)
+    response.cookies.set(SESSION_COOKIE_NAME, newSessionId, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 30 * 24 * 60 * 60, // 30 days
+      path: '/',
+    })
     return response
   }
   
