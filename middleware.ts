@@ -1,59 +1,34 @@
-import { withAuth } from 'next-auth/middleware'
+import { NextRequest, NextResponse } from 'next/server'
+import { validateSessionFromRequest, initializeLocalSession, setSessionCookie } from '@/lib/session'
 
-export default withAuth(
-  function middleware(req) {
-    // Add any additional middleware logic here
-  },
-  {
-    callbacks: {
-      authorized: ({ token, req }) => {
-        // Define which routes require authentication
-        const { pathname } = req.nextUrl
-        
-        // Public routes that don't require authentication
-        const publicRoutes = [
-          '/',
-          '/search',
-          '/categories',
-          '/categories/[id]',
-          '/app/[id]',
-          '/ai-models',
-          '/featured',
-          '/new-releases',
-          '/top-charts',
-          '/auth/signin',
-          '/auth/signout',
-          '/auth/error',
-          '/api/auth',
-          '/api/apps',
-          '/api/categories',
-          '/api/search',
-          '/api/civitai',
-          '/api/rankings'
-        ]
-        
-        // Check if the current path matches any public route pattern
-        const isPublicRoute = publicRoutes.some(route => {
-          if (route.includes('[') && route.includes(']')) {
-            // Handle dynamic routes like [id]
-            const routePattern = route.replace(/\[.*?\]/g, '[^/]+')
-            const regex = new RegExp(`^${routePattern}$`)
-            return regex.test(pathname)
-          }
-          return pathname === route || pathname.startsWith(route + '/')
-        })
-        
-        // If it's a public route, allow access
-        if (isPublicRoute) {
-          return true
-        }
-        
-        // For protected routes, require authentication
-        return !!token
-      },
-    },
+export async function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl
+  
+  // Skip middleware for static files and API routes that don't need sessions
+  if (
+    pathname.startsWith('/_next/') ||
+    pathname.startsWith('/api/cache-') ||
+    pathname.startsWith('/api/civitai') ||
+    pathname.startsWith('/api/search') ||
+    pathname.startsWith('/api/rankings') ||
+    pathname.includes('.') // static files
+  ) {
+    return NextResponse.next()
   }
-)
+  
+  // For local deployment, auto-initialize session if none exists
+  const session = await validateSessionFromRequest(req)
+  
+  if (!session) {
+    // Create a new session for local deployment
+    const newSession = await initializeLocalSession()
+    const response = NextResponse.next()
+    setSessionCookie(response, newSession.id)
+    return response
+  }
+  
+  return NextResponse.next()
+}
 
 export const config = {
   matcher: [

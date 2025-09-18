@@ -3,13 +3,13 @@
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useSession, signOut } from 'next-auth/react'
+import { useSession } from '@/lib/useSession'
 import { User, Download, Heart, CreditCard, Bell, Settings, LogOut, Edit3 } from 'lucide-react'
 import { App } from '@/db/schema'
 import { getApps } from '@/lib/clientApi'
 
 export default function UserProfile() {
-  const { data: session, status } = useSession()
+  const { session, status } = useSession()
   const [activeTab, setActiveTab] = useState<'profile' | 'downloads' | 'purchases' | 'wishlist' | 'notifications'>('profile')
   const [notifications, setNotifications] = useState<any[]>([])
   const [apps, setApps] = useState<App[]>([])
@@ -153,9 +153,9 @@ export default function UserProfile() {
               {/* User Info */}
               <div className="text-center mb-6">
                 <div className="relative w-20 h-20 mx-auto mb-4">
-                  {session.user?.image ? (
+                  {session.user?.avatar ? (
                     <Image
-                      src={session.user.image}
+                      src={session.user.avatar}
                       alt={session.user.name || 'User'}
                       fill
                       className="rounded-full object-cover"
@@ -167,7 +167,7 @@ export default function UserProfile() {
                   )}
                 </div>
                 <h2 className="text-xl font-bold text-gray-900">{session.user?.name || 'User'}</h2>
-                <p className="text-gray-600">{session.user?.email}</p>
+                <p className="text-gray-600">Local User</p>
                 <p className="text-sm text-gray-500 mt-1">
                   Member since {userData?.createdAt ? new Date(userData.createdAt).toLocaleDateString() : 'Recently'}
                 </p>
@@ -245,13 +245,12 @@ export default function UserProfile() {
                   <Settings className="w-5 h-5" />
                   <span>Settings</span>
                 </button>
-                <button 
-                  onClick={() => signOut()}
-                  className="w-full flex items-center space-x-3 px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-2"
-                >
-                  <LogOut className="w-5 h-5" />
-                  <span>Sign Out</span>
-                </button>
+                <div className="mt-2 opacity-50">
+                  <div className="w-full flex items-center space-x-3 px-3 py-2 text-gray-400 rounded-lg">
+                    <LogOut className="w-5 h-5" />
+                    <span>Local Session</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -279,11 +278,11 @@ export default function UserProfile() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">User ID</label>
                       <input
-                        type="email"
-                        value={session.user?.email || ''}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                        type="text"
+                        value={session.user?.id || ''}
+                        className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent font-mono text-sm"
                         readOnly
                       />
                     </div>

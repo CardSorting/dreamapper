@@ -1,20 +1,19 @@
 import { NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { getCurrentSession } from '@/lib/session'
 import { db } from '@/db'
 import { users, userPreferences, userDownloads, userPurchases, userNotifications } from '@/db/schema'
 import { eq } from 'drizzle-orm'
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getCurrentSession()
     
-    if (!session?.user?.email) {
+    if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     // Get user from database
-    const user = await db.select().from(users).where(eq(users.email, session.user.email)).limit(1)
+    const user = await db.select().from(users).where(eq(users.id, session.user.id)).limit(1)
     
     if (user.length === 0) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })

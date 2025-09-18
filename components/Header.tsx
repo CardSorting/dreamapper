@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useSession, signOut } from 'next-auth/react'
+import { useSession } from '@/lib/useSession'
 import { Search, Menu, X, Smartphone, Laptop, Tablet, User, LogOut } from 'lucide-react'
 import SearchBar from './SearchBar'
 import NotificationBell from './NotificationBell'
@@ -10,7 +10,7 @@ import NotificationBell from './NotificationBell'
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const { data: session, status } = useSession()
+  const { session, status } = useSession()
 
 
   return (
@@ -49,9 +49,9 @@ export default function Header() {
                   href="/profile" 
                   className="flex items-center space-x-2 p-2 text-gray-600 hover:text-primary-600 transition-colors"
                 >
-                  {session.user?.image ? (
+                  {session.user?.avatar ? (
                     <img 
-                      src={session.user.image} 
+                      src={session.user.avatar} 
                       alt={session.user.name || 'User'} 
                       className="w-6 h-6 rounded-full"
                     />
@@ -61,21 +61,18 @@ export default function Header() {
                   <span className="text-sm font-medium">{session.user?.name}</span>
                 </Link>
                 <button
-                  onClick={() => signOut()}
+                  onClick={() => {
+                    // For local deployment, we don't need sign out functionality
+                    // but we'll keep the button for UI consistency
+                  }}
                   className="p-2 text-gray-600 hover:text-red-600 transition-colors"
-                  title="Sign out"
+                  title="Local session"
+                  disabled
                 >
-                  <LogOut className="w-5 h-5" />
+                  <LogOut className="w-5 h-5 opacity-50" />
                 </button>
               </>
-            ) : (
-              <Link 
-                href="/auth/signin" 
-                className="btn-primary"
-              >
-                Sign In
-              </Link>
-            )}
+            ) : null}
           </div>
 
           {/* Mobile Menu Button */}
@@ -109,9 +106,9 @@ export default function Header() {
                 {session ? (
                   <div className="space-y-2">
                     <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
-                      {session.user?.image ? (
+                      {session.user?.avatar ? (
                         <img 
-                          src={session.user.image} 
+                          src={session.user.avatar} 
                           alt={session.user.name || 'User'} 
                           className="w-8 h-8 rounded-full"
                         />
@@ -120,7 +117,7 @@ export default function Header() {
                       )}
                       <div className="flex-1">
                         <p className="text-sm font-medium text-gray-900">{session.user?.name}</p>
-                        <p className="text-xs text-gray-500">{session.user?.email}</p>
+                        <p className="text-xs text-gray-500">Local User</p>
                       </div>
                     </div>
                     <Link 
@@ -129,21 +126,8 @@ export default function Header() {
                     >
                       Profile
                     </Link>
-                    <button
-                      onClick={() => signOut()}
-                      className="block w-full text-left py-2 text-red-600 hover:text-red-700 font-medium"
-                    >
-                      Sign Out
-                    </button>
                   </div>
-                ) : (
-                  <Link 
-                    href="/auth/signin" 
-                    className="block w-full text-center py-2 px-4 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
-                  >
-                    Sign In
-                  </Link>
-                )}
+                ) : null}
               </div>
 
             </div>
