@@ -236,9 +236,9 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                   {relatedApps.slice(0, 6).map((relatedApp) => (
                     <div key={relatedApp.id} className="group flex items-center space-x-4 p-4 rounded-xl hover:bg-gray-50 transition-all duration-200 border border-gray-100 hover:border-gray-200 hover:shadow-sm">
                       <div className="relative w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 shadow-sm group-hover:shadow-md transition-shadow duration-200">
-                        {isVideoUrl(relatedApp.images[0]) ? (
+                        {isVideoUrl(getSafeImageUrl(relatedApp.images)) ? (
                           <VideoPlayer
-                            src={relatedApp.images[0] || ''}
+                            src={getSafeImageUrl(relatedApp.images) || ''}
                             alt={relatedApp.name}
                             className="w-full h-full"
                             autoPlay
@@ -248,7 +248,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                           />
                         ) : (
                           <Image
-                            src={relatedApp.images[0] && relatedApp.images[0].trim() ? relatedApp.images[0] : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='}
+                            src={getSafeImageUrl(relatedApp.images, 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg==')}
                             alt={relatedApp.name}
                             fill
                             className="object-cover"

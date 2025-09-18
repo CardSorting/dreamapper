@@ -1,24 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'via.placeholder.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'image.civitai.com',
-      },
-    ],
-    // Enable image optimization and caching
+    // No remote patterns needed since we cache images locally
+    remotePatterns: [],
+    // Enable image optimization and caching for local images
     formats: ['image/webp', 'image/avif'],
-    minimumCacheTTL: 60 * 60 * 24 * 7, // 7 days cache
-    dangerouslyAllowSVG: false,
+    minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days cache for local images
+    dangerouslyAllowSVG: true, // Allow SVG for fallback images
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
   webpack: (config, { isServer }) => {

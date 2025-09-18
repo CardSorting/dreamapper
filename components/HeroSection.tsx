@@ -1,8 +1,8 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Star, Download } from 'lucide-react'
 import { getApps } from '@/lib/api'
-import { ensureArray } from '@/lib/jsonUtils'
+import CachedImage from '@/components/CachedImage'
+import { ensureArray, getSafeImageUrl } from '@/lib/jsonUtils'
 
 export default async function HeroSection() {
   const featuredApps = await getApps({ type: 'featured' })
@@ -63,21 +63,14 @@ export default async function HeroSection() {
                 {/* App Icon */}
                 <div className="flex-shrink-0">
                   <div className="w-16 h-16 bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl flex items-center justify-center overflow-hidden shadow-sm">
-                    {featuredApp.images && featuredApp.images[0] && featuredApp.images[0].trim() ? (
-                      <Image
-                        src={featuredApp.images[0]}
-                        alt={featuredApp.name}
-                        width={64}
-                        height={64}
-                        className="w-full h-full object-cover rounded-2xl"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-primary-400 to-primary-600 rounded-2xl flex items-center justify-center shadow-inner">
-                        <span className="text-white font-bold text-2xl drop-shadow-sm">
-                          {featuredApp.name?.charAt(0) || '?'}
-                        </span>
-                      </div>
-                    )}
+                    <CachedImage
+                      src={getSafeImageUrl(featuredApp.images)}
+                      alt={featuredApp.name}
+                      width={64}
+                      height={64}
+                      className="w-full h-full object-cover rounded-2xl"
+                      fallback="/placeholder-icon.png"
+                    />
                   </div>
                 </div>
 

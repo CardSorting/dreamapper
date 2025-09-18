@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { Star, Download, Heart, Share2 } from 'lucide-react'
 import { App } from '@/db/schema'
-import { AppIcon } from '@/lib/iconUtils'
+import CachedImage from '@/components/CachedImage'
+import { getSafeImageUrl } from '@/lib/jsonUtils'
 
 interface AppCardProps {
   app: App
@@ -47,7 +48,14 @@ export default function AppCard({ app, showCategory = false, variant = 'default'
         <div className="p-3">
           <div className="flex items-center space-x-3">
             <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 flex items-center justify-center">
-              <AppIcon icon={app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'} name={app.name} size={48} />
+              <CachedImage 
+                src={getSafeImageUrl(app.images)} 
+                alt={`${app.name} icon`}
+                width={48}
+                height={48}
+                className="w-full h-full object-cover rounded-lg"
+                fallback="/placeholder-icon.png"
+              />
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-900 truncate group-hover:text-primary-600 transition-colors">
@@ -90,7 +98,14 @@ export default function AppCard({ app, showCategory = false, variant = 'default'
         <div className="p-6">
           <div className="flex items-start space-x-4">
             <div className="relative w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 bg-gray-100 flex items-center justify-center">
-              <AppIcon icon={app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'} name={app.name} size={80} />
+              <CachedImage 
+                src={getSafeImageUrl(app.images)} 
+                alt={`${app.name} icon`}
+                width={80}
+                height={80}
+                className="w-full h-full object-cover rounded-2xl"
+                fallback="/placeholder-icon.png"
+              />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between">
@@ -174,7 +189,14 @@ export default function AppCard({ app, showCategory = false, variant = 'default'
         <div className="flex items-start space-x-3">
           {/* App Icon */}
           <div className="relative w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-gray-100 flex items-center justify-center">
-            <AppIcon icon={app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'} name={app.name} size={64} />
+            <CachedImage 
+              src={getSafeImageUrl(app.images)} 
+              alt={`${app.name} icon`}
+              width={64}
+              height={64}
+              className="w-full h-full object-cover rounded-xl"
+              fallback="/placeholder-icon.png"
+            />
           </div>
 
           {/* App Info */}

@@ -1,10 +1,10 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { Download, Tag, Eye, Play } from 'lucide-react'
 import { extractAIMetadata } from '@/lib/civitai'
-import { ensureArray } from '@/lib/jsonUtils'
+import { ensureArray, getSafeImageUrl } from '@/lib/jsonUtils'
+import CachedImage from '@/components/CachedImage'
 import VideoPlayer from './VideoPlayer'
 
 interface AIModelCardProps {
@@ -67,21 +67,6 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
            (url.includes('civitai.com') && url.includes('.mp4'))
   }
 
-  const getValidImageUrl = (url?: string) => {
-    // Simple gray placeholder as data URI
-    const placeholderImage = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='
-
-    if (!url || !url.trim()) {
-      return placeholderImage
-    }
-
-    // If it's a video, we'll handle it separately
-    if (isVideoUrl(url)) {
-      return url
-    }
-
-    return url
-  }
 
   if (isCompact) {
     return (
@@ -89,9 +74,9 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow">
           <div className="flex items-center space-x-3">
             <div className="relative w-12 h-12 flex-shrink-0">
-              {isVideoUrl(model.images[0]) ? (
+              {isVideoUrl(getSafeImageUrl(model.images)) ? (
                 <VideoPlayer
-                  src={model.images[0] || ''}
+                  src={getSafeImageUrl(model.images) || ''}
                   alt={model.name}
                   className="w-full h-full rounded-lg object-cover"
                   autoPlay
@@ -100,16 +85,13 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
                   playsInline
                 />
               ) : (
-                <Image
-                  src={getValidImageUrl(model.images[0])}
+                <CachedImage
+                  src={getSafeImageUrl(model.images)}
                   alt={model.name}
                   fill
                   className="rounded-lg object-cover"
                   sizes="48px"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement
-                    target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='
-                  }}
+                  fallback="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=="
                 />
               )}
             </div>
@@ -141,9 +123,9 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
       <div className={`bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-all duration-200 h-full flex flex-col ${isFeatured ? 'ring-2 ring-blue-500 ring-opacity-50' : ''}`}>
         {/* Model Image/Video */}
         <div className="relative aspect-[4/3]">
-          {isVideoUrl(model.images[0]) ? (
+          {isVideoUrl(getSafeImageUrl(model.images)) ? (
             <VideoPlayer
-              src={model.images[0] || ''}
+              src={getSafeImageUrl(model.images) || ''}
               alt={model.name}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
               autoPlay
@@ -152,16 +134,13 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
               playsInline
             />
           ) : (
-            <Image
-              src={getValidImageUrl(model.images[0])}
+            <CachedImage
+              src={getSafeImageUrl(model.images)}
               alt={model.name}
               fill
               className="object-cover group-hover:scale-105 transition-transform duration-200"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement
-                target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='
-              }}
+              fallback="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=="
             />
           )}
           

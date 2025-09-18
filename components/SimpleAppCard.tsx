@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { Star } from 'lucide-react'
 import { App } from '@/db/schema'
-import { ensureArray } from '@/lib/jsonUtils'
+import { SimpleCachedImage } from '@/components/CachedImage'
+import { ensureArray, getSafeImageUrl } from '@/lib/jsonUtils'
 
 interface SimpleAppCardProps {
   app: App
@@ -61,19 +62,12 @@ export default function SimpleAppCard({ app }: SimpleAppCardProps) {
           {/* App Icon */}
           <div className="flex-shrink-0 mr-4">
             <div className="w-16 h-16 bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl flex items-center justify-center overflow-hidden shadow-sm">
-              {app.images && app.images[0] && app.images[0].trim() ? (
-                <img 
-                  src={app.images[0]} 
-                  alt={app.name}
-                  className="w-full h-full object-cover rounded-2xl"
-                />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-primary-400 to-primary-600 rounded-2xl flex items-center justify-center shadow-inner">
-                  <span className="text-white font-bold text-2xl drop-shadow-sm">
-                    {app.name?.charAt(0) || '?'}
-                  </span>
-                </div>
-              )}
+              <SimpleCachedImage 
+                src={getSafeImageUrl(app.images)} 
+                alt={app.name}
+                className="w-full h-full object-cover rounded-2xl"
+                fallback="/placeholder-icon.png"
+              />
             </div>
           </div>
 
