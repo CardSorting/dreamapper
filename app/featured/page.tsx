@@ -100,7 +100,7 @@ export default async function FeaturedPage() {
                 
                 <div className="text-center">
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">{featuredApp.name}</h2>
-                  <p className="text-lg text-gray-600 mb-4">by {featuredApp.developer}</p>
+                  <p className="text-lg text-gray-600 mb-4">by {featuredApp.creator}</p>
                   
                   <div className="flex items-center justify-center space-x-2 mb-4">
                     <div className="flex items-center space-x-1">
@@ -108,7 +108,7 @@ export default async function FeaturedPage() {
                         <Star 
                           key={star} 
                           className={`w-5 h-5 ${
-                            star <= (featuredApp.averageRating || featuredApp.rating) 
+                            star <= (featuredApp.rating) 
                               ? 'text-yellow-500 fill-current' 
                               : 'text-gray-300'
                           }`} 
@@ -116,12 +116,12 @@ export default async function FeaturedPage() {
                       ))}
                     </div>
                     <span className="text-lg font-semibold text-gray-900">
-                      {(featuredApp.averageRating || featuredApp.rating).toFixed(1)}
+                      {(featuredApp.rating).toFixed(1)}
                     </span>
                   </div>
                   
                   <div className="text-sm text-gray-600 mb-6">
-                    {featuredApp.ratingCount?.toLocaleString() || featuredApp.reviewCount.toLocaleString()} reviews
+                    {featuredApp.ratingCount?.toLocaleString() || '0'} reviews
                   </div>
 
                   <div className="space-y-3">
@@ -154,7 +154,7 @@ export default async function FeaturedPage() {
                   
                   <div className="bg-blue-50 border-l-4 border-blue-500 pl-6 py-4 rounded-r-lg mb-8">
                     <p className="text-lg text-blue-800 italic">
-                      "What sets {featuredApp.name} apart isn't just its impressive {featuredApp.averageRating || featuredApp.rating}-star rating, 
+                      "What sets {featuredApp.name} apart isn't just its impressive {featuredApp.rating}-star rating, 
                       but its thoughtful approach to solving real user problems with elegant design and intuitive functionality."
                     </p>
                     <cite className="text-sm text-blue-600 mt-2 block">— Editorial Team</cite>
@@ -174,11 +174,11 @@ export default async function FeaturedPage() {
                 </div>
 
                 {/* Key Features */}
-                {featuredApp.features && featuredApp.features.length > 0 && (
+                {featuredApp.tags && featuredApp.tags.length > 0 && (
                   <div className="mb-8">
                     <h3 className="text-2xl font-bold text-gray-900 mb-6">Key Features</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {featuredApp.features.slice(0, 6).map((feature, index) => (
+                      {featuredApp.tags.slice(0, 6).map((feature: string, index: number) => (
                         <div key={index} className="flex items-start space-x-3 p-4 bg-gray-50 rounded-lg">
                           <div className="w-2 h-2 bg-primary-500 rounded-full flex-shrink-0 mt-2"></div>
                           <span className="text-gray-700 font-medium">{feature}</span>
@@ -189,11 +189,11 @@ export default async function FeaturedPage() {
                 )}
 
                 {/* Screenshots */}
-                {featuredApp.screenshots && featuredApp.screenshots.length > 0 && (
+                {featuredApp.images && featuredApp.images.length > 0 && (
                   <div className="mb-8">
                     <h3 className="text-2xl font-bold text-gray-900 mb-6">App Screenshots</h3>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                      {featuredApp.screenshots.slice(0, 3).map((screenshot, index) => (
+                      {featuredApp.images.slice(0, 3).map((screenshot: string, index: number) => (
                         <div key={index} className="aspect-[9/16] bg-gray-100 rounded-xl overflow-hidden shadow-lg">
                           <Image 
                             src={screenshot} 

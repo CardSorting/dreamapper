@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Search, Filter, Grid3X3, List, ChevronDown, Loader2 } from 'lucide-react'
 import AIModelCard from '@/components/AIModelCard'
 import { extractAIMetadata } from '@/lib/civitai'
+import { filterImageUrls } from '@/lib/imageUtils'
 
 interface AIModel {
   id: string
@@ -79,8 +80,9 @@ export default function AIModelsClient() {
         // Convert CivitAI models to our app format
         const convertedModels = data.items.map((model: any) => {
           const latestVersion = model.modelVersions?.[0]
-          const primaryImage = latestVersion?.images?.find((img: any) => !img.nsfw) || latestVersion?.images?.[0]
-          const screenshots = latestVersion?.images?.filter((img: any) => !img.nsfw).map((img: any) => img.url) || []
+          const imageOnlyItems = filterImageUrls(latestVersion?.images || [])
+          const primaryImage = imageOnlyItems.find((img: any) => !img.nsfw) || imageOnlyItems[0]
+          const screenshots = imageOnlyItems.filter((img: any) => !img.nsfw).map((img: any) => img.url) || []
           
           // Create AI metadata
           const aiMetadata = {

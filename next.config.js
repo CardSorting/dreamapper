@@ -15,6 +15,11 @@ const nextConfig = {
         hostname: 'image.civitai.com',
       },
     ],
+    // Enable image optimization and caching
+    formats: ['image/webp', 'image/avif'],
+    minimumCacheTTL: 60 * 60 * 24 * 7, // 7 days cache
+    dangerouslyAllowSVG: false,
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
   webpack: (config, { isServer }) => {
     if (!isServer) {

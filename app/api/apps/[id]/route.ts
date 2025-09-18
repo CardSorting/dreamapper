@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/db'
-import { apps, reviews } from '@/db/schema'
+import { aiModels, reviews } from '@/db/schema'
 import { eq, and, ne } from 'drizzle-orm'
 
 export async function GET(
@@ -9,17 +9,17 @@ export async function GET(
 ) {
   try {
     const { id } = await params
-    const app = await db.select().from(apps).where(eq(apps.id, id)).limit(1)
+    const app = await db.select().from(aiModels).where(eq(aiModels.id, id)).limit(1)
     
     if (!app.length) {
       return NextResponse.json({ error: 'App not found' }, { status: 404 })
     }
 
-    const appReviews = await db.select().from(reviews).where(eq(reviews.appId, id))
-    const relatedApps = await db.select().from(apps)
+    const appReviews = await db.select().from(reviews).where(eq(reviews.modelId, id))
+    const relatedApps = await db.select().from(aiModels)
       .where(and(
-        eq(apps.category, app[0]!.category),
-        ne(apps.id, id)
+        eq(aiModels.category, app[0]!.category),
+        ne(aiModels.id, id)
       ))
       .limit(4)
 

@@ -1,4 +1,5 @@
 // CivitAI API service for fetching AI models
+import { filterImageUrls } from './imageUtils'
 export interface CivitAIModel {
   id: number
   name: string
@@ -267,8 +268,10 @@ export const civitaiService = CivitAIService.getInstance()
 // Helper function to convert CivitAI model to app format
 export function convertCivitAIModelToApp(model: CivitAIModel): any {
   const latestVersion = model.modelVersions[0]
-  const primaryImage = latestVersion?.images?.find(img => !img.nsfw) || latestVersion?.images?.[0]
-  const screenshots = latestVersion?.images?.filter(img => !img.nsfw).map(img => img.url) || []
+  
+  const imageOnlyItems = filterImageUrls(latestVersion?.images || [])
+  const primaryImage = imageOnlyItems.find(img => !img.nsfw) || imageOnlyItems[0]
+  const screenshots = imageOnlyItems.filter(img => !img.nsfw).map(img => img.url) || []
   
   // Calculate size from primary file
   const primaryFile = latestVersion?.files?.find(file => file.primary) || latestVersion?.files?.[0]

@@ -326,7 +326,7 @@ export default async function EditorialHomePage() {
                           <Star 
                             key={star} 
                             className={`w-3 h-3 ${
-                              star <= (app.averageRating || app.rating) 
+                              star <= (app.rating) 
                                 ? 'text-yellow-500 fill-current' 
                                 : 'text-gray-300'
                             }`} 
@@ -341,7 +341,7 @@ export default async function EditorialHomePage() {
                       {app.description.substring(0, 100)}...
                     </p>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-500">by {app.developer}</span>
+                      <span className="text-sm text-gray-500">by {app.creator}</span>
                       <Link 
                         href={`/app/${app.id}`}
                         className="text-purple-600 hover:text-purple-700 font-semibold text-sm flex items-center space-x-1"

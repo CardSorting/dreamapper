@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/db'
-import { apps } from '@/db/schema'
+import { aiModels } from '@/db/schema'
 import { eq, desc, and, gte } from 'drizzle-orm'
 
 export async function GET(request: Request) {
@@ -9,66 +9,65 @@ export async function GET(request: Request) {
   const limit = parseInt(searchParams.get('limit') || '10')
 
   try {
-    let query = db.select().from(apps)
+    let query = db.select().from(aiModels)
 
     switch (type) {
       case 'popular':
         // Most popular based on popularity score and download count
-        query = query.orderBy(desc(apps.popularityScore), desc(apps.downloadCount)) as any
+        query = query.orderBy(desc(aiModels.downloadCount)) as any
         break
       
       case 'rated':
-        // Highest rated apps
-        query = query.orderBy(desc(apps.averageRating), desc(apps.ratingCount)) as any
+        // Highest rated aiModels
+        query = query.orderBy(desc(aiModels.rating), desc(aiModels.ratingCount)) as any
         break
       
       case 'featured':
-        // Featured apps
+        // Featured aiModels
         query = query
-          .where(eq(apps.isFeatured, true))
-          .orderBy(desc(apps.popularityScore)) as any
+          .where(eq(aiModels.isFeatured, true))
+          .orderBy(desc(aiModels.downloadCount)) as any
         break
       
       case 'trending':
-        // Trending apps
+        // Trending aiModels
         query = query
-          .where(eq(apps.isTrending, true))
-          .orderBy(desc(apps.trendingScore)) as any
+          .where(eq(aiModels.isTrending, true))
+          .orderBy(desc(aiModels.downloadCount)) as any
         break
       
       case 'new':
         // New releases
         query = query
-          .where(eq(apps.isNewRelease, true))
-          .orderBy(desc(apps.releaseDate)) as any
+          .where(eq(aiModels.isNewRelease, true))
+          .orderBy(desc(aiModels.releaseDate)) as any
         break
       
       case 'free':
-        // Best free apps
+        // All models are free, so just order by download count
         query = query
-          .where(eq(apps.isFree, true))
-          .orderBy(desc(apps.popularityScore)) as any
+          .orderBy(desc(aiModels.downloadCount)) as any
         break
       
       case 'editor-choice':
-        // Editor's choice apps
+        // Editor's choice aiModels
         query = query
-          .where(eq(apps.isEditorChoice, true))
-          .orderBy(desc(apps.popularityScore)) as any
+          .where(eq(aiModels.isEditorChoice, true))
+          .orderBy(desc(aiModels.downloadCount)) as any
         break
       
       case 'weekly-downloads':
         // Apps with most weekly downloads
-        query = query.orderBy(desc(apps.weeklyDownloads)) as any
+        query = query.orderBy(desc(aiModels.downloadCount)) as any
         break
       
       case 'monthly-downloads':
         // Apps with most monthly downloads
-        query = query.orderBy(desc(apps.monthlyDownloads)) as any
+        query = query.orderBy(desc(aiModels.downloadCount)) as any
         break
       
       default:
-        query = query.orderBy(desc(apps.popularityScore)) as any
+        query = query.orderBy(desc(aiModels.downloadCount)) as any
     }
 
     const results = await query.limit(limit)

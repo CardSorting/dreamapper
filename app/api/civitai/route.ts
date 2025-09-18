@@ -47,9 +47,13 @@ export async function GET(request: Request) {
       case 'tags': {
         const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : 50
         const page = searchParams.get('page') ? parseInt(searchParams.get('page')!) : 1
-        const query = searchParams.get('query') || undefined
+        const query = searchParams.get('query')
 
-        const response = await civitaiService.getTags({ limit, page, query })
+        const response = await civitaiService.getTags({ 
+          limit, 
+          page, 
+          ...(query && { query }) 
+        })
         return NextResponse.json(response)
       }
 
