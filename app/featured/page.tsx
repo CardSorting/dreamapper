@@ -3,6 +3,7 @@ import { Star, Download, Award, Sparkles, Calendar, User, ArrowRight, ExternalLi
 import Link from 'next/link'
 import Image from 'next/image'
 import ExpandableText from '@/components/ExpandableText'
+import { ensureArray } from '@/lib/jsonUtils'
 
 export default async function FeaturedPage() {
   // Get the first featured app for the main article
@@ -178,7 +179,7 @@ export default async function FeaturedPage() {
                   <div className="mb-8">
                     <h3 className="text-2xl font-bold text-gray-900 mb-6">Key Features</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {featuredApp.tags.slice(0, 6).map((feature: string, index: number) => (
+                      {ensureArray(featuredApp.tags).slice(0, 6).map((feature: string, index: number) => (
                         <div key={index} className="flex items-start space-x-3 p-4 bg-gray-50 rounded-lg">
                           <div className="w-2 h-2 bg-primary-500 rounded-full flex-shrink-0 mt-2"></div>
                           <span className="text-gray-700 font-medium">{feature}</span>
@@ -193,7 +194,7 @@ export default async function FeaturedPage() {
                   <div className="mb-8">
                     <h3 className="text-2xl font-bold text-gray-900 mb-6">App Screenshots</h3>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                      {featuredApp.images.slice(0, 3).map((screenshot: string, index: number) => (
+                      {ensureArray(featuredApp.images).slice(0, 3).map((screenshot: string, index: number) => (
                         <div key={index} className="aspect-[9/16] bg-gray-100 rounded-xl overflow-hidden shadow-lg">
                           <Image 
                             src={screenshot} 
@@ -234,7 +235,7 @@ export default async function FeaturedPage() {
                 <div className="mb-8">
                   <h3 className="text-2xl font-bold text-gray-900 mb-4">Related Tags</h3>
                   <div className="flex flex-wrap gap-2">
-                    {featuredApp.tags.slice(0, 8).map((tag, index) => (
+                    {ensureArray(featuredApp.tags).slice(0, 8).map((tag, index) => (
                       <span key={index} className="flex items-center space-x-1 px-3 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium">
                         <Tag className="w-3 h-3" />
                         <span>{tag}</span>

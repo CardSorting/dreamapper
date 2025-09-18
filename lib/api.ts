@@ -1,6 +1,7 @@
 import { db } from '@/db'
 import { aiModels, categories, reviews, AIModel, Category, Review } from '@/db/schema'
 import { eq, like, desc, and, or, ne, inArray, gte, lt, asc, count } from 'drizzle-orm'
+import { ensureArray } from '@/lib/jsonUtils'
 
 // Legacy type alias for backward compatibility
 type App = AIModel
@@ -254,7 +255,8 @@ export async function getCategory(id: string, params?: {
       query = query.limit(limit).offset(offset) as any
 
       const categoryApps = await query
-      const featuredApps = await db.select().from(aiModels).where(inArray(aiModels.id, category.featuredApps))
+      const featuredAppsIds = ensureArray(category.featuredApps)
+      const featuredApps = featuredAppsIds.length > 0 ? await db.select().from(aiModels).where(inArray(aiModels.id, featuredAppsIds)) : []
 
       const totalPages = Math.ceil(total / limit)
 

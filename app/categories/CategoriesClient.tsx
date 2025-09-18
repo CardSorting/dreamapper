@@ -4,6 +4,7 @@ import { useState } from 'react'
 import CategoryCard from '@/components/CategoryCard'
 import CategorySearchBar from '@/components/CategorySearchBar'
 import { Category, App } from '@/db/schema'
+import { ensureArray } from '@/lib/jsonUtils'
 
 interface CategoriesClientProps {
   popularCategories: Category[]
@@ -72,11 +73,11 @@ export default function CategoriesClient({ popularCategories, otherCategories }:
                 {filteredPopular.map((category) => (
                   <div key={category.id} className="group">
                     <CategoryCard category={category} />
-                    {category.featuredApps && category.featuredApps.length > 0 && (
+                    {ensureArray(category.featuredApps).length > 0 && (
                       <div className="mt-4 p-4 bg-white rounded-lg shadow-sm border border-gray-200 group-hover:shadow-md transition-shadow">
                         <h4 className="text-sm font-medium text-gray-700 mb-3">Featured Apps</h4>
                         <div className="flex space-x-3">
-                          {category.featuredApps.slice(0, 3).map((appId, index) => (
+                          {ensureArray(category.featuredApps).slice(0, 3).map((appId, index) => (
                             <div key={appId} className="flex-shrink-0">
                               <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
                                 <span className="text-gray-400 text-xs">App {index + 1}</span>
@@ -150,11 +151,11 @@ export default function CategoriesClient({ popularCategories, otherCategories }:
                   <div key={category.id} className="group">
                     <CategoryCard category={category} />
                     {/* Featured Apps Preview */}
-                    {category.featuredApps && category.featuredApps.length > 0 && (
+                    {ensureArray(category.featuredApps).length > 0 && (
                       <div className="mt-4 p-4 bg-white rounded-lg shadow-sm border border-gray-200 group-hover:shadow-md transition-shadow">
                         <h4 className="text-sm font-medium text-gray-700 mb-3">Featured Apps</h4>
                         <div className="flex space-x-3">
-                          {category.featuredApps.slice(0, 3).map((appId, index) => (
+                          {ensureArray(category.featuredApps).slice(0, 3).map((appId, index) => (
                             <div key={appId} className="flex-shrink-0">
                               <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
                                 <span className="text-gray-400 text-xs">App {index + 1}</span>

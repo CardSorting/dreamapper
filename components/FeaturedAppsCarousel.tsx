@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import Link from 'next/link'
 import { App } from '@/db/schema'
+import { getSafeImageUrl } from '@/lib/jsonUtils'
 
 interface FeaturedAppsCarouselProps {
   apps: App[]
@@ -106,7 +107,7 @@ export default function FeaturedAppsCarousel({ apps, categoryName, categoryId }:
             >
               <div className="flex items-start space-x-3">
                 <img
-                  src={app.images && app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'}
+                  src={getSafeImageUrl(app.images)}
                   alt={app.name}
                   className="w-12 h-12 rounded-lg object-cover"
                 />
@@ -115,7 +116,7 @@ export default function FeaturedAppsCarousel({ apps, categoryName, categoryId }:
                     {app.name}
                   </h4>
                   <p className="text-sm text-gray-600 truncate">
-                    {app.developer}
+                    {app.creator}
                   </p>
                   <div className="flex items-center space-x-2 mt-2">
                     <div className="flex items-center">
@@ -127,7 +128,7 @@ export default function FeaturedAppsCarousel({ apps, categoryName, categoryId }:
                       </span>
                     </div>
                     <span className="text-xs text-gray-500">
-                      ({app.reviewCount.toLocaleString()})
+                      ({app.ratingCount.toLocaleString()})
                     </span>
                   </div>
                   <div className="mt-2">

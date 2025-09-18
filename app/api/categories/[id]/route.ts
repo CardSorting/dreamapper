@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { db } from '@/db'
 import { categories, aiModels } from '@/db/schema'
 import { eq, inArray, and, or, like, gte, lt, desc, asc, count } from 'drizzle-orm'
+import { ensureArray } from '@/lib/jsonUtils'
 
 export async function GET(
   request: Request,
@@ -91,7 +92,8 @@ export async function GET(
     query = query.limit(limit).offset(offset) as any
 
     const categoryApps = await query
-    const featuredApps = await db.select().from(aiModels).where(inArray(aiModels.id, category[0]!.featuredApps))
+    const featuredAppsIds = ensureArray(category[0]!.featuredApps)
+    const featuredApps = featuredAppsIds.length > 0 ? await db.select().from(aiModels).where(inArray(aiModels.id, featuredAppsIds)) : []
 
     const totalPages = Math.ceil(total / limit)
 

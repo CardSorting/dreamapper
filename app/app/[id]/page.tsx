@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Star, Download, Share2, Heart, ArrowLeft, Shield, Clock, HardDrive } from 'lucide-react'
 import VideoPlayer from '@/components/VideoPlayer'
+import { ensureArray, getSafeImageUrl } from '@/lib/jsonUtils'
 
 const isVideoUrl = (url?: string) => {
   if (!url || !url.trim()) {
@@ -97,7 +98,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
             {/* App Header with Background Slider */}
             <div className="relative rounded-2xl shadow-xl overflow-hidden mb-8">
               {/* Background Screenshot Slider */}
-              <AppBackgroundSlider screenshots={app.images} appName={app.name} />
+              <AppBackgroundSlider screenshots={ensureArray(app.images)} appName={app.name} />
               
               {/* App Info Overlay */}
               <div className="absolute inset-0 flex items-end">
@@ -105,9 +106,9 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                   <div className="flex items-end space-x-6">
                     {/* App Icon */}
                     <div className="relative w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-3xl overflow-hidden flex-shrink-0 shadow-2xl ring-4 ring-white/20 backdrop-blur-sm">
-                      {isVideoUrl(app.images[0]) ? (
+                      {isVideoUrl(getSafeImageUrl(app.images)) ? (
                         <VideoPlayer
-                          src={app.images[0] || ''}
+                          src={getSafeImageUrl(app.images) || ''}
                           alt={app.name}
                           className="w-full h-full"
                           autoPlay
@@ -117,7 +118,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                         />
                       ) : (
                         <Image
-                          src={app.images[0] && app.images[0].trim() ? app.images[0] : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='}
+                          src={getSafeImageUrl(app.images, 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg==')}
                           alt={app.name}
                           fill
                           className="object-cover"
@@ -163,7 +164,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
             </div>
 
             {/* Screenshot Carousel */}
-            <ScreenshotCarousel screenshots={app.images} appName={app.name} />
+            <ScreenshotCarousel screenshots={ensureArray(app.images)} appName={app.name} />
 
             {/* App Tags & Category */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
@@ -182,7 +183,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                 </Link>
                 
                 {/* App Tags */}
-                {app.tags && app.tags.map((tag, index) => (
+                {ensureArray(app.tags).map((tag, index) => (
                   <Link
                     key={index}
                     href={`/search?q=${encodeURIComponent(tag)}`}
@@ -209,7 +210,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {app.trainedWords.slice(0, 6).map((feature: string, index: number) => (
+                  {ensureArray(app.trainedWords).slice(0, 6).map((feature: string, index: number) => (
                     <div key={index} className="group p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl border border-green-100 hover:border-green-200 transition-all duration-200 hover:shadow-md">
                       <div className="flex items-start space-x-3">
                         <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">

@@ -32,8 +32,9 @@ async function removeAdditionalModelTypes() {
 
     // Group by model type for better reporting
     const modelsByType = modelsToRemove.reduce((acc, model) => {
-      if (!acc[model.modelType]) acc[model.modelType] = []
-      acc[model.modelType].push(model)
+      const modelType = model.modelType || 'Unknown'
+      if (!acc[modelType]) acc[modelType] = []
+      acc[modelType].push(model)
       return acc
     }, {} as Record<string, typeof modelsToRemove>)
 
