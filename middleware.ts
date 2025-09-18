@@ -17,24 +17,8 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next()
   }
   
-  // For local deployment, create a simple session cookie if none exists
-  const sessionId = req.cookies.get(SESSION_COOKIE_NAME)?.value
-  
-  if (!sessionId) {
-    // For local deployment, create a simple session cookie
-    // The actual session will be created in the API routes where database access is available
-    const newSessionId = crypto.randomUUID()
-    const response = NextResponse.next()
-    response.cookies.set(SESSION_COOKIE_NAME, newSessionId, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60, // 30 days
-      path: '/',
-    })
-    return response
-  }
-  
+  // For local deployment, let API routes handle session creation
+  // This middleware just passes through requests
   return NextResponse.next()
 }
 
