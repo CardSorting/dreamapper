@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const SESSION_COOKIE_NAME = 'dreambeesart-session'
+const SESSION_COOKIE_NAME = 'dreamapps-session'
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
@@ -21,7 +21,8 @@ export async function middleware(req: NextRequest) {
   const sessionId = req.cookies.get(SESSION_COOKIE_NAME)?.value
   
   if (!sessionId) {
-    // Create a simple session ID for local deployment
+    // For local deployment, create a simple session cookie
+    // The actual session will be created in the API routes where database access is available
     const newSessionId = crypto.randomUUID()
     const response = NextResponse.next()
     response.cookies.set(SESSION_COOKIE_NAME, newSessionId, {

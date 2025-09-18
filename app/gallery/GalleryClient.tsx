@@ -160,13 +160,32 @@ export default function GalleryClient() {
   const fetchImages = async () => {
     try {
       setLoading(true)
-      const response = await fetch('/api/generated-images')
+      setError(null)
+      const response = await fetch('/api/generated-images', {
+        credentials: 'include' // Ensure cookies are sent
+      })
+      
       if (!response.ok) {
-        throw new Error('Failed to fetch images')
+        if (response.status === 401) {
+          // Session issue, try one more time after a short delay
+          await new Promise(resolve => setTimeout(resolve, 500))
+          const retryResponse = await fetch('/api/generated-images', {
+            credentials: 'include'
+          })
+          if (!retryResponse.ok) {
+            throw new Error('Authentication failed. Please refresh the page.')
+          }
+          const retryData = await retryResponse.json()
+          setImages(retryData.images || [])
+          return
+        }
+        throw new Error(`Failed to fetch images (${response.status})`)
       }
+      
       const data = await response.json()
       setImages(data.images || [])
     } catch (err) {
+      console.error('Error fetching images:', err)
       setError(err instanceof Error ? err.message : 'Failed to load images')
     } finally {
       setLoading(false)
@@ -281,16 +300,42 @@ export default function GalleryClient() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-red-500 text-xl mb-2">Error loading gallery</div>
-          <div className="text-gray-600 mb-4">{error}</div>
-          <button 
-            onClick={fetchImages}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
-          >
-            Try Again
-          </button>
+      <div className="min-h-screen bg-gray-50">
+        <div className="max-w-7xl mx-auto p-6">
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">My Gallery</h1>
+            <p className="text-gray-600">Your AI-generated artwork collection</p>
+          </div>
+          
+          {/* Error State */}
+          <div className="flex items-center justify-center py-16">
+            <div className="text-center max-w-md">
+              <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">Unable to load gallery</h3>
+              <p className="text-gray-600 mb-6">{error}</p>
+              <div className="space-y-3">
+                <button 
+                  onClick={fetchImages}
+                  className="inline-flex items-center px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium"
+                >
+                  Try Again
+                </button>
+                <div className="text-center">
+                  <a
+                    href="/"
+                    className="text-purple-600 hover:text-purple-700 text-sm font-medium"
+                  >
+                    Go back to generator
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     )
@@ -305,88 +350,137 @@ export default function GalleryClient() {
           <p className="text-gray-600">Your AI-generated artwork collection</p>
         </div>
 
-        {/* Controls */}
-        <div className="mb-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-          {/* Search */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-            <input
-              type="text"
-              placeholder="Search prompts..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-            />
-          </div>
+        {/* Controls - Only show if there are images */}
+        {images.length > 0 && (
+          <div className="mb-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+            {/* Search */}
+            <div className="relative flex-1 max-w-md">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <input
+                type="text"
+                placeholder="Search prompts..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              />
+            </div>
 
-          <div className="flex items-center gap-4">
-            {/* Filter */}
-            <select
-              value={filterBy}
-              onChange={(e) => setFilterBy(e.target.value as any)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-            >
-              <option value="all">All Images</option>
-              <option value="favorites">Favorites</option>
-              <option value="public">Public</option>
-            </select>
-
-            {/* Sort */}
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-            >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="most_liked">Most Liked</option>
-              <option value="favorites">Favorites First</option>
-            </select>
-
-            {/* View Mode */}
-            <div className="flex border border-gray-300 rounded-lg overflow-hidden">
-              <button
-                onClick={() => setViewMode('grid')}
-                className={`p-2 ${viewMode === 'grid' ? 'bg-purple-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+            <div className="flex items-center gap-4">
+              {/* Filter */}
+              <select
+                value={filterBy}
+                onChange={(e) => setFilterBy(e.target.value as any)}
+                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
               >
-                <Grid className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setViewMode('list')}
-                className={`p-2 ${viewMode === 'list' ? 'bg-purple-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                <option value="all">All Images</option>
+                <option value="favorites">Favorites</option>
+                <option value="public">Public</option>
+              </select>
+
+              {/* Sort */}
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
               >
-                <List className="w-4 h-4" />
-              </button>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="most_liked">Most Liked</option>
+                <option value="favorites">Favorites First</option>
+              </select>
+
+              {/* View Mode */}
+              <div className="flex border border-gray-300 rounded-lg overflow-hidden">
+                <button
+                  onClick={() => setViewMode('grid')}
+                  className={`p-2 ${viewMode === 'grid' ? 'bg-purple-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                >
+                  <Grid className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => setViewMode('list')}
+                  className={`p-2 ${viewMode === 'list' ? 'bg-purple-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                >
+                  <List className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Stats */}
-        <div className="mb-6 flex items-center justify-between text-sm text-gray-600">
-          <div>
-            Showing {filteredAndSortedImages.length} of {images.length} images
+        {/* Stats - Only show if there are images */}
+        {images.length > 0 && (
+          <div className="mb-6 flex items-center justify-between text-sm text-gray-600">
+            <div>
+              Showing {filteredAndSortedImages.length} of {images.length} images
+            </div>
+            <div className="flex items-center gap-4">
+              <span>Total Likes: {images.reduce((sum, img) => sum + img.likes, 0)}</span>
+              <span>Favorites: {images.filter(img => img.isFavorite).length}</span>
+            </div>
           </div>
-          <div className="flex items-center gap-4">
-            <span>Total Likes: {images.reduce((sum, img) => sum + img.likes, 0)}</span>
-            <span>Favorites: {images.filter(img => img.isFavorite).length}</span>
-          </div>
-        </div>
+        )}
 
         {/* Gallery Grid */}
-        {filteredAndSortedImages.length === 0 ? (
+        {images.length === 0 ? (
+          // No images at all - first time user
+          <div className="text-center py-16">
+            <div className="max-w-md mx-auto">
+              <Palette className="w-20 h-20 text-gray-300 mx-auto mb-6" />
+              <h3 className="text-2xl font-semibold text-gray-900 mb-3">Welcome to Your Gallery</h3>
+              <p className="text-gray-600 mb-6 leading-relaxed">
+                Your AI-generated artwork will appear here. Start creating beautiful images with our text-to-image generator!
+              </p>
+              <div className="space-y-3">
+                <a
+                  href="/"
+                  className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg hover:from-purple-700 hover:to-blue-700 transition-all font-medium shadow-lg"
+                >
+                  <Palette className="w-5 h-5 mr-2" />
+                  Create Your First Artwork
+                </a>
+                <div className="text-sm text-gray-500 space-y-1">
+                  <p>✨ Generate unlimited AI art • 🎨 Multiple styles • 💾 Automatic saving</p>
+                  <p className="text-xs">💡 Tip: Try prompts like "a majestic dragon" or "cyberpunk cityscape"</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : filteredAndSortedImages.length === 0 ? (
+          // Has images but filtered results are empty
           <div className="text-center py-12">
-            <Palette className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-medium text-gray-900 mb-2">No images found</h3>
-            <p className="text-gray-600 mb-4">
-              {searchQuery ? 'Try adjusting your search terms' : 'Start creating some AI artwork to see it here!'}
-            </p>
-            <a
-              href="/"
-              className="inline-flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
-            >
-              <Palette className="w-4 h-4 mr-2" />
-              Create New Art
-            </a>
+            <div className="max-w-md mx-auto">
+              <Search className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+              <h3 className="text-xl font-medium text-gray-900 mb-2">No images match your search</h3>
+              <p className="text-gray-600 mb-6">
+                {searchQuery 
+                  ? `No images found for "${searchQuery}". Try different keywords or clear your search.`
+                  : filterBy === 'favorites' 
+                    ? "You haven't favorited any images yet. Click the heart icon on images to add them to favorites."
+                    : "No images match the current filter. Try changing your filter settings."
+                }
+              </p>
+              <div className="space-y-3">
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors mr-3"
+                  >
+                    Clear Search
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    setSearchQuery('')
+                    setFilterBy('all')
+                    setSortBy('newest')
+                  }}
+                  className="inline-flex items-center px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            </div>
           </div>
         ) : (
           <div className={`grid gap-6 ${

@@ -7,11 +7,28 @@ import { desc, eq, and } from 'drizzle-orm'
 // GET /api/generated-images - Get user's generated images
 export async function GET(request: NextRequest) {
   try {
-    const session = await getCurrentSession()
+    console.log('Fetching generated images...')
+    let session = await getCurrentSession()
     
     if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      console.log('No session found, initializing local session...')
+      // For local deployment, automatically create session
+      const { initializeLocalSession, setSessionCookie } = await import('@/lib/session')
+      try {
+        session = await initializeLocalSession()
+        console.log('Local session created:', { userId: session.userId, sessionId: session.id })
+        
+        // Set the session cookie in the response
+        const response = NextResponse.json({ images: [] })
+        setSessionCookie(response, session.id)
+        return response
+      } catch (sessionError) {
+        console.error('Failed to initialize local session:', sessionError)
+        return NextResponse.json({ error: 'Failed to initialize session' }, { status: 500 })
+      }
     }
+
+    console.log('Session found:', { userId: session.userId, sessionId: session.id })
 
     const images = await db
       .select()
@@ -19,11 +36,12 @@ export async function GET(request: NextRequest) {
       .where(eq(generatedImages.userId, session.userId))
       .orderBy(desc(generatedImages.createdAt))
 
+    console.log(`Found ${images.length} images for user ${session.userId}`)
     return NextResponse.json({ images })
   } catch (error) {
     console.error('Error fetching generated images:', error)
     return NextResponse.json(
-      { error: 'Failed to fetch images' },
+      { error: `Failed to fetch images: ${error instanceof Error ? error.message : 'Unknown error'}` },
       { status: 500 }
     )
   }
@@ -32,10 +50,19 @@ export async function GET(request: NextRequest) {
 // POST /api/generated-images - Create a new generated image
 export async function POST(request: NextRequest) {
   try {
-    const session = await getCurrentSession()
+    let session = await getCurrentSession()
     
     if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      console.log('No session found for POST, initializing local session...')
+      // For local deployment, automatically create session
+      const { initializeLocalSession, setSessionCookie } = await import('@/lib/session')
+      try {
+        session = await initializeLocalSession()
+        console.log('Local session created for POST:', { userId: session.userId, sessionId: session.id })
+      } catch (sessionError) {
+        console.error('Failed to initialize local session for POST:', sessionError)
+        return NextResponse.json({ error: 'Failed to initialize session' }, { status: 500 })
+      }
     }
 
     const body = await request.json()
@@ -107,7 +134,13 @@ export async function POST(request: NextRequest) {
       isPublic,
     }).returning()
 
-    return NextResponse.json({ image: newImage[0] }, { status: 201 })
+    const response = NextResponse.json({ image: newImage[0] }, { status: 201 })
+    
+    // Set the session cookie
+    const { setSessionCookie } = await import('@/lib/session')
+    setSessionCookie(response, session.id)
+    
+    return response
   } catch (error) {
     console.error('Error creating generated image:', error)
     return NextResponse.json(

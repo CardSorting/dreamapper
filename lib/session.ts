@@ -31,6 +31,10 @@ export async function createUser(name: string, avatar?: string): Promise<LocalUs
     avatar,
   }).returning()
   
+  if (!newUser[0]) {
+    throw new Error('Failed to create user')
+  }
+  
   return newUser[0]
 }
 
@@ -44,6 +48,10 @@ export async function createSession(userId: string): Promise<LocalSession> {
     userId,
     expires,
   }).returning()
+  
+  if (!newSession[0]) {
+    throw new Error('Failed to create session')
+  }
   
   return newSession[0]
 }
@@ -74,6 +82,10 @@ export async function getSession(sessionId: string): Promise<LocalSession | null
   }
 
   const row = result[0]
+  if (!row) {
+    return null
+  }
+  
   return {
     id: row.id,
     userId: row.userId,
@@ -152,7 +164,11 @@ export async function getOrCreateDefaultUser(): Promise<LocalUser> {
   const existingUsers = await db.select().from(users).limit(1)
   
   if (existingUsers.length > 0) {
-    return existingUsers[0]
+    const user = existingUsers[0]
+    if (!user) {
+      throw new Error('Failed to get existing user')
+    }
+    return user
   }
   
   // Create a default user for local deployment
@@ -162,5 +178,39 @@ export async function getOrCreateDefaultUser(): Promise<LocalUser> {
 // Initialize session for local deployment (auto-login)
 export async function initializeLocalSession(): Promise<LocalSession> {
   const user = await getOrCreateDefaultUser()
+  
+  // Check if user already has an active session
+  const existingSessions = await db
+    .select()
+    .from(sessions)
+    .where(
+      and(
+        eq(sessions.userId, user.id),
+        gt(sessions.expires, new Date())
+      )
+    )
+    .limit(1)
+  
+  if (existingSessions.length > 0) {
+    // Return existing active session
+    const session = existingSessions[0]
+    if (!session) {
+      throw new Error('Failed to get existing session')
+    }
+    
+    return {
+      id: session.id,
+      userId: session.userId,
+      expires: session.expires,
+      user: {
+        id: user.id,
+        name: user.name,
+        avatar: user.avatar ?? null,
+        createdAt: user.createdAt,
+      },
+    }
+  }
+  
+  // Create new session only if no active session exists
   return createSession(user.id)
 }
