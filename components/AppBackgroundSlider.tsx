@@ -3,6 +3,18 @@
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 
+const isVideoUrl = (url?: string) => {
+  if (!url || !url.trim()) {
+    return false
+  }
+
+  const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv']
+  const lowercaseUrl = url.toLowerCase()
+  
+  return videoExtensions.some(ext => lowercaseUrl.includes(ext)) || 
+         (url.includes('civitai.com') && url.includes('.mp4'))
+}
+
 interface AppBackgroundSliderProps {
   screenshots: string[]
   appName: string
@@ -34,13 +46,24 @@ export default function AppBackgroundSlider({ screenshots, appName }: AppBackgro
               index === currentIndex ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            <Image
-              src={screenshot}
-              alt={`${appName} screenshot ${index + 1}`}
-              fill
-              className="object-cover"
-              priority={index === 0}
-            />
+            {isVideoUrl(screenshot) ? (
+              <video
+                src={screenshot}
+                className="w-full h-full object-cover"
+                autoPlay
+                loop
+                muted
+                playsInline
+              />
+            ) : (
+              <Image
+                src={screenshot}
+                alt={`${appName} screenshot ${index + 1}`}
+                fill
+                className="object-cover"
+                priority={index === 0}
+              />
+            )}
           </div>
         ))}
       </div>

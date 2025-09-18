@@ -2,6 +2,18 @@ import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Star, Download, Share2, Heart, ArrowLeft, Shield, Clock, HardDrive } from 'lucide-react'
+
+const isVideoUrl = (url?: string) => {
+  if (!url || !url.trim()) {
+    return false
+  }
+
+  const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv']
+  const lowercaseUrl = url.toLowerCase()
+  
+  return videoExtensions.some(ext => lowercaseUrl.includes(ext)) || 
+         (url.includes('civitai.com') && url.includes('.mp4'))
+}
 import { getApp } from '@/lib/api'
 import { extractAIMetadata } from '@/lib/civitai'
 import AppCard from '@/components/AppCard'
@@ -92,12 +104,23 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                   <div className="flex items-end space-x-6">
                     {/* App Icon */}
                     <div className="relative w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-3xl overflow-hidden flex-shrink-0 shadow-2xl ring-4 ring-white/20 backdrop-blur-sm">
-                      <Image
-                        src={app.images[0] && app.images[0].trim() ? app.images[0] : '/placeholder-icon.png'}
-                        alt={app.name}
-                        fill
-                        className="object-cover"
-                      />
+                      {isVideoUrl(app.images[0]) ? (
+                        <video
+                          src={app.images[0]}
+                          className="w-full h-full object-cover"
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                        />
+                      ) : (
+                        <Image
+                          src={app.images[0] && app.images[0].trim() ? app.images[0] : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='}
+                          alt={app.name}
+                          fill
+                          className="object-cover"
+                        />
+                      )}
                     </div>
                     
                     {/* App Details */}
@@ -274,12 +297,23 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                   {relatedApps.slice(0, 6).map((relatedApp) => (
                     <div key={relatedApp.id} className="group flex items-center space-x-4 p-4 rounded-xl hover:bg-gray-50 transition-all duration-200 border border-gray-100 hover:border-gray-200 hover:shadow-sm">
                       <div className="relative w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0 shadow-sm group-hover:shadow-md transition-shadow duration-200">
-                        <Image
-                          src={relatedApp.images[0] && relatedApp.images[0].trim() ? relatedApp.images[0] : '/placeholder-icon.png'}
-                          alt={relatedApp.name}
-                          fill
-                          className="object-cover"
-                        />
+                        {isVideoUrl(relatedApp.images[0]) ? (
+                          <video
+                            src={relatedApp.images[0]}
+                            className="w-full h-full object-cover"
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                          />
+                        ) : (
+                          <Image
+                            src={relatedApp.images[0] && relatedApp.images[0].trim() ? relatedApp.images[0] : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzllYTNhOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkFJIE1vZGVsPC90ZXh0Pjwvc3ZnPg=='}
+                            alt={relatedApp.name}
+                            fill
+                            className="object-cover"
+                          />
+                        )}
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-semibold text-gray-900 text-sm truncate group-hover:text-blue-600 transition-colors">{relatedApp.name}</h4>

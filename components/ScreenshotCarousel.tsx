@@ -4,6 +4,18 @@ import { useState, useRef } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, X, Maximize2 } from 'lucide-react'
 
+const isVideoUrl = (url?: string) => {
+  if (!url || !url.trim()) {
+    return false
+  }
+
+  const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv']
+  const lowercaseUrl = url.toLowerCase()
+  
+  return videoExtensions.some(ext => lowercaseUrl.includes(ext)) || 
+         (url.includes('civitai.com') && url.includes('.mp4'))
+}
+
 interface ScreenshotCarouselProps {
   screenshots: string[]
   appName: string
@@ -85,12 +97,23 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                 className="relative w-32 h-56 sm:w-40 sm:h-72 lg:w-48 lg:h-80 rounded-2xl overflow-hidden flex-shrink-0 cursor-pointer group shadow-lg hover:shadow-xl transition-all duration-300"
                 onClick={() => openLightbox(index)}
               >
-                <Image
-                  src={screenshot}
-                  alt={`${appName} screenshot ${index + 1}`}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
-                />
+                {isVideoUrl(screenshot) ? (
+                  <video
+                    src={screenshot}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                  />
+                ) : (
+                  <Image
+                    src={screenshot}
+                    alt={`${appName} screenshot ${index + 1}`}
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                )}
                 
                 {/* Hover Overlay */}
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center">
@@ -118,16 +141,29 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
               <X className="w-6 h-6 text-white" />
             </button>
 
-            {/* Main Image */}
+            {/* Main Image/Video */}
             <div className="relative">
-              <Image
-                src={screenshots[lightboxIndex] && screenshots[lightboxIndex].trim() ? screenshots[lightboxIndex] : '/placeholder-screenshot.png'}
-                alt={`${appName} screenshot ${lightboxIndex + 1}`}
-                width={1200}
-                height={800}
-                className="rounded-2xl shadow-2xl"
-                style={{ maxHeight: '80vh', objectFit: 'contain' }}
-              />
+              {isVideoUrl(screenshots[lightboxIndex]) ? (
+                <video
+                  src={screenshots[lightboxIndex]}
+                  className="rounded-2xl shadow-2xl"
+                  style={{ maxHeight: '80vh', maxWidth: '100%', objectFit: 'contain' }}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  controls
+                />
+              ) : (
+                <Image
+                  src={screenshots[lightboxIndex] && screenshots[lightboxIndex].trim() ? screenshots[lightboxIndex] : '/placeholder-screenshot.png'}
+                  alt={`${appName} screenshot ${lightboxIndex + 1}`}
+                  width={1200}
+                  height={800}
+                  className="rounded-2xl shadow-2xl"
+                  style={{ maxHeight: '80vh', objectFit: 'contain' }}
+                />
+              )}
 
               {/* Navigation Arrows */}
               {screenshots.length > 1 && (
@@ -161,12 +197,23 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                         : 'hover:scale-105 opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <Image
-                      src={screenshot}
-                      alt={`${appName} thumbnail ${index + 1}`}
-                      fill
-                      className="object-cover"
-                    />
+                    {isVideoUrl(screenshot) ? (
+                      <video
+                        src={screenshot}
+                        className="w-full h-full object-cover"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                      />
+                    ) : (
+                      <Image
+                        src={screenshot}
+                        alt={`${appName} thumbnail ${index + 1}`}
+                        fill
+                        className="object-cover"
+                      />
+                    )}
                   </button>
                 ))}
               </div>
