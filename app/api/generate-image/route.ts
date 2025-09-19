@@ -192,15 +192,21 @@ export async function GET() {
     const queueManager = getQueueManager()
     const queueStats = queueManager.getStats()
     const queueHealth = queueManager.getHealth()
+    
+    // Get available models
+    const availableModels = await dreamfastBridge.listAvailableModels()
 
     if (availability.available) {
       return NextResponse.json({
         status: 'ready',
         pipeline: 'dreamfast',
-        model: 'GalMix SD1.5',
-        modelPath: '/Users/bozoegg/Desktop/dreamfast/model/galmix.safetensors',
+        model: 'Hot-swappable models',
         available: true,
+        availableModels: availableModels.available_models,
+        modelCount: availableModels.model_count,
+        modelDirectory: availableModels.model_directory,
         features: [
+          'Hot model switching',
           'Optimized streaming pipeline',
           '88.8% loading improvement',
           '2.695s loading time',

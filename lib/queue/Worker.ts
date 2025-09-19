@@ -135,7 +135,8 @@ export class Worker extends EventEmitter {
         samplingMethod: job.params.samplingMethod || 'Euler a',
         samplingSteps: job.params.samplingSteps || 20,
         cfgScale: job.params.cfgScale || 7,
-        seed: job.params.seed
+        seed: job.params.seed,
+        modelName: job.params.model
       })
 
       const processingTime = Date.now() - startTime

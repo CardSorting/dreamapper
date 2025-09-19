@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Wand2, Download, Heart, Share2, Sparkles, Image as ImageIcon, Loader2, Plus, Settings, ChevronDown } from 'lucide-react'
 import Image from 'next/image'
 
@@ -44,8 +44,18 @@ const mockGeneratedImages = [
   }
 ]
 
-const models = [
-  { id: 'galmix-sd15', name: 'GalMix SD1.5', description: 'Built-in optimized Stable Diffusion 1.5 model with fast streaming' }
+interface Model {
+  id: string
+  name: string
+  description: string
+  size_gb?: number
+}
+
+const defaultModels = [
+  { id: 'galmix', name: 'GalMix', description: 'Optimized Stable Diffusion model with fast streaming' },
+  { id: 'GALDoll', name: 'GAL Doll', description: 'Specialized model for character generation' },
+  { id: 'galdream', name: 'GAL Dream', description: 'Artistic style model for dreamy imagery' },
+  { id: 'GALFreak', name: 'GAL Freak', description: 'Unique style model for creative generation' }
 ]
 
 const triggerWords = [
@@ -73,7 +83,7 @@ const samplingMethods = [
 export default function TextToImageGenerator() {
   const [prompt, setPrompt] = useState('')
   const [negativePrompt, setNegativePrompt] = useState('')
-  const [selectedModel, setSelectedModel] = useState('galmix-sd15')
+  const [selectedModel, setSelectedModel] = useState('galmix')
   const [isGenerating, setIsGenerating] = useState(false)
   const [generatedImages, setGeneratedImages] = useState(mockGeneratedImages)
   const [selectedAspectRatio, setSelectedAspectRatio] = useState(aspectRatios[0]!)
@@ -84,6 +94,40 @@ export default function TextToImageGenerator() {
   const [cfgScale, setCfgScale] = useState(7)
   const [seed, setSeed] = useState('')
   const [showAdvanced, setShowAdvanced] = useState(false)
+  const [availableModels, setAvailableModels] = useState<Model[]>(defaultModels)
+  const [isLoadingModels, setIsLoadingModels] = useState(true)
+
+  // Fetch available models from API
+  useEffect(() => {
+    const fetchModels = async () => {
+      try {
+        const response = await fetch('/api/generate-image')
+        if (response.ok) {
+          const data = await response.json()
+          if (data.availableModels && Object.keys(data.availableModels).length > 0) {
+            const models: Model[] = Object.entries(data.availableModels).map(([key, model]: [string, any]) => ({
+              id: key,
+              name: model.name,
+              description: `Size: ${model.size_gb.toFixed(2)}GB`,
+              size_gb: model.size_gb
+            }))
+            setAvailableModels(models)
+            // Set first model as selected if current selection doesn't exist
+            if (!models.find(m => m.id === selectedModel)) {
+              setSelectedModel(models[0]?.id || 'galmix')
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch available models:', error)
+        // Keep default models on error
+      } finally {
+        setIsLoadingModels(false)
+      }
+    }
+
+    fetchModels()
+  }, [selectedModel])
 
   const addTriggerWords = () => {
     const wordsToAdd = triggerWords.join(', ')
@@ -115,7 +159,7 @@ export default function TextToImageGenerator() {
         body: JSON.stringify({
           prompt,
           negativePrompt,
-          model: models.find(m => m.id === selectedModel)?.name || 'GalMix SD1.5',
+          model: selectedModel, // Pass the model ID directly for hot switching
           width,
           height,
           samplingMethod,
@@ -163,7 +207,7 @@ export default function TextToImageGenerator() {
         imageUrl: `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000)}?w=${width}&h=${height}&fit=crop&crop=center`,
         createdAt: 'Just now',
         likes: 0,
-        model: models.find(m => m.id === selectedModel)?.name || 'GalMix SD1.5'
+        model: availableModels.find(m => m.id === selectedModel)?.name || selectedModel
       }
       setGeneratedImages([newImage, ...generatedImages])
       setIsGenerating(false)
@@ -243,17 +287,23 @@ export default function TextToImageGenerator() {
               <div className="flex items-center mb-4">
                 <div className="w-2 h-2 bg-purple-500 rounded-full mr-2"></div>
                 <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">AI Models</h3>
+                {isLoadingModels && (
+                  <div className="ml-2">
+                    <Loader2 className="w-3 h-3 animate-spin text-purple-500" />
+                  </div>
+                )}
               </div>
               <div className="space-y-3">
-                {models.map((model) => (
+                {availableModels.map((model) => (
                   <button
                     key={model.id}
                     onClick={() => setSelectedModel(model.id)}
+                    disabled={isLoadingModels}
                     className={`w-full p-4 text-left rounded-xl border transition-all duration-200 group ${
                       selectedModel === model.id
                         ? 'border-purple-500 bg-gradient-to-r from-purple-50 to-blue-50 shadow-md'
                         : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
-                    }`}
+                    } ${isLoadingModels ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -266,6 +316,11 @@ export default function TextToImageGenerator() {
                     </div>
                   </button>
                 ))}
+                {!isLoadingModels && availableModels.length === 0 && (
+                  <div className="p-4 text-center text-gray-500 text-sm">
+                    No models available
+                  </div>
+                )}
               </div>
             </div>
 

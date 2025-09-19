@@ -12,6 +12,7 @@ interface GenerationParams {
   cfgScale?: number | undefined
   seed?: string | undefined
   outputPath?: string | undefined
+  modelName?: string | undefined
 }
 
 interface GenerationResult {
@@ -46,12 +47,14 @@ export class DreamFastBridge {
   private pythonPath: string
   private scriptPath: string
   private modelPath: string
+  private modelDirectory: string
 
   constructor() {
     // Path to the dreamfast directory
     this.pythonPath = '/Users/bozoegg/.pyenv/versions/3.10.12/bin/python3' // Use pyenv Python with installed packages
     this.scriptPath = '/Users/bozoegg/Desktop/dreamfast/production_pipeline.py'
-    this.modelPath = '/Users/bozoegg/Desktop/dreamfast/model/galmix.safetensors'
+    this.modelPath = '/Users/bozoegg/Desktop/dreamfast/model/galmix.safetensors' // Default model
+    this.modelDirectory = '/Users/bozoegg/Desktop/dreamfast/model'
   }
 
   async checkAvailability(): Promise<{ available: boolean; error?: string }> {
@@ -66,15 +69,71 @@ export class DreamFastBridge {
         return { available: false, error: 'DreamFast script not found' }
       }
 
-      // Check if the model exists
-      if (!fs.existsSync(this.modelPath)) {
-        return { available: false, error: 'Model file not found' }
+      // Check if the model directory exists
+      if (!fs.existsSync(this.modelDirectory)) {
+        return { available: false, error: 'Model directory not found' }
+      }
+
+      // Check if at least one model exists
+      const models = await this.listAvailableModels()
+      if (models.model_count === 0) {
+        return { available: false, error: 'No models found in model directory' }
       }
 
       return { available: true }
     } catch (error) {
       return { available: false, error: `Availability check failed: ${error}` }
     }
+  }
+
+  async listAvailableModels(): Promise<{ available_models: Record<string, any>; model_count: number; model_directory: string }> {
+    return new Promise((resolve) => {
+      const args = [
+        this.scriptPath,
+        '--list-models'
+      ]
+
+      console.log('🔍 Listing available models...')
+      const pythonProcess = spawn(this.pythonPath, args)
+
+      let stdout = ''
+      let stderr = ''
+
+      pythonProcess.stdout.on('data', (data) => {
+        stdout += data.toString()
+      })
+
+      pythonProcess.stderr.on('data', (data) => {
+        stderr += data.toString()
+      })
+
+      pythonProcess.on('close', (code) => {
+        if (code === 0) {
+          try {
+            const resultMatch = stdout.match(/RESULT: (.+)/)
+            if (resultMatch && resultMatch[1]) {
+              const result = JSON.parse(resultMatch[1])
+              if (result.success && result.models) {
+                resolve(result.models)
+              } else {
+                resolve({ available_models: {}, model_count: 0, model_directory: this.modelDirectory })
+              }
+            } else {
+              resolve({ available_models: {}, model_count: 0, model_directory: this.modelDirectory })
+            }
+          } catch (parseError) {
+            resolve({ available_models: {}, model_count: 0, model_directory: this.modelDirectory })
+          }
+        } else {
+          resolve({ available_models: {}, model_count: 0, model_directory: this.modelDirectory })
+        }
+      })
+
+      pythonProcess.on('error', (error) => {
+        console.error('Error listing models:', error)
+        resolve({ available_models: {}, model_count: 0, model_directory: this.modelDirectory })
+      })
+    })
   }
 
   async generateImage(params: GenerationParams): Promise<GenerationResult> {
@@ -92,7 +151,6 @@ export class DreamFastBridge {
       // Prepare arguments for the Python script
       const args = [
         this.scriptPath,
-        '--model-path', this.modelPath,
         '--prompt', params.prompt,
         '--output', outputPath,
         '--width', (params.width || 512).toString(),
@@ -100,6 +158,13 @@ export class DreamFastBridge {
         '--steps', (params.samplingSteps || 20).toString(),
         '--cfg-scale', (params.cfgScale || 7).toString()
       ]
+
+      // Use model name if provided, otherwise use default model path
+      if (params.modelName) {
+        args.push('--model-name', params.modelName)
+      } else {
+        args.push('--model-path', this.modelPath)
+      }
 
       if (params.negativePrompt) {
         args.push('--negative-prompt', params.negativePrompt)
