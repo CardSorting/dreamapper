@@ -180,41 +180,61 @@ export default function TextToImageGenerator() {
     <div className="min-h-screen bg-gray-50">
       <div className="flex">
         {/* Sidebar */}
-        <div className="w-80 bg-white border-r border-gray-200 min-h-screen overflow-y-auto">
-          <div className="p-6">
-            <div className="flex items-center mb-6">
-              <Wand2 className="w-6 h-6 text-purple-600 mr-2" />
-              <h1 className="text-xl font-bold text-gray-900">AI Generator</h1>
+        <div className="w-80 bg-white border-r border-gray-200/60 min-h-screen overflow-y-auto shadow-sm">
+          <div className="p-6 border-b border-gray-100">
+            <div className="flex items-center mb-2">
+              <div className="p-2 bg-gradient-to-br from-purple-600 to-blue-600 rounded-xl mr-3 shadow-lg">
+                <Wand2 className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h1 className="text-lg font-bold text-gray-900">AI Generator</h1>
+                <p className="text-xs text-gray-500">Create stunning artwork</p>
+              </div>
             </div>
+          </div>
+          <div className="p-6 space-y-8">
 
             {/* Models Section */}
-            <div className="mb-6">
-              <h3 className="text-sm font-semibold text-gray-700 mb-3">Models</h3>
-              <div className="space-y-2">
+            <div>
+              <div className="flex items-center mb-4">
+                <div className="w-2 h-2 bg-purple-500 rounded-full mr-2"></div>
+                <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">AI Models</h3>
+              </div>
+              <div className="space-y-3">
                 {models.map((model) => (
                   <button
                     key={model.id}
                     onClick={() => setSelectedModel(model.id)}
-                    className={`w-full p-3 text-left rounded-lg border transition-all ${
+                    className={`w-full p-4 text-left rounded-xl border transition-all duration-200 group ${
                       selectedModel === model.id
-                        ? 'border-purple-500 bg-purple-50'
-                        : 'border-gray-200 hover:border-gray-300'
+                        ? 'border-purple-500 bg-gradient-to-r from-purple-50 to-blue-50 shadow-md'
+                        : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
                     }`}
                   >
-                    <div className="font-medium text-gray-900 text-sm">{model.name}</div>
-                    <div className="text-xs text-gray-500">{model.description}</div>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="font-medium text-gray-900 text-sm mb-1">{model.name}</div>
+                        <div className="text-xs text-gray-500 leading-relaxed">{model.description}</div>
+                      </div>
+                      {selectedModel === model.id && (
+                        <div className="w-2 h-2 bg-purple-500 rounded-full ml-2 mt-1"></div>
+                      )}
+                    </div>
                   </button>
                 ))}
               </div>
             </div>
 
             {/* Trigger Words Section */}
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-gray-700">Trigger Words</h3>
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center">
+                  <div className="w-2 h-2 bg-amber-500 rounded-full mr-2"></div>
+                  <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">Trigger Words</h3>
+                </div>
                 <button
                   onClick={addTriggerWords}
-                  className="text-xs px-2 py-1 bg-purple-100 text-purple-700 rounded hover:bg-purple-200 transition-colors"
+                  className="text-xs px-3 py-1.5 bg-gradient-to-r from-purple-100 to-blue-100 text-purple-700 rounded-full hover:from-purple-200 hover:to-blue-200 transition-all duration-200 font-medium"
                 >
                   Add All
                 </button>
@@ -223,7 +243,7 @@ export default function TextToImageGenerator() {
                 {triggerWords.map((word, index) => (
                   <span
                     key={index}
-                    className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full"
+                    className="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs rounded-full hover:bg-gray-200 transition-colors cursor-default border border-gray-200"
                   >
                     {word}
                   </span>
@@ -232,28 +252,34 @@ export default function TextToImageGenerator() {
             </div>
 
             {/* Add LoRA Section */}
-            <div className="mb-6">
-              <h3 className="text-sm font-semibold text-gray-700 mb-3">Add LoRA</h3>
-              <button className="w-full p-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-gray-400 transition-colors flex items-center justify-center">
-                <Plus className="w-4 h-4 mr-2" />
-                <span className="text-sm">Automatic</span>
+            <div>
+              <div className="flex items-center mb-4">
+                <div className="w-2 h-2 bg-emerald-500 rounded-full mr-2"></div>
+                <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">LoRA Enhancement</h3>
+              </div>
+              <button className="w-full p-4 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-purple-400 hover:text-purple-600 hover:bg-purple-50/50 transition-all duration-200 flex items-center justify-center group">
+                <Plus className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
+                <span className="text-sm font-medium">Auto-detect LoRA</span>
               </button>
             </div>
 
             {/* Settings Section */}
-            <div className="mb-6">
-              <h3 className="text-sm font-semibold text-gray-700 mb-3">Settings</h3>
-              
+            <div>
+              <div className="flex items-center mb-4">
+                <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">Generation Settings</h3>
+              </div>
+
               {/* Aspect Ratio */}
-              <div className="mb-4">
-                <label className="block text-xs font-medium text-gray-600 mb-2">Aspect Ratio</label>
+              <div className="mb-6">
+                <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">Aspect Ratio</label>
                 <select
                   value={selectedAspectRatio.value}
                   onChange={(e) => {
                     const ratio = aspectRatios.find(r => r.value === e.target.value)
                     if (ratio) handleAspectRatioChange(ratio)
                   }}
-                  className="w-full p-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-gray-50 hover:bg-white"
                 >
                   {aspectRatios.map((ratio) => (
                     <option key={ratio.value} value={ratio.value}>
@@ -264,34 +290,34 @@ export default function TextToImageGenerator() {
               </div>
 
               {/* Width and Height */}
-              <div className="grid grid-cols-2 gap-3 mb-4">
+              <div className="grid grid-cols-2 gap-4 mb-6">
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-2">Width</label>
+                  <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">Width</label>
                   <input
                     type="number"
                     value={width}
                     onChange={(e) => setWidth(Number(e.target.value))}
-                    className="w-full p-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-gray-50 hover:bg-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-2">Height</label>
+                  <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">Height</label>
                   <input
                     type="number"
                     value={height}
                     onChange={(e) => setHeight(Number(e.target.value))}
-                    className="w-full p-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-gray-50 hover:bg-white"
                   />
                 </div>
               </div>
 
               {/* Sampling Method */}
-              <div className="mb-4">
-                <label className="block text-xs font-medium text-gray-600 mb-2">Sampling Method</label>
+              <div className="mb-6">
+                <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">Sampling Method</label>
                 <select
                   value={samplingMethod}
                   onChange={(e) => setSamplingMethod(e.target.value)}
-                  className="w-full p-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-gray-50 hover:bg-white"
                 >
                   {samplingMethods.map((method) => (
                     <option key={method} value={method}>
@@ -304,62 +330,70 @@ export default function TextToImageGenerator() {
               {/* Advanced Toggle */}
               <button
                 onClick={() => setShowAdvanced(!showAdvanced)}
-                className="flex items-center justify-between w-full p-2 text-sm text-gray-700 hover:bg-gray-50 rounded"
+                className="flex items-center justify-between w-full p-4 text-sm text-gray-700 hover:bg-gray-50 rounded-xl border border-gray-200 hover:border-gray-300 transition-all duration-200 group"
               >
                 <span className="flex items-center">
-                  <Settings className="w-4 h-4 mr-2" />
-                  Advanced
+                  <div className="p-1.5 bg-gray-100 rounded-lg mr-3 group-hover:bg-gray-200 transition-colors">
+                    <Settings className="w-3.5 h-3.5" />
+                  </div>
+                  <span className="font-medium">Advanced Settings</span>
                 </span>
-                <ChevronDown className={`w-4 h-4 transition-transform ${showAdvanced ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showAdvanced ? 'rotate-180' : ''}`} />
               </button>
 
               {/* Advanced Settings */}
               {showAdvanced && (
-                <div className="mt-4 space-y-4 pl-6 border-l-2 border-gray-200">
-                  <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-2">Sampling Steps</label>
-                    <input
-                      type="range"
-                      min="1"
-                      max="50"
-                      value={samplingSteps}
-                      onChange={(e) => setSamplingSteps(Number(e.target.value))}
-                      className="w-full"
-                    />
-                    <div className="flex justify-between text-xs text-gray-500 mt-1">
-                      <span>1</span>
-                      <span>{samplingSteps}</span>
-                      <span>50</span>
+                <div className="mt-6 p-4 bg-gray-50/50 rounded-xl border border-gray-100">
+                  <div className="space-y-6">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">Sampling Steps</label>
+                      <div className="relative">
+                        <input
+                          type="range"
+                          min="1"
+                          max="50"
+                          value={samplingSteps}
+                          onChange={(e) => setSamplingSteps(Number(e.target.value))}
+                          className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                        />
+                        <div className="flex justify-between text-xs text-gray-500 mt-2">
+                          <span>1</span>
+                          <span className="px-2 py-1 bg-white rounded-md border text-gray-700 font-medium">{samplingSteps}</span>
+                          <span>50</span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
 
-                  <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-2">CFG Scale</label>
-                    <input
-                      type="range"
-                      min="1"
-                      max="20"
-                      step="0.5"
-                      value={cfgScale}
-                      onChange={(e) => setCfgScale(Number(e.target.value))}
-                      className="w-full"
-                    />
-                    <div className="flex justify-between text-xs text-gray-500 mt-1">
-                      <span>1</span>
-                      <span>{cfgScale}</span>
-                      <span>20</span>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">CFG Scale</label>
+                      <div className="relative">
+                        <input
+                          type="range"
+                          min="1"
+                          max="20"
+                          step="0.5"
+                          value={cfgScale}
+                          onChange={(e) => setCfgScale(Number(e.target.value))}
+                          className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                        />
+                        <div className="flex justify-between text-xs text-gray-500 mt-2">
+                          <span>1</span>
+                          <span className="px-2 py-1 bg-white rounded-md border text-gray-700 font-medium">{cfgScale}</span>
+                          <span>20</span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
 
-                  <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-2">Seed</label>
-                    <input
-                      type="text"
-                      value={seed}
-                      onChange={(e) => setSeed(e.target.value)}
-                      placeholder="Empty for random"
-                      className="w-full p-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                    />
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">Seed</label>
+                      <input
+                        type="text"
+                        value={seed}
+                        onChange={(e) => setSeed(e.target.value)}
+                        placeholder="Empty for random"
+                        className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-white"
+                      />
+                    </div>
                   </div>
                 </div>
               )}
