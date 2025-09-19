@@ -135,7 +135,7 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
       {/* Lightbox Modal */}
       {lightboxOpen && (
         <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="relative max-w-6xl max-h-full w-full">
+          <div className="relative max-w-7xl max-h-full w-full flex flex-col items-center justify-center">
             {/* Close Button */}
             <button
               onClick={closeLightbox}
@@ -150,8 +150,8 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                 <VideoPlayer
                   src={screenshots[lightboxIndex] || ''}
                   alt={`${appName} screenshot ${lightboxIndex + 1}`}
-                  className="rounded-2xl shadow-2xl"
-                  style={{ maxHeight: '80vh', maxWidth: '100%', objectFit: 'contain' }}
+                  className="rounded-2xl shadow-2xl w-auto h-auto max-w-full max-h-[80vh] object-contain"
+                  style={{ maxHeight: '80vh', maxWidth: '100%' }}
                   autoPlay
                   loop
                   muted
@@ -162,9 +162,10 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                 <CachedImage
                   src={screenshots[lightboxIndex] && screenshots[lightboxIndex].trim() ? screenshots[lightboxIndex] : '/placeholder-screenshot.png'}
                   alt={`${appName} screenshot ${lightboxIndex + 1}`}
-                  width={1200}
-                  height={800}
-                  className="rounded-2xl shadow-2xl"
+                  width={0}
+                  height={0}
+                  sizes="100vw"
+                  className="rounded-2xl shadow-2xl w-auto h-auto max-w-full max-h-[80vh] object-contain"
                   fallback="/placeholder-screenshot.png"
                 />
               )}
