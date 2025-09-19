@@ -150,8 +150,8 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                 <VideoPlayer
                   src={screenshots[lightboxIndex] || ''}
                   alt={`${appName} screenshot ${lightboxIndex + 1}`}
-                  className="rounded-2xl shadow-2xl w-auto h-auto max-w-full max-h-[80vh] object-contain"
-                  style={{ maxHeight: '80vh', maxWidth: '100%' }}
+                  className="rounded-2xl shadow-2xl max-w-full max-h-[80vh] object-contain"
+                  style={{ display: 'block', margin: '0 auto', maxHeight: '80vh', maxWidth: '100%' }}
                   autoPlay
                   loop
                   muted
@@ -159,14 +159,14 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                   controls
                 />
               ) : (
-                <CachedImage
+                <img
                   src={screenshots[lightboxIndex] && screenshots[lightboxIndex].trim() ? screenshots[lightboxIndex] : '/placeholder-screenshot.png'}
                   alt={`${appName} screenshot ${lightboxIndex + 1}`}
-                  width={0}
-                  height={0}
-                  sizes="100vw"
-                  className="rounded-2xl shadow-2xl w-auto h-auto max-w-full max-h-[80vh] object-contain"
-                  fallback="/placeholder-screenshot.png"
+                  className="rounded-2xl shadow-2xl max-w-full max-h-[80vh] object-contain"
+                  style={{ display: 'block', margin: '0 auto' }}
+                  onError={(e) => {
+                    e.currentTarget.src = '/placeholder-screenshot.png'
+                  }}
                 />
               )}
 
