@@ -106,7 +106,7 @@ export default function TextToImageGenerator() {
     setIsGenerating(true)
 
     try {
-      // Generate image using the built-in DreamFast pipeline
+      // Generate image using the queue system
       const response = await fetch('/api/generate-image', {
         method: 'POST',
         headers: {
@@ -122,29 +122,37 @@ export default function TextToImageGenerator() {
           samplingSteps,
           cfgScale,
           seed: seed || undefined,
-          isPublic: true
+          isPublic: true,
+          useQueue: true, // Use the queue system
+          priority: 2 // Normal priority
         })
       })
 
       if (!response.ok) {
-        throw new Error('Failed to generate image with DreamFast pipeline')
+        throw new Error('Failed to generate image')
       }
 
       const data = await response.json()
-      const savedImage = data.image
 
-      // Create display image object
-      const newImage = {
-        id: savedImage.id,
-        prompt: savedImage.prompt,
-        negativePrompt: savedImage.negativePrompt,
-        imageUrl: savedImage.imagePath, // Use the local path
-        createdAt: 'Just now',
-        likes: savedImage.likes,
-        model: savedImage.model
+      if (data.jobId) {
+        // Job was queued, start polling for completion
+        console.log(`Job ${data.jobId} queued, polling for completion...`)
+        pollJobStatus(data.jobId)
+      } else if (data.image) {
+        // Direct generation (fallback)
+        const savedImage = data.image
+        const newImage = {
+          id: savedImage.id,
+          prompt: savedImage.prompt,
+          negativePrompt: savedImage.negativePrompt,
+          imageUrl: savedImage.imagePath,
+          createdAt: 'Just now',
+          likes: savedImage.likes || 0,
+          model: savedImage.model
+        }
+        setGeneratedImages([newImage, ...generatedImages])
+        setIsGenerating(false)
       }
-
-      setGeneratedImages([newImage, ...generatedImages])
     } catch (error) {
       console.error('Error generating image:', error)
       // Fallback to mock image if API fails
@@ -158,7 +166,48 @@ export default function TextToImageGenerator() {
         model: models.find(m => m.id === selectedModel)?.name || 'GalMix SD1.5'
       }
       setGeneratedImages([newImage, ...generatedImages])
-    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  const pollJobStatus = async (jobId: string) => {
+    try {
+      const response = await fetch(`/api/jobs/${jobId}`)
+      if (!response.ok) {
+        throw new Error('Failed to check job status')
+      }
+
+      const job = await response.json()
+      
+      if (job.status === 'completed' && job.result?.success) {
+        // Job completed successfully
+        const newImage = {
+          id: job.jobId,
+          prompt: job.params.prompt,
+          negativePrompt: job.params.negativePrompt,
+          imageUrl: job.result.imagePath,
+          createdAt: 'Just now',
+          likes: 0,
+          model: job.params.model
+        }
+        setGeneratedImages([newImage, ...generatedImages])
+        setIsGenerating(false)
+        console.log(`Job ${jobId} completed successfully`)
+      } else if (job.status === 'failed') {
+        // Job failed
+        console.error(`Job ${jobId} failed:`, job.result?.error)
+        setIsGenerating(false)
+        // Could show an error message to user here
+      } else if (job.status === 'cancelled') {
+        // Job was cancelled
+        console.log(`Job ${jobId} was cancelled`)
+        setIsGenerating(false)
+      } else {
+        // Job still processing, continue polling
+        setTimeout(() => pollJobStatus(jobId), 2000) // Poll every 2 seconds
+      }
+    } catch (error) {
+      console.error('Error polling job status:', error)
       setIsGenerating(false)
     }
   }

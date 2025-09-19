@@ -3,6 +3,7 @@ import { getCurrentSession } from '@/lib/session'
 import { db } from '@/db'
 import { generatedImages } from '@/db/schema'
 import crypto from 'crypto'
+import { getQueueManager, JobPriority } from '@/lib/queue'
 
 // Interface for generation parameters
 interface GenerationParams {
@@ -15,33 +16,12 @@ interface GenerationParams {
   cfgScale?: number | undefined
   seed?: string | undefined
   model?: string | undefined
+  priority?: JobPriority
+  useQueue?: boolean
 }
 
-// Import the DreamFast bridge
+// Import the DreamFast bridge for direct processing
 import { dreamfastBridge } from '@/lib/dreamfastBridge'
-
-// Function to generate image using the dreamfast pipeline
-async function generateImageWithDreamfast(params: GenerationParams): Promise<{ imagePath: string; stats?: any }> {
-  const result = await dreamfastBridge.generateImage({
-    prompt: params.prompt,
-    negativePrompt: params.negativePrompt,
-    width: params.width,
-    height: params.height,
-    samplingMethod: params.samplingMethod,
-    samplingSteps: params.samplingSteps,
-    cfgScale: params.cfgScale,
-    seed: params.seed
-  })
-
-  if (!result.success) {
-    throw new Error(result.error || 'Image generation failed')
-  }
-
-  return {
-    imagePath: result.imagePath!,
-    stats: result.stats
-  }
-}
 
 export async function POST(request: NextRequest) {
   try {
@@ -70,7 +50,9 @@ export async function POST(request: NextRequest) {
       cfgScale = 7,
       seed,
       model = 'GalMix SD1.5',
-      isPublic = true
+      isPublic = true,
+      priority = JobPriority.NORMAL,
+      useQueue = true
     }: GenerationParams & { isPublic?: boolean } = body
 
     if (!prompt) {
@@ -80,69 +62,116 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    console.log('🎨 Starting image generation with dreamfast pipeline...')
+    console.log('🎨 Starting image generation...')
     console.log(`📝 Prompt: ${prompt}`)
     console.log(`📐 Dimensions: ${width}x${height}`)
     console.log(`🤖 Model: ${model}`)
+    console.log(`⚡ Using queue: ${useQueue}`)
 
     try {
-      // Generate image using the dreamfast pipeline
-      const { imagePath, stats } = await generateImageWithDreamfast({
-        prompt,
-        negativePrompt,
-        width,
-        height,
-        samplingMethod,
-        samplingSteps,
-        cfgScale,
-        seed,
-        model
-      })
+      if (useQueue) {
+        // Use queue system for better resource management
+        const queueManager = getQueueManager()
+        
+        // Add job to queue
+        const jobId = await queueManager.addJob(
+          {
+            prompt,
+            negativePrompt,
+            width,
+            height,
+            samplingMethod,
+            samplingSteps,
+            cfgScale,
+            seed,
+            model
+          },
+          {
+            userId: session.userId,
+            sessionId: session.id,
+            isPublic
+          },
+          priority
+        )
 
-      // Extract filename from the generated path
-      const filename = imagePath.split('/').pop() || `generated_${Date.now()}.png`
-      
-      // Convert absolute path to public path for serving
-      const publicPath = imagePath.replace(process.cwd() + '/public', '')
+        console.log(`📋 Job ${jobId} added to queue`)
 
-      const imageId = crypto.randomUUID()
-      
-      // Save to database
-      const newImage = await db.insert(generatedImages).values({
-        id: imageId,
-        userId: session.userId,
-        prompt,
-        negativePrompt,
-        imagePath: publicPath,
-        filename,
-        model,
-        width,
-        height,
-        samplingMethod,
-        samplingSteps,
-        cfgScale,
-        seed,
-        isPublic,
-      }).returning()
+        // Return job information immediately
+        const response = NextResponse.json({
+          jobId,
+          status: 'queued',
+          message: 'Image generation job added to queue',
+          estimatedWaitTime: queueManager.getEstimatedWaitTime(jobId),
+          queuePosition: queueManager.getStats().pendingJobs
+        }, { status: 202 })
+        
+        // Set the session cookie
+        const { setSessionCookie } = await import('@/lib/session')
+        setSessionCookie(response, session.id)
+        
+        return response
+      } else {
+        // Direct processing (legacy mode)
+        const result = await dreamfastBridge.generateImage({
+          prompt,
+          negativePrompt,
+          width,
+          height,
+          samplingMethod,
+          samplingSteps,
+          cfgScale,
+          seed
+        })
 
-      console.log('✅ Image generation completed successfully')
+        if (!result.success) {
+          throw new Error(result.error || 'Image generation failed')
+        }
 
-      const response = NextResponse.json({ 
-        image: newImage[0],
-        message: 'Image generated successfully using DreamFast pipeline',
-        stats: stats
-      }, { status: 201 })
-      
-      // Set the session cookie
-      const { setSessionCookie } = await import('@/lib/session')
-      setSessionCookie(response, session.id)
-      
-      return response
+        // Extract filename from the generated path
+        const filename = result.imagePath!.split('/').pop() || `generated_${Date.now()}.png`
+        
+        // Convert absolute path to public path for serving
+        const publicPath = result.imagePath!.replace(process.cwd() + '/public', '')
+
+        const imageId = crypto.randomUUID()
+        
+        // Save to database
+        const newImage = await db.insert(generatedImages).values({
+          id: imageId,
+          userId: session.userId,
+          prompt,
+          negativePrompt,
+          imagePath: publicPath,
+          filename,
+          model,
+          width,
+          height,
+          samplingMethod,
+          samplingSteps,
+          cfgScale,
+          seed,
+          isPublic,
+        }).returning()
+
+        console.log('✅ Image generation completed successfully (direct)')
+
+        const response = NextResponse.json({ 
+          image: newImage[0],
+          message: 'Image generated successfully using DreamFast pipeline',
+          stats: result.stats
+        }, { status: 201 })
+        
+        // Set the session cookie
+        const { setSessionCookie } = await import('@/lib/session')
+        setSessionCookie(response, session.id)
+        
+        return response
+      }
 
     } catch (generationError) {
       console.error('Error during image generation:', generationError)
       return NextResponse.json(
-        { error: 'Failed to generate image with DreamFast pipeline' },
+        { error: 'Failed to generate image' },
         { status: 500 }
       )
     }
@@ -156,10 +185,13 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// GET endpoint to check the status of the generation service
+// GET endpoint to check the status of the generation service and queue
 export async function GET() {
   try {
     const availability = await dreamfastBridge.checkAvailability()
+    const queueManager = getQueueManager()
+    const queueStats = queueManager.getStats()
+    const queueHealth = queueManager.getHealth()
 
     if (availability.available) {
       return NextResponse.json({
@@ -173,8 +205,16 @@ export async function GET() {
           '88.8% loading improvement',
           '2.695s loading time',
           '95% quality preservation',
-          '581MB memory usage'
-        ]
+          '581MB memory usage',
+          'Queue-based job processing',
+          'Worker pool management',
+          'Priority job handling'
+        ],
+        queue: {
+          healthy: queueHealth.healthy,
+          stats: queueStats,
+          issues: queueHealth.issues
+        }
       })
     } else {
       return NextResponse.json({
@@ -183,7 +223,12 @@ export async function GET() {
         model: 'GalMix SD1.5',
         available: false,
         error: availability.error,
-        fallback: 'Using mock generation'
+        fallback: 'Using mock generation',
+        queue: {
+          healthy: queueHealth.healthy,
+          stats: queueStats,
+          issues: queueHealth.issues
+        }
       }, { status: 503 })
     }
   } catch (error) {
