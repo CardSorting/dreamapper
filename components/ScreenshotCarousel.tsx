@@ -134,12 +134,12 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
 
       {/* Lightbox Modal */}
       {lightboxOpen && (
-        <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed top-16 left-0 right-0 bottom-0 bg-black/90 backdrop-blur-sm z-40 flex items-center justify-center p-4">
           <div className="relative max-w-7xl max-h-full w-full flex flex-col items-center justify-center">
             {/* Close Button */}
             <button
               onClick={closeLightbox}
-              className="absolute top-4 right-4 z-10 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full p-3 transition-all duration-200"
+              className="absolute top-2 right-2 z-10 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full p-3 transition-all duration-200"
             >
               <X className="w-6 h-6 text-white" />
             </button>
@@ -150,8 +150,8 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                 <VideoPlayer
                   src={screenshots[lightboxIndex] || ''}
                   alt={`${appName} screenshot ${lightboxIndex + 1}`}
-                  className="rounded-2xl shadow-2xl max-w-full max-h-[80vh] object-contain"
-                  style={{ display: 'block', margin: '0 auto', maxHeight: '80vh', maxWidth: '100%' }}
+                  className="rounded-2xl shadow-2xl max-w-full max-h-[50vh] object-contain"
+                  style={{ display: 'block', margin: '0 auto', maxHeight: '50vh', maxWidth: '100%' }}
                   autoPlay
                   loop
                   muted
@@ -162,7 +162,7 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                 <img
                   src={screenshots[lightboxIndex] && screenshots[lightboxIndex].trim() ? screenshots[lightboxIndex] : '/placeholder-screenshot.png'}
                   alt={`${appName} screenshot ${lightboxIndex + 1}`}
-                  className="rounded-2xl shadow-2xl max-w-full max-h-[80vh] object-contain"
+                  className="rounded-2xl shadow-2xl max-w-full max-h-[50vh] object-contain"
                   style={{ display: 'block', margin: '0 auto' }}
                   onError={(e) => {
                     e.currentTarget.src = '/placeholder-screenshot.png'
@@ -175,15 +175,15 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                 <>
                   <button
                     onClick={prevLightbox}
-                    className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full p-4 transition-all duration-200"
+                    className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full p-3 transition-all duration-200"
                   >
-                    <ChevronLeft className="w-8 h-8 text-white" />
+                    <ChevronLeft className="w-6 h-6 text-white" />
                   </button>
                   <button
                     onClick={nextLightbox}
-                    className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full p-4 transition-all duration-200"
+                    className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full p-3 transition-all duration-200"
                   >
-                    <ChevronRight className="w-8 h-8 text-white" />
+                    <ChevronRight className="w-6 h-6 text-white" />
                   </button>
                 </>
               )}
@@ -196,9 +196,9 @@ export default function ScreenshotCarousel({ screenshots, appName }: ScreenshotC
                   <button
                     key={index}
                     onClick={() => setLightboxIndex(index)}
-                    className={`relative w-16 h-24 rounded-lg overflow-hidden transition-all duration-200 ${
+                    className={`relative w-12 h-16 rounded-lg overflow-hidden transition-all duration-200 ${
                       index === lightboxIndex
-                        ? 'ring-3 ring-white scale-110'
+                        ? 'ring-2 ring-white scale-110'
                         : 'hover:scale-105 opacity-70 hover:opacity-100'
                     }`}
                   >
