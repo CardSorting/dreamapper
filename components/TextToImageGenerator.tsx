@@ -4,51 +4,22 @@ import { useState, useEffect } from 'react'
 import { Wand2, Download, Heart, Share2, Sparkles, Image as ImageIcon, Loader2, Plus, Settings, ChevronDown } from 'lucide-react'
 import Image from 'next/image'
 
-// Mock data for generated images
-const mockGeneratedImages = [
-  {
-    id: '1',
-    prompt: 'masterpiece, best quality, A majestic dragon soaring through purple clouds at sunset',
-    negativePrompt: 'blurry, low quality, deformed',
-    imageUrl: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=512&h=512&fit=crop&crop=center',
-    createdAt: '2 minutes ago',
-    likes: 24,
-    model: 'GalMix SD1.5'
-  },
-  {
-    id: '2',
-    prompt: 'masterpiece, best quality, Cyberpunk cityscape with neon lights and flying cars',
-    negativePrompt: 'ugly, poorly drawn, bad anatomy',
-    imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=512&h=512&fit=crop&crop=center',
-    createdAt: '5 minutes ago',
-    likes: 18,
-    model: 'GalMix SD1.5'
-  },
-  {
-    id: '3',
-    prompt: 'masterpiece, best quality, Peaceful zen garden with cherry blossoms and koi pond',
-    negativePrompt: 'dark, gloomy, dead plants',
-    imageUrl: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=512&h=512&fit=crop&crop=center',
-    createdAt: '8 minutes ago',
-    likes: 31,
-    model: 'GalMix SD1.5'
-  },
-  {
-    id: '4',
-    prompt: 'masterpiece, best quality, Abstract geometric patterns in vibrant colors',
-    negativePrompt: 'monochrome, dull colors, simple',
-    imageUrl: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=512&h=512&fit=crop&crop=center',
-    createdAt: '12 minutes ago',
-    likes: 15,
-    model: 'GalMix SD1.5'
-  }
-]
 
 interface Model {
   id: string
   name: string
   description: string
   size_gb?: number
+}
+
+interface GeneratedImage {
+  id: string
+  prompt: string
+  negativePrompt: string
+  imageUrl: string
+  createdAt: string
+  likes: number
+  model: string
 }
 
 const defaultModels = [
@@ -85,7 +56,7 @@ export default function TextToImageGenerator() {
   const [negativePrompt, setNegativePrompt] = useState('')
   const [selectedModel, setSelectedModel] = useState('galmix')
   const [isGenerating, setIsGenerating] = useState(false)
-  const [generatedImages, setGeneratedImages] = useState(mockGeneratedImages)
+  const [generatedImages, setGeneratedImages] = useState<GeneratedImage[]>([])
   const [selectedAspectRatio, setSelectedAspectRatio] = useState(aspectRatios[0]!)
   const [width, setWidth] = useState(512)
   const [height, setHeight] = useState(512)
