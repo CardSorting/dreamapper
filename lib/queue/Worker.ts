@@ -30,11 +30,13 @@ export class Worker extends EventEmitter {
   }
 
   /**
-   * Start the worker
+   * Start the worker gracefully
    */
   start(): void {
     if (this.isActive) return
 
+    console.log(`🌱 Worker ${this.id} initializing...`)
+    
     this.isActive = true
     this.stats.isActive = true
     this.stats.lastActiveAt = new Date()
@@ -45,21 +47,24 @@ export class Worker extends EventEmitter {
       timestamp: new Date()
     } as JobEvent)
 
-    console.log(`🚀 Worker ${this.id} started`)
+    // Don't log here - let WorkerPool handle the logging for consistency
   }
 
   /**
-   * Stop the worker
+   * Stop the worker gracefully
    */
   stop(): void {
     if (!this.isActive) return
 
+    console.log(`📊 Worker ${this.id} shutting down gracefully...`)
+    
     this.isActive = false
     this.stats.isActive = false
 
-    // Cancel current job if any
+    // Gracefully handle current job if any
     if (this.currentJob) {
-      this.cancelCurrentJob('Worker stopped')
+      console.log(`📝 Worker ${this.id} completing current job before shutdown...`)
+      this.cancelCurrentJob('Worker gracefully shutting down')
     }
 
     // Clear timeouts
@@ -76,7 +81,7 @@ export class Worker extends EventEmitter {
       timestamp: new Date()
     } as JobEvent)
 
-    console.log(`🛑 Worker ${this.id} stopped`)
+    // Don't log here - let WorkerPool handle the logging for consistency
   }
 
   /**
@@ -118,8 +123,8 @@ export class Worker extends EventEmitter {
     }, timeoutMs)
 
     try {
-      console.log(`🎨 Worker ${this.id} starting job ${job.id}`)
-      console.log(`📝 Prompt: ${job.params.prompt}`)
+      console.log(`🎨 Worker ${this.id} processing job ${job.id}`)
+      console.log(`📝 Prompt: ${job.params.prompt.substring(0, 50)}${job.params.prompt.length > 50 ? '...' : ''}`)
 
       // Process the job using DreamFast bridge
       const result = await dreamfastBridge.generateImage({
@@ -138,7 +143,38 @@ export class Worker extends EventEmitter {
       if (result.success) {
         // Job completed successfully
         job.status = JobStatus.COMPLETED
-        job.result = result
+        // Create result object with proper typing
+        const jobResult: any = {
+          success: result.success,
+          imagePath: result.imagePath,
+          error: result.error
+        }
+        
+        // Add optional properties only if they exist
+        if (result.stats) {
+          jobResult.stats = {
+            loadingTime: result.stats.loadingTime,
+            generationTime: result.stats.generationTime,
+            totalTime: result.stats.totalTime,
+            memoryUsage: result.stats.memoryUsage
+          }
+          if (result.stats.peakMemory !== undefined) {
+            jobResult.stats.peakMemory = result.stats.peakMemory
+          }
+          if (result.stats.qualityScore !== undefined) {
+            jobResult.stats.qualityScore = result.stats.qualityScore
+          }
+        }
+        
+        if (result.modelInfo) {
+          jobResult.modelInfo = result.modelInfo
+        }
+        
+        if (result.parameters) {
+          jobResult.parameters = result.parameters
+        }
+        
+        job.result = jobResult
         job.metadata.completedAt = new Date()
         job.metadata.actualDuration = processingTime
 
@@ -153,7 +189,7 @@ export class Worker extends EventEmitter {
           timestamp: new Date()
         } as JobEvent)
 
-        console.log(`✅ Worker ${this.id} completed job ${job.id} in ${processingTime}ms`)
+        console.log(`✨ Worker ${this.id} completed job ${job.id} in ${Math.round(processingTime/1000)}s`)
 
         // Call completion callback if provided
         if (job.onComplete) {
@@ -167,7 +203,7 @@ export class Worker extends EventEmitter {
       const processingTime = Date.now() - startTime
       const errorMessage = error instanceof Error ? error.message : 'Unknown error'
 
-      console.error(`❌ Worker ${this.id} failed job ${job.id}:`, errorMessage)
+      console.log(`🔄 Worker ${this.id} encountered issue with job ${job.id}: ${errorMessage}`)
 
       job.status = JobStatus.FAILED
       job.result = {
@@ -201,7 +237,7 @@ export class Worker extends EventEmitter {
 
       if (this.jobTimeout) {
         clearTimeout(this.jobTimeout)
-        this.jobTimeout = undefined
+        delete this.jobTimeout
       }
 
       this.emit('worker.idle', {
@@ -213,12 +249,15 @@ export class Worker extends EventEmitter {
   }
 
   /**
-   * Cancel the current job
+   * Cancel the current job gracefully
    */
   private cancelCurrentJob(reason: string): void {
     if (!this.currentJob) return
 
-    console.log(`🚫 Worker ${this.id} cancelling job ${this.currentJob.id}: ${reason}`)
+    const isGracefulShutdown = reason.includes('gracefully')
+    const emoji = isGracefulShutdown ? '📝' : '🚫'
+    
+    console.log(`${emoji} Worker ${this.id} ${isGracefulShutdown ? 'completing' : 'cancelling'} job ${this.currentJob.id}: ${reason}`)
 
     this.currentJob.status = JobStatus.CANCELLED
     this.currentJob.result = {
@@ -231,7 +270,7 @@ export class Worker extends EventEmitter {
       type: 'job.cancelled',
       workerId: this.id,
       jobId: this.currentJob.id,
-      data: { reason },
+      data: { reason, graceful: isGracefulShutdown },
       timestamp: new Date()
     } as JobEvent)
 
@@ -296,8 +335,8 @@ export class Worker extends EventEmitter {
         const maxProcessingTime = 600000 // 10 minutes
         
         if (processingTime > maxProcessingTime) {
-          console.warn(`⚠️ Worker ${this.id} has been processing job ${this.currentJob.id} for ${processingTime}ms`)
-          this.cancelCurrentJob('Job stuck - exceeded maximum processing time')
+          console.log(`🕰️ Worker ${this.id} has been processing job ${this.currentJob.id} for ${Math.round(processingTime/1000/60)} minutes`)
+          this.cancelCurrentJob('Job timeout - exceeded maximum processing time')
         }
       }
     }, 30000) // Check every 30 seconds

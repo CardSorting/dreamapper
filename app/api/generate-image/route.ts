@@ -3,19 +3,10 @@ import { getCurrentSession } from '@/lib/session'
 import { db } from '@/db'
 import { generatedImages } from '@/db/schema'
 import crypto from 'crypto'
-import { getQueueManager, JobPriority } from '@/lib/queue'
+import { getQueueManager, JobPriority, GenerationParams } from '@/lib/queue'
 
-// Interface for generation parameters
-interface GenerationParams {
-  prompt: string
-  negativePrompt?: string | undefined
-  width?: number | undefined
-  height?: number | undefined
-  samplingMethod?: string | undefined
-  samplingSteps?: number | undefined
-  cfgScale?: number | undefined
-  seed?: string | undefined
-  model?: string | undefined
+// Interface for request parameters (extends GenerationParams)
+interface RequestParams extends GenerationParams {
   priority?: JobPriority
   useQueue?: boolean
 }
@@ -53,7 +44,7 @@ export async function POST(request: NextRequest) {
       isPublic = true,
       priority = JobPriority.NORMAL,
       useQueue = true
-    }: GenerationParams & { isPublic?: boolean } = body
+    }: RequestParams & { isPublic?: boolean } = body
 
     if (!prompt) {
       return NextResponse.json(
@@ -73,19 +64,28 @@ export async function POST(request: NextRequest) {
         // Use queue system for better resource management
         const queueManager = getQueueManager()
         
+        // Create job parameters with proper types
+        const jobParams: GenerationParams = {
+          prompt,
+          width,
+          height,
+          samplingMethod,
+          samplingSteps,
+          cfgScale,
+          model
+        }
+        
+        // Add optional parameters only if they exist
+        if (negativePrompt) {
+          jobParams.negativePrompt = negativePrompt
+        }
+        if (seed) {
+          jobParams.seed = seed
+        }
+
         // Add job to queue
         const jobId = await queueManager.addJob(
-          {
-            prompt,
-            negativePrompt,
-            width,
-            height,
-            samplingMethod,
-            samplingSteps,
-            cfgScale,
-            seed,
-            model
-          },
+          jobParams,
           {
             userId: session.userId,
             sessionId: session.id,
