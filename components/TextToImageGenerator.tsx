@@ -13,7 +13,7 @@ const mockGeneratedImages = [
     imageUrl: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=512&h=512&fit=crop&crop=center',
     createdAt: '2 minutes ago',
     likes: 24,
-    model: 'Illustrious'
+    model: 'GalMix SD1.5'
   },
   {
     id: '2',
@@ -22,7 +22,7 @@ const mockGeneratedImages = [
     imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=512&h=512&fit=crop&crop=center',
     createdAt: '5 minutes ago',
     likes: 18,
-    model: 'Juicy Majic 🍸 Illustrious - V4'
+    model: 'GalMix SD1.5'
   },
   {
     id: '3',
@@ -31,7 +31,7 @@ const mockGeneratedImages = [
     imageUrl: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=512&h=512&fit=crop&crop=center',
     createdAt: '8 minutes ago',
     likes: 31,
-    model: 'Illustrious'
+    model: 'GalMix SD1.5'
   },
   {
     id: '4',
@@ -40,13 +40,12 @@ const mockGeneratedImages = [
     imageUrl: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=512&h=512&fit=crop&crop=center',
     createdAt: '12 minutes ago',
     likes: 15,
-    model: 'Juicy Majic 🍸 Illustrious - V4'
+    model: 'GalMix SD1.5'
   }
 ]
 
 const models = [
-  { id: 'illustrious', name: 'Basic Model - Illustrious', description: 'High-quality anime-style generations' },
-  { id: 'juicy-majic', name: 'Juicy Majic 🍸 Illustrious - V4', description: 'Enhanced model with vibrant colors' }
+  { id: 'galmix-sd15', name: 'GalMix SD1.5', description: 'Built-in optimized Stable Diffusion 1.5 model with fast streaming' }
 ]
 
 const triggerWords = [
@@ -74,7 +73,7 @@ const samplingMethods = [
 export default function TextToImageGenerator() {
   const [prompt, setPrompt] = useState('')
   const [negativePrompt, setNegativePrompt] = useState('')
-  const [selectedModel, setSelectedModel] = useState('illustrious')
+  const [selectedModel, setSelectedModel] = useState('galmix-sd15')
   const [isGenerating, setIsGenerating] = useState(false)
   const [generatedImages, setGeneratedImages] = useState(mockGeneratedImages)
   const [selectedAspectRatio, setSelectedAspectRatio] = useState(aspectRatios[0]!)
@@ -107,11 +106,8 @@ export default function TextToImageGenerator() {
     setIsGenerating(true)
 
     try {
-      // Simulate image generation with a random Unsplash image
-      const imageUrl = `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000)}?w=${width}&h=${height}&fit=crop&crop=center`
-      
-      // Save the generated image to our system
-      const response = await fetch('/api/generated-images', {
+      // Generate image using the built-in DreamFast pipeline
+      const response = await fetch('/api/generate-image', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -119,8 +115,7 @@ export default function TextToImageGenerator() {
         body: JSON.stringify({
           prompt,
           negativePrompt,
-          imageUrl,
-          model: models.find(m => m.id === selectedModel)?.name || 'Illustrious',
+          model: models.find(m => m.id === selectedModel)?.name || 'GalMix SD1.5',
           width,
           height,
           samplingMethod,
@@ -132,7 +127,7 @@ export default function TextToImageGenerator() {
       })
 
       if (!response.ok) {
-        throw new Error('Failed to save generated image')
+        throw new Error('Failed to generate image with DreamFast pipeline')
       }
 
       const data = await response.json()
@@ -160,7 +155,7 @@ export default function TextToImageGenerator() {
         imageUrl: `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000)}?w=${width}&h=${height}&fit=crop&crop=center`,
         createdAt: 'Just now',
         likes: 0,
-        model: models.find(m => m.id === selectedModel)?.name || 'Illustrious'
+        model: models.find(m => m.id === selectedModel)?.name || 'GalMix SD1.5'
       }
       setGeneratedImages([newImage, ...generatedImages])
     } finally {

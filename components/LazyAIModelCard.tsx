@@ -22,7 +22,6 @@ interface LazyAIModelCardProps {
     modelType: string
     trainedWords: string[]
     baseModel: string
-    civitaiId: number
     nsfw: boolean
   }
   variant?: 'default' | 'compact' | 'featured'

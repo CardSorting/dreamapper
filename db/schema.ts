@@ -18,16 +18,12 @@ export const aiModels = sqliteTable('ai_models', {
   modelType: text('model_type').notNull(), // Checkpoint, LORA
   baseModel: text('base_model').notNull(), // Stable Diffusion, SDXL, etc.
   
-  // CivitAI specific fields
-  civitaiId: integer('civitai_id').unique(),
-  civitaiVersionId: integer('civitai_version_id'),
-  
   // Model details
   description: text('description').notNull(),
   longDescription: text('long_description').notNull(),
   version: text('version').notNull(),
   size: text('size').notNull(),
-  downloadUrl: text('download_url'),
+  modelPath: text('model_path'), // Local path to the model file
   
   // AI Model specific
   trainedWords: text('trained_words'),
@@ -47,6 +43,7 @@ export const aiModels = sqliteTable('ai_models', {
   isEditorChoice: integer('is_editor_choice', { mode: 'boolean' }).notNull().default(false),
   isTrending: integer('is_trending', { mode: 'boolean' }).notNull().default(false),
   isNewRelease: integer('is_new_release', { mode: 'boolean' }).notNull().default(false),
+  isBuiltIn: integer('is_built_in', { mode: 'boolean' }).notNull().default(false),
   
   // Timestamps
   releaseDate: integer('release_date', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),

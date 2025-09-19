@@ -1,0 +1,237 @@
+import { spawn } from 'child_process'
+import path from 'path'
+import fs from 'fs'
+
+interface GenerationParams {
+  prompt: string
+  negativePrompt?: string | undefined
+  width?: number | undefined
+  height?: number | undefined
+  samplingMethod?: string | undefined
+  samplingSteps?: number | undefined
+  cfgScale?: number | undefined
+  seed?: string | undefined
+  outputPath?: string | undefined
+}
+
+interface GenerationResult {
+  success: boolean
+  imagePath?: string | undefined
+  error?: string | undefined
+  stats?: {
+    loadingTime: number
+    generationTime: number
+    totalTime: number
+    memoryUsage: number
+    peakMemory?: number | undefined
+    qualityScore?: number | undefined
+  } | undefined
+  modelInfo?: {
+    totalTensors: number
+    totalSizeMb: number
+    chunksCreated: number
+  } | undefined
+  parameters?: {
+    prompt: string
+    negativePrompt?: string | undefined
+    width: number
+    height: number
+    steps: number
+    guidanceScale: number
+    scheduler: string
+  } | undefined
+}
+
+export class DreamFastBridge {
+  private pythonPath: string
+  private scriptPath: string
+  private modelPath: string
+
+  constructor() {
+    // Path to the dreamfast directory
+    this.pythonPath = '/Users/bozoegg/.pyenv/versions/3.10.12/bin/python3' // Use pyenv Python with installed packages
+    this.scriptPath = '/Users/bozoegg/Desktop/dreamfast/production_pipeline.py'
+    this.modelPath = '/Users/bozoegg/Desktop/dreamfast/model/galmix.safetensors'
+  }
+
+  async checkAvailability(): Promise<{ available: boolean; error?: string }> {
+    try {
+      // Check if Python is available
+      if (!fs.existsSync(this.pythonPath)) {
+        return { available: false, error: 'Python not found' }
+      }
+
+      // Check if the script exists
+      if (!fs.existsSync(this.scriptPath)) {
+        return { available: false, error: 'DreamFast script not found' }
+      }
+
+      // Check if the model exists
+      if (!fs.existsSync(this.modelPath)) {
+        return { available: false, error: 'Model file not found' }
+      }
+
+      return { available: true }
+    } catch (error) {
+      return { available: false, error: `Availability check failed: ${error}` }
+    }
+  }
+
+  async generateImage(params: GenerationParams): Promise<GenerationResult> {
+    const availability = await this.checkAvailability()
+    if (!availability.available) {
+      return {
+        success: false,
+        error: availability.error || 'Unknown availability error'
+      }
+    }
+
+    return new Promise((resolve) => {
+      const outputPath = params.outputPath || path.join(process.cwd(), 'public', 'generated-images', `generated_${Date.now()}.png`)
+      
+      // Prepare arguments for the Python script
+      const args = [
+        this.scriptPath,
+        '--model-path', this.modelPath,
+        '--prompt', params.prompt,
+        '--output', outputPath,
+        '--width', (params.width || 512).toString(),
+        '--height', (params.height || 512).toString(),
+        '--steps', (params.samplingSteps || 20).toString(),
+        '--cfg-scale', (params.cfgScale || 7).toString()
+      ]
+
+      if (params.negativePrompt) {
+        args.push('--negative-prompt', params.negativePrompt)
+      }
+
+      if (params.seed) {
+        args.push('--seed', params.seed)
+      }
+
+      if (params.samplingMethod) {
+        args.push('--scheduler', params.samplingMethod)
+      }
+
+      const startTime = Date.now()
+      
+      // Add timeout (2 minutes)
+      const timeout = setTimeout(() => {
+        pythonProcess.kill('SIGTERM')
+      }, 120000)
+      
+      console.log(`🚀 Starting Python process with args:`, args)
+      const pythonProcess = spawn(this.pythonPath, args)
+
+      let stdout = ''
+      let stderr = ''
+
+      pythonProcess.stdout.on('data', (data) => {
+        const chunk = data.toString()
+        stdout += chunk
+        console.log(`📤 Python stdout:`, chunk)
+      })
+
+      pythonProcess.stderr.on('data', (data) => {
+        const chunk = data.toString()
+        stderr += chunk
+        console.log(`📤 Python stderr:`, chunk)
+      })
+
+      pythonProcess.on('close', (code) => {
+        clearTimeout(timeout)
+        const totalTime = Date.now() - startTime
+        console.log(`🏁 Python process finished with code ${code} in ${totalTime}ms`)
+
+        if (code === 0) {
+          try {
+            // Parse the JSON result from stdout
+            const resultMatch = stdout.match(/RESULT: (.+)/)
+            if (resultMatch && resultMatch[1]) {
+              const result = JSON.parse(resultMatch[1])
+              
+              if (result.success && fs.existsSync(result.output_path)) {
+                resolve({
+                  success: true,
+                  imagePath: result.output_path,
+                  stats: {
+                    loadingTime: result.stats.loading_time * 1000, // Convert to ms
+                    generationTime: result.stats.inference_time * 1000,
+                    totalTime: result.stats.total_time * 1000,
+                    memoryUsage: result.stats.memory_usage_mb,
+                    peakMemory: result.stats.peak_memory_mb,
+                    qualityScore: result.stats.quality_score
+                  },
+                  modelInfo: result.model_info,
+                  parameters: result.params
+                })
+              } else {
+                resolve({
+                  success: false,
+                  error: result.error || 'Generation failed'
+                })
+              }
+            } else {
+              // Fallback: check if file was created
+              if (fs.existsSync(outputPath)) {
+                resolve({
+                  success: true,
+                  imagePath: outputPath,
+                  stats: {
+                    loadingTime: 0,
+                    generationTime: totalTime,
+                    totalTime,
+                    memoryUsage: 0
+                  }
+                })
+              } else {
+                resolve({
+                  success: false,
+                  error: 'No result found in output and image file was not created'
+                })
+              }
+            }
+          } catch (parseError) {
+            const errorMessage = parseError instanceof Error ? parseError.message : 'Unknown parse error'
+            resolve({
+              success: false,
+              error: `Failed to parse result: ${errorMessage}. Output: ${stdout}`
+            })
+          }
+        } else {
+          resolve({
+            success: false,
+            error: `Python process exited with code ${code}: ${stderr}`
+          })
+        }
+      })
+
+      pythonProcess.on('error', (error) => {
+        clearTimeout(timeout)
+        console.error(`❌ Python process error:`, error)
+        resolve({
+          success: false,
+          error: `Failed to start Python process: ${error.message}`
+        })
+      })
+    })
+  }
+
+  async testPipeline(): Promise<GenerationResult> {
+    console.log('🧪 Testing DreamFast pipeline...')
+    
+    const testParams: GenerationParams = {
+      prompt: 'masterpiece, best quality, a simple test image',
+      negativePrompt: 'blurry, low quality',
+      width: 512,
+      height: 512,
+      samplingSteps: 10, // Fewer steps for testing
+      cfgScale: 7
+    }
+
+    return this.generateImage(testParams)
+  }
+}
+
+// Export singleton instance
+export const dreamfastBridge = new DreamFastBridge()

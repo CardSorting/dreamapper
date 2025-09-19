@@ -38,6 +38,9 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
     // Delete the image file first
     const { deleteGeneratedImage } = await import('@/lib/imageStorage')
     const imageRecord = image[0]
+    if (!imageRecord) {
+      return NextResponse.json({ error: 'Image record not found' }, { status: 404 })
+    }
     const fileDeleted = deleteGeneratedImage(imageRecord.filename)
     
     if (!fileDeleted) {

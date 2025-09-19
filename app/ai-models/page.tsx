@@ -5,8 +5,8 @@ import { AIModelsPageSkeleton } from '@/components/LoadingSkeleton'
 
 export const metadata: Metadata = {
   title: 'AI Models - DreamBees Art',
-  description: 'Discover and download the latest AI models for image generation, style transfer, and more.',
-  keywords: 'AI models, Stable Diffusion, LORA, Checkpoint, ControlNet, CivitAI'
+  description: 'Discover built-in AI models for image generation, style transfer, and more.',
+  keywords: 'AI models, Stable Diffusion, LORA, Checkpoint, ControlNet, built-in models'
 }
 
 export default function AIModelsPage() {
@@ -17,8 +17,8 @@ export default function AIModelsPage() {
           <div className="text-center">
             <h1 className="text-4xl font-bold mb-4">AI Models</h1>
             <p className="text-xl text-purple-100 max-w-3xl mx-auto">
-              Discover cutting-edge AI models for image generation, style transfer, and creative applications.
-              From Stable Diffusion checkpoints to specialized LoRAs and ControlNets.
+              Discover our built-in AI models for image generation, style transfer, and creative applications.
+              Optimized for fast streaming and high-quality results with no external dependencies.
             </p>
           </div>
         </div>

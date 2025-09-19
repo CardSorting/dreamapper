@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { Download, Tag, Eye, Play } from 'lucide-react'
-import { extractAIMetadata } from '@/lib/civitai'
+// Removed CivitAI dependency
 import { ensureArray, getSafeImageUrl } from '@/lib/jsonUtils'
 import CachedImage from '@/components/CachedImage'
 import VideoPlayer from './VideoPlayer'
@@ -25,7 +25,6 @@ interface AIModelCardProps {
     modelType: string
     trainedWords: string[]
     baseModel: string
-    civitaiId: number
     nsfw: boolean
   }
   variant?: 'default' | 'compact' | 'featured'
@@ -35,10 +34,9 @@ export default function AIModelCard({ model, variant = 'default' }: AIModelCardP
   const isCompact = variant === 'compact'
   const isFeatured = variant === 'featured'
 
-  // Extract AI metadata from the model
-  const aiMetadata = extractAIMetadata(model)
-  const modelType = aiMetadata.modelType || model.modelType
-  const trainedWords = aiMetadata.trainedWords || model.trainedWords || []
+  // Use model data directly (no CivitAI metadata extraction needed)
+  const modelType = model.modelType
+  const trainedWords = model.trainedWords || []
 
   const formatDownloadCount = (count: number) => {
     if (count >= 1000000) return `${(count / 1000000).toFixed(1)}M`

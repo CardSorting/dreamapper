@@ -21,7 +21,8 @@ interface AIModel {
   modelType: string
   trainedWords: string[]
   baseModel: string
-  civitaiId: number
+  modelPath?: string
+  isBuiltIn: boolean
   nsfw: boolean
 }
 
@@ -48,7 +49,7 @@ export default function AIModelsClient() {
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
-  const [dataSource, setDataSource] = useState<'database' | 'civitai' | 'civitai-fallback'>('database')
+  const [dataSource, setDataSource] = useState<'database' | 'builtin'>('database')
 
   const fetchModels = async (reset = false, forceRefresh = false) => {
     try {
@@ -201,11 +202,9 @@ export default function AIModelsClient() {
               <span className={`text-xs px-2 py-1 rounded-full ${
                 dataSource === 'database' 
                   ? 'bg-green-100 text-green-700' 
-                  : dataSource === 'civitai'
-                  ? 'bg-blue-100 text-blue-700'
-                  : 'bg-yellow-100 text-yellow-700'
+                  : 'bg-blue-100 text-blue-700'
               }`}>
-                {dataSource === 'database' ? '📀 Cached' : dataSource === 'civitai' ? '🌐 Live' : '⚠️ Fallback'}
+                {dataSource === 'database' ? '📀 Built-in Models' : '🤖 Local Models'}
               </span>
             )}
           </div>

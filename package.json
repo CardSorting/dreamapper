@@ -10,7 +10,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx db/seed.ts",
-    "db:seed-civitai": "tsx db/seedCivitAI.ts",
+    "db:seed-builtin": "tsx db/seedBuiltInModel.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
