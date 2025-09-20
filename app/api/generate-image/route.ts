@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const {
+    let {
       prompt,
       negativePrompt,
       width = 512,
@@ -53,8 +53,23 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Special handling for novaFurryXL model - inject specific prompts
+    if (model === 'DreamFur') {
+      const furryPromptPrefix = 'masterpiece, best quality, amazing quality, very aesthetic, high resolution, ultra-detailed, absurdres, newest, scenery, furry, anthro'
+      const furryPromptSuffix = 'BREAK, detailed background, detailed hair, depth of field, detailed fluffy fur, photorealistic details, volumetric lighting'
+      
+      // Inject the furry-specific prompt structure
+      prompt = `${furryPromptPrefix}, ${prompt}, ${furryPromptSuffix}`
+      
+      // Set the negative prompt for furry model
+      negativePrompt = 'human, multiple tails, modern, recent, old, oldest, graphic, cartoon, text, painting, crayon, graphite, abstract, glitch, deformed, mutated, ugly, disfigured, long body, lowres, bad anatomy, bad hands, missing fingers, extra digits, fewer digits, cropped, very displeasing, (worst quality, bad quality:1.2), bad anatomy, sketch, jpeg artifacts, signature, watermark, username, simple background, conjoined, bad ai-generated'
+      
+      console.log('🐺 Applied novaFurryXL-specific prompt injection')
+    }
+
     console.log('🎨 Starting image generation...')
     console.log(`📝 Prompt: ${prompt}`)
+    console.log(`🚫 Negative Prompt: ${negativePrompt}`)
     console.log(`📐 Dimensions: ${width}x${height}`)
     console.log(`🤖 Model: ${model}`)
     console.log(`⚡ Using queue: ${useQueue}`)

@@ -10,6 +10,23 @@ interface Model {
   name: string
   description: string
   size_gb?: number
+  architecture?: string
+  recommended_resolutions?: Array<{
+    label: string
+    width: number
+    height: number
+  }>
+  recommended_cfg?: {
+    min: number
+    max: number
+    default: number
+  }
+  recommended_steps?: {
+    min: number
+    max: number
+    default: number
+  }
+  recommended_samplers?: string[]
 }
 
 interface GeneratedImage {
@@ -67,6 +84,9 @@ export default function TextToImageGenerator() {
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [availableModels, setAvailableModels] = useState<Model[]>(defaultModels)
   const [isLoadingModels, setIsLoadingModels] = useState(true)
+  const [currentArchitecture, setCurrentArchitecture] = useState<string>('sd15')
+  const [availableResolutions, setAvailableResolutions] = useState(aspectRatios)
+  const [availableSamplers, setAvailableSamplers] = useState(samplingMethods)
 
   // Fetch available models from API
   useEffect(() => {
@@ -79,8 +99,13 @@ export default function TextToImageGenerator() {
             const models: Model[] = Object.entries(data.availableModels).map(([key, model]: [string, any]) => ({
               id: key,
               name: model.name,
-              description: `Size: ${model.size_gb.toFixed(2)}GB`,
-              size_gb: model.size_gb
+              description: `${model.architecture?.toUpperCase() || 'SD'} - Size: ${model.size_gb?.toFixed(2) || 'Unknown'}GB`,
+              size_gb: model.size_gb,
+              architecture: model.architecture,
+              recommended_resolutions: model.recommended_resolutions,
+              recommended_cfg: model.recommended_cfg,
+              recommended_steps: model.recommended_steps,
+              recommended_samplers: model.recommended_samplers
             }))
             setAvailableModels(models)
             // Set first model as selected if current selection doesn't exist
@@ -100,6 +125,58 @@ export default function TextToImageGenerator() {
     fetchModels()
   }, [selectedModel])
 
+  // Update settings when model changes
+  useEffect(() => {
+    const selectedModelData = availableModels.find(m => m.id === selectedModel)
+    if (selectedModelData) {
+      setCurrentArchitecture(selectedModelData.architecture || 'sd15')
+      
+      // Update available resolutions
+      if (selectedModelData.recommended_resolutions) {
+        const resolutionsWithValue = selectedModelData.recommended_resolutions.map(r => ({
+          ...r,
+          value: r.label.toLowerCase().replace(/\s+/g, '-')
+        }))
+        setAvailableResolutions(resolutionsWithValue)
+        // Set first resolution as default if current selection is not available
+        const currentResExists = resolutionsWithValue.find(r => 
+          r.width === width && r.height === height
+        )
+        if (!currentResExists) {
+          const firstRes = resolutionsWithValue[0]
+          if (firstRes) {
+            setWidth(firstRes.width)
+            setHeight(firstRes.height)
+            setSelectedAspectRatio(firstRes)
+          }
+        }
+      } else {
+        setAvailableResolutions(aspectRatios)
+      }
+
+      // Update available samplers
+      if (selectedModelData.recommended_samplers) {
+        setAvailableSamplers(selectedModelData.recommended_samplers)
+        // Update current sampler if not available
+        if (!selectedModelData.recommended_samplers.includes(samplingMethod)) {
+          setSamplingMethod(selectedModelData.recommended_samplers[0] || 'Euler a')
+        }
+      } else {
+        setAvailableSamplers(samplingMethods)
+      }
+
+      // Update CFG scale to recommended default
+      if (selectedModelData.recommended_cfg) {
+        setCfgScale(selectedModelData.recommended_cfg.default)
+      }
+
+      // Update sampling steps to recommended default
+      if (selectedModelData.recommended_steps) {
+        setSamplingSteps(selectedModelData.recommended_steps.default)
+      }
+    }
+  }, [selectedModel, availableModels, width, height, samplingMethod])
+
   const addTriggerWords = () => {
     const wordsToAdd = triggerWords.join(', ')
     if (prompt.trim()) {
@@ -109,7 +186,7 @@ export default function TextToImageGenerator() {
     }
   }
 
-  const handleAspectRatioChange = (ratio: typeof aspectRatios[0]) => {
+  const handleAspectRatioChange = (ratio: typeof availableResolutions[0]) => {
     setSelectedAspectRatio(ratio)
     setWidth(ratio.width)
     setHeight(ratio.height)
@@ -278,7 +355,18 @@ export default function TextToImageGenerator() {
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <div className="font-medium text-gray-900 text-sm mb-1">{model.name}</div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <div className="font-medium text-gray-900 text-sm">{model.name}</div>
+                          {model.architecture && (
+                            <span className={`px-2 py-0.5 text-xs rounded-full font-medium ${
+                              model.architecture === 'sdxl' 
+                                ? 'bg-blue-100 text-blue-700' 
+                                : 'bg-green-100 text-green-700'
+                            }`}>
+                              {model.architecture.toUpperCase()}
+                            </span>
+                          )}
+                        </div>
                         <div className="text-xs text-gray-500 leading-relaxed">{model.description}</div>
                       </div>
                       {selectedModel === model.id && (
@@ -342,18 +430,20 @@ export default function TextToImageGenerator() {
 
               {/* Aspect Ratio */}
               <div className="mb-6">
-                <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">Aspect Ratio</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">
+                  Resolution {currentArchitecture === 'sdxl' && <span className="text-blue-600">(SDXL Optimized)</span>}
+                </label>
                 <select
-                  value={selectedAspectRatio.value}
+                  value={selectedAspectRatio.label}
                   onChange={(e) => {
-                    const ratio = aspectRatios.find(r => r.value === e.target.value)
+                    const ratio = availableResolutions.find(r => r.label === e.target.value)
                     if (ratio) handleAspectRatioChange(ratio)
                   }}
                   className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-gray-50 hover:bg-white"
                 >
-                  {aspectRatios.map((ratio) => (
-                    <option key={ratio.value} value={ratio.value}>
-                      {ratio.label}
+                  {availableResolutions.map((ratio) => (
+                    <option key={ratio.label} value={ratio.label}>
+                      {ratio.label} ({ratio.width}×{ratio.height})
                     </option>
                   ))}
                 </select>
@@ -383,13 +473,15 @@ export default function TextToImageGenerator() {
 
               {/* Sampling Method */}
               <div className="mb-6">
-                <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">Sampling Method</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">
+                  Sampling Method {currentArchitecture === 'sdxl' && <span className="text-blue-600">(Euler Recommended)</span>}
+                </label>
                 <select
                   value={samplingMethod}
                   onChange={(e) => setSamplingMethod(e.target.value)}
                   className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-gray-50 hover:bg-white"
                 >
-                  {samplingMethods.map((method) => (
+                  {availableSamplers.map((method) => (
                     <option key={method} value={method}>
                       {method}
                     </option>
@@ -416,41 +508,63 @@ export default function TextToImageGenerator() {
                 <div className="mt-6 p-4 bg-gray-50/50 rounded-xl border border-gray-100">
                   <div className="space-y-6">
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">Sampling Steps</label>
+                      <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">
+                        Sampling Steps {currentArchitecture === 'sdxl' && <span className="text-blue-600">(28 Recommended)</span>}
+                      </label>
                       <div className="relative">
-                        <input
-                          type="range"
-                          min="1"
-                          max="50"
-                          value={samplingSteps}
-                          onChange={(e) => setSamplingSteps(Number(e.target.value))}
-                          className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
-                        />
-                        <div className="flex justify-between text-xs text-gray-500 mt-2">
-                          <span>1</span>
-                          <span className="px-2 py-1 bg-white rounded-md border text-gray-700 font-medium">{samplingSteps}</span>
-                          <span>50</span>
-                        </div>
+                        {(() => {
+                          const selectedModelData = availableModels.find(m => m.id === selectedModel)
+                          const minSteps = selectedModelData?.recommended_steps?.min || 1
+                          const maxSteps = selectedModelData?.recommended_steps?.max || 50
+                          return (
+                            <>
+                              <input
+                                type="range"
+                                min={minSteps}
+                                max={maxSteps}
+                                value={samplingSteps}
+                                onChange={(e) => setSamplingSteps(Number(e.target.value))}
+                                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                              />
+                              <div className="flex justify-between text-xs text-gray-500 mt-2">
+                                <span>{minSteps}</span>
+                                <span className="px-2 py-1 bg-white rounded-md border text-gray-700 font-medium">{samplingSteps}</span>
+                                <span>{maxSteps}</span>
+                              </div>
+                            </>
+                          )
+                        })()}
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">CFG Scale</label>
+                      <label className="block text-xs font-semibold text-gray-700 mb-3 uppercase tracking-wider">
+                        CFG Scale {currentArchitecture === 'sdxl' && <span className="text-blue-600">(3-5.5 Recommended)</span>}
+                      </label>
                       <div className="relative">
-                        <input
-                          type="range"
-                          min="1"
-                          max="20"
-                          step="0.5"
-                          value={cfgScale}
-                          onChange={(e) => setCfgScale(Number(e.target.value))}
-                          className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
-                        />
-                        <div className="flex justify-between text-xs text-gray-500 mt-2">
-                          <span>1</span>
-                          <span className="px-2 py-1 bg-white rounded-md border text-gray-700 font-medium">{cfgScale}</span>
-                          <span>20</span>
-                        </div>
+                        {(() => {
+                          const selectedModelData = availableModels.find(m => m.id === selectedModel)
+                          const minCfg = selectedModelData?.recommended_cfg?.min || 1
+                          const maxCfg = selectedModelData?.recommended_cfg?.max || 20
+                          return (
+                            <>
+                              <input
+                                type="range"
+                                min={minCfg}
+                                max={maxCfg}
+                                step="0.5"
+                                value={cfgScale}
+                                onChange={(e) => setCfgScale(Number(e.target.value))}
+                                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                              />
+                              <div className="flex justify-between text-xs text-gray-500 mt-2">
+                                <span>{minCfg}</span>
+                                <span className="px-2 py-1 bg-white rounded-md border text-gray-700 font-medium">{cfgScale}</span>
+                                <span>{maxCfg}</span>
+                              </div>
+                            </>
+                          )
+                        })()}
                       </div>
                     </div>
 
