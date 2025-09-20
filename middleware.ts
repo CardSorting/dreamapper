@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/lib/auth'
 
-export default auth((req) => {
+export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
   
   // Skip middleware for static files and API routes that don't need sessions
@@ -18,9 +17,12 @@ export default auth((req) => {
   }
   
   // For local deployment, let API routes handle session creation
-  // This middleware just passes through requests
+  // This middleware just passes through requests without database calls
   return NextResponse.next()
-})
+}
+
+// Explicitly set runtime to nodejs to avoid Edge Runtime limitations
+export const runtime = 'nodejs'
 
 export const config = {
   matcher: [
