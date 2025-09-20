@@ -1,42 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/db'
 import { generatedImages } from '@/db/schema'
-import { getCurrentSession } from '@/lib/session'
+import { getCurrentSession } from '@/lib/auth'
 import { desc, eq, and } from 'drizzle-orm'
 
 // GET /api/generated-images - Get user's generated images
 export async function GET(request: NextRequest) {
   try {
     console.log('Fetching generated images...')
-    let session = await getCurrentSession()
+    const session = await getCurrentSession()
     
     if (!session) {
-      console.log('No session found, initializing local session...')
-      // For local deployment, automatically create session
-      const { initializeLocalSession, setSessionCookie } = await import('@/lib/session')
-      try {
-        session = await initializeLocalSession()
-        console.log('Local session created:', { userId: session.userId, sessionId: session.id })
-        
-        // Set the session cookie in the response
-        const response = NextResponse.json({ images: [] })
-        setSessionCookie(response, session.id)
-        return response
-      } catch (sessionError) {
-        console.error('Failed to initialize local session:', sessionError)
-        return NextResponse.json({ error: 'Failed to initialize session' }, { status: 500 })
-      }
+      console.log('No session found')
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    console.log('Session found:', { userId: session.userId, sessionId: session.id })
+    console.log('Session found:', { userId: session.user.id })
 
     const images = await db
       .select()
       .from(generatedImages)
-      .where(eq(generatedImages.userId, session.userId))
+      .where(eq(generatedImages.userId, session.user.id))
       .orderBy(desc(generatedImages.createdAt))
 
-    console.log(`Found ${images.length} images for user ${session.userId}`)
+    console.log(`Found ${images.length} images for user ${session.user.id}`)
     return NextResponse.json({ images })
   } catch (error) {
     console.error('Error fetching generated images:', error)
@@ -50,19 +37,11 @@ export async function GET(request: NextRequest) {
 // POST /api/generated-images - Create a new generated image
 export async function POST(request: NextRequest) {
   try {
-    let session = await getCurrentSession()
+    const session = await getCurrentSession()
     
     if (!session) {
-      console.log('No session found for POST, initializing local session...')
-      // For local deployment, automatically create session
-      const { initializeLocalSession, setSessionCookie } = await import('@/lib/session')
-      try {
-        session = await initializeLocalSession()
-        console.log('Local session created for POST:', { userId: session.userId, sessionId: session.id })
-      } catch (sessionError) {
-        console.error('Failed to initialize local session for POST:', sessionError)
-        return NextResponse.json({ error: 'Failed to initialize session' }, { status: 500 })
-      }
+      console.log('No session found for POST')
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const body = await request.json()
@@ -97,11 +76,11 @@ export async function POST(request: NextRequest) {
     try {
       // Save the image to public directory
       if (imageBase64) {
-        const result = await saveGeneratedImageFromBase64(imageBase64, prompt, session.userId)
+        const result = await saveGeneratedImageFromBase64(imageBase64, prompt, session.user.id)
         imagePath = result.imagePath
         filename = result.filename
       } else if (imageUrl) {
-        const result = await saveGeneratedImage(imageUrl, prompt, session.userId)
+        const result = await saveGeneratedImage(imageUrl, prompt, session.user.id)
         imagePath = result.imagePath
         filename = result.filename
       } else {
@@ -119,7 +98,7 @@ export async function POST(request: NextRequest) {
     
     const newImage = await db.insert(generatedImages).values({
       id: imageId,
-      userId: session.userId,
+      userId: session.user.id,
       prompt,
       negativePrompt,
       imagePath,
@@ -134,13 +113,7 @@ export async function POST(request: NextRequest) {
       isPublic,
     }).returning()
 
-    const response = NextResponse.json({ image: newImage[0] }, { status: 201 })
-    
-    // Set the session cookie
-    const { setSessionCookie } = await import('@/lib/session')
-    setSessionCookie(response, session.id)
-    
-    return response
+    return NextResponse.json({ image: newImage[0] }, { status: 201 })
   } catch (error) {
     console.error('Error creating generated image:', error)
     return NextResponse.json(

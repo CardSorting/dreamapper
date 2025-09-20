@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getCurrentSession } from '@/lib/session'
+import { getCurrentSession } from '@/lib/auth'
 import { db } from '@/db'
 import { users, userPreferences } from '@/db/schema'
 import { eq } from 'drizzle-orm'

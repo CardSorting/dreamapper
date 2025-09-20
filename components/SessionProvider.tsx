@@ -1,6 +1,6 @@
 'use client'
 
-import { SessionProvider } from '@/lib/useSession'
+import { SessionProvider } from 'next-auth/react'
 
 export default function AuthSessionProvider({
   children,

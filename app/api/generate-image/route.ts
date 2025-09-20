@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getCurrentSession } from '@/lib/session'
+import { getCurrentSession } from '@/lib/auth'
 import { db } from '@/db'
 import { generatedImages } from '@/db/schema'
 import crypto from 'crypto'
@@ -16,18 +16,11 @@ import { dreamfastBridge } from '@/lib/dreamfastBridge'
 
 export async function POST(request: NextRequest) {
   try {
-    let session = await getCurrentSession()
+    const session = await getCurrentSession()
     
     if (!session) {
-      console.log('No session found for image generation, initializing local session...')
-      const { initializeLocalSession } = await import('@/lib/session')
-      try {
-        session = await initializeLocalSession()
-        console.log('Local session created for image generation:', { userId: session.userId, sessionId: session.id })
-      } catch (sessionError) {
-        console.error('Failed to initialize local session for image generation:', sessionError)
-        return NextResponse.json({ error: 'Failed to initialize session' }, { status: 500 })
-      }
+      console.log('No session found for image generation')
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const body = await request.json()
@@ -102,8 +95,8 @@ export async function POST(request: NextRequest) {
         const jobId = await queueManager.addJob(
           jobParams,
           {
-            userId: session.userId,
-            sessionId: session.id,
+            userId: session.user.id,
+            sessionId: session.user.id, // Use user ID as session identifier
             isPublic
           },
           priority
@@ -112,19 +105,13 @@ export async function POST(request: NextRequest) {
         console.log(`📋 Job ${jobId} added to queue`)
 
         // Return job information immediately
-        const response = NextResponse.json({
+        return NextResponse.json({
           jobId,
           status: 'queued',
           message: 'Image generation job added to queue',
           estimatedWaitTime: queueManager.getEstimatedWaitTime(jobId),
           queuePosition: queueManager.getStats().pendingJobs
         }, { status: 202 })
-        
-        // Set the session cookie
-        const { setSessionCookie } = await import('@/lib/session')
-        setSessionCookie(response, session.id)
-        
-        return response
       } else {
         // Direct processing (legacy mode)
         const result = await dreamfastBridge.generateImage({
@@ -153,7 +140,7 @@ export async function POST(request: NextRequest) {
         // Save to database
         const newImage = await db.insert(generatedImages).values({
           id: imageId,
-          userId: session.userId,
+          userId: session.user.id,
           prompt,
           negativePrompt,
           imagePath: publicPath,
@@ -170,17 +157,11 @@ export async function POST(request: NextRequest) {
 
         console.log('✅ Image generation completed successfully (direct)')
 
-        const response = NextResponse.json({ 
+        return NextResponse.json({ 
           image: newImage[0],
           message: 'Image generated successfully using DreamFast pipeline',
           stats: result.stats
         }, { status: 201 })
-        
-        // Set the session cookie
-        const { setSessionCookie } = await import('@/lib/session')
-        setSessionCookie(response, session.id)
-        
-        return response
       }
 
     } catch (generationError) {

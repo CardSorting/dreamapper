@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { auth } from '@/lib/auth'
 
-const SESSION_COOKIE_NAME = 'dreamapps-session'
-
-export async function middleware(req: NextRequest) {
+export default auth((req) => {
   const { pathname } = req.nextUrl
   
   // Skip middleware for static files and API routes that don't need sessions
@@ -12,6 +11,7 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith('/api/civitai') ||
     pathname.startsWith('/api/search') ||
     pathname.startsWith('/api/rankings') ||
+    pathname.startsWith('/api/auth') || // NextAuth routes
     pathname.includes('.') // static files
   ) {
     return NextResponse.next()
@@ -20,7 +20,7 @@ export async function middleware(req: NextRequest) {
   // For local deployment, let API routes handle session creation
   // This middleware just passes through requests
   return NextResponse.next()
-}
+})
 
 export const config = {
   matcher: [

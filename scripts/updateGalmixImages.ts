@@ -115,9 +115,11 @@ ${exampleData.map(example => `
     
     if (updatedModel.length > 0) {
       const model = updatedModel[0]
-      const imageCount = JSON.parse(model.images).length
-      console.log(`📋 ${model.name}: ${imageCount} images updated successfully`)
-      console.log(`📝 Description updated with generation details`)
+      if (model) {
+        const imageCount = JSON.parse(model.images).length
+        console.log(`📋 ${model.name}: ${imageCount} images updated successfully`)
+        console.log(`📝 Description updated with generation details`)
+      }
     }
 
     console.log('\n🎉 Galmix model update completed successfully!')

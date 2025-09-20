@@ -150,6 +150,7 @@ async function populateModels() {
     
     for (let i = 0; i < modelFiles.length; i++) {
       const filename = modelFiles[i]
+      if (!filename) continue
       const modelData = createModelFromFile(filename, i)
       
       await db.insert(aiModels).values(modelData)

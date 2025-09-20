@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getCurrentSession } from '@/lib/session'
+import { getCurrentSession } from '@/lib/auth'
 import { getQueueManager } from '@/lib/queue'
 import { db } from '@/db'
 import { generatedImages } from '@/db/schema'
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
     }
 
     // Check if user owns this job
-    if (job.metadata.userId !== session.userId) {
+    if (job.metadata.userId !== session.user.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
     }
 
@@ -51,7 +51,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
           // Save to database
           await db.insert(generatedImages).values({
             id: jobId,
-            userId: session.userId,
+            userId: session.user.id,
             prompt: job.params.prompt,
             negativePrompt: job.params.negativePrompt,
             imagePath: publicPath,
@@ -130,7 +130,7 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
     }
 
     // Check if user owns this job
-    if (job.metadata.userId !== session.userId) {
+    if (job.metadata.userId !== session.user.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
     }
 

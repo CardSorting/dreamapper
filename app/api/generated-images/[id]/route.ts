@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/db'
 import { generatedImages } from '@/db/schema'
-import { getCurrentSession } from '@/lib/session'
+import { getCurrentSession } from '@/lib/auth'
 import { eq, and } from 'drizzle-orm'
 
 interface RouteContext {
@@ -26,7 +26,7 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
       .where(
         and(
           eq(generatedImages.id, id),
-          eq(generatedImages.userId, session.userId)
+          eq(generatedImages.userId, session.user.id)
         )
       )
       .limit(1)
@@ -53,7 +53,7 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
       .where(
         and(
           eq(generatedImages.id, id),
-          eq(generatedImages.userId, session.userId)
+          eq(generatedImages.userId, session.user.id)
         )
       )
 
