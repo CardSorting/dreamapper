@@ -1,45 +1,51 @@
-# Image Generation Queue System
+# Image Generation Queue System (BullMQ + Redis)
 
-This document describes the comprehensive in-memory queue system implemented for the text-to-image generator in DreamApps2.
+This document describes the comprehensive Redis-based queue system using BullMQ implemented for the text-to-image generator in DreamApps2.
 
 ## Overview
 
 The queue system provides efficient, scalable image generation processing with the following key features:
 
-- **Priority-based job queuing** - Jobs are processed based on priority levels
-- **Worker pool management** - Dynamically managed pool of workers for concurrent processing
+- **Redis-based persistence** - Jobs persist across server restarts using Redis
+- **Priority-based job queuing** - Jobs are processed based on priority levels with BullMQ
+- **Concurrent processing** - Up to 3 concurrent workers processing jobs simultaneously
 - **Real-time job monitoring** - Track job status, progress, and completion
 - **Automatic database integration** - Completed images are automatically saved to the database
 - **Health monitoring** - System health checks and automatic recovery
-- **Resource management** - Memory usage tracking and cleanup
+- **Job retry mechanisms** - Automatic retry with exponential backoff for failed jobs
+- **Job cleanup** - Automatic cleanup of old completed and failed jobs
 
 ## Architecture
 
 ### Core Components
 
-1. **QueueManager** (`/lib/queue/QueueManager.ts`)
-   - Central coordinator for all queue operations
-   - Manages job lifecycle and worker assignment
-   - Handles database integration and cleanup
+1. **BullMQQueueManager** (`/lib/queue/BullMQQueueManager.ts`)
+   - Central coordinator for all queue operations using BullMQ
+   - Manages job lifecycle and Redis-based persistence
+   - Handles database integration and automatic cleanup
+   - Built-in retry mechanisms and job monitoring
 
-2. **PriorityQueue** (`/lib/queue/PriorityQueue.ts`)
-   - Priority-based job ordering
-   - Efficient insertion and retrieval
-   - Job status tracking and filtering
+2. **Redis Configuration** (`/lib/redis.ts`)
+   - Redis connection management with ioredis
+   - Connection pooling and health monitoring
+   - Separate clients for different purposes (main, subscriber, publisher)
 
-3. **WorkerPool** (`/lib/queue/WorkerPool.ts`)
-   - Dynamic worker scaling (1-3 workers by default)
-   - Health monitoring and worker recycling
-   - Load balancing and resource optimization
+3. **BullMQ Queue** (Redis-based)
+   - Priority-based job ordering with Redis persistence
+   - Automatic job retry with exponential backoff
+   - Job cleanup and retention policies
+   - Real-time job status updates
 
-4. **Worker** (`/lib/queue/Worker.ts`)
-   - Individual job processing units
+4. **BullMQ Worker** (Built-in)
+   - Concurrent job processing (up to 3 workers)
    - Integration with DreamFast pipeline
    - Timeout handling and error recovery
+   - Automatic job result persistence
 
 5. **Types** (`/lib/queue/types.ts`)
    - TypeScript interfaces and enums
    - Job status definitions and configuration types
+   - BullMQ-specific type definitions
 
 ## API Endpoints
 
@@ -74,9 +80,45 @@ The queue system provides efficient, scalable image generation processing with t
 - `NORMAL (2)` - Default priority
 - `LOW (1)` - Lowest priority
 
-## Configuration
+## Setup and Configuration
 
-Default configuration in `/lib/queue/index.ts`:
+### Prerequisites
+
+1. **Redis Server** - Required for BullMQ queue persistence
+2. **Docker** (optional) - For easy Redis setup
+
+### Quick Start
+
+1. **Start Redis using Docker:**
+   ```bash
+   # Start Redis with Docker Compose
+   docker-compose up -d redis
+   
+   # Or use the provided script
+   ./scripts/start-redis.sh
+   ```
+
+2. **Environment Variables:**
+   ```bash
+   # Add to your .env.local file
+   
+   # Option 1: Use Redis URL (recommended for external Redis)
+   REDIS_URL=redis://:438de0379529144a51c7dee55ce74d9b1240cf4eca6b5ada@108.175.14.173:6379
+   
+   # Option 2: Individual settings (for local Redis)
+   # REDIS_HOST=localhost
+   # REDIS_PORT=6379
+   # REDIS_PASSWORD=your-redis-password
+   ```
+
+3. **Start the Application:**
+   ```bash
+   npm run dev
+   ```
+
+### Configuration
+
+Default BullMQ configuration in `/lib/queue/index.ts`:
 
 ```typescript
 {
@@ -86,18 +128,31 @@ Default configuration in `/lib/queue/index.ts`:
   retryDelay: 5000,           // Delay between retries (ms)
   jobTimeout: 300000,         // Job timeout (5 minutes)
   cleanupInterval: 300000,    // Cleanup interval (5 minutes)
-  persistJobs: false          // In-memory only
+  persistJobs: true           // Redis-based persistence
 }
 ```
 
-Worker pool configuration:
+BullMQ Worker configuration:
 ```typescript
 {
-  minWorkers: 1,              // Minimum active workers
-  maxWorkers: 3,              // Maximum workers
-  idleTimeout: 300000,        // Worker idle timeout (5 minutes)
-  maxJobsPerWorker: 100,      // Jobs before worker recycling
-  healthCheckInterval: 30000  // Health check interval (30 seconds)
+  concurrency: 3,             // Up to 3 concurrent jobs
+  maxStalledCount: 1,         // Max stalled job count
+  stalledInterval: 30000,     // Check for stalled jobs (30s)
+  removeOnComplete: 100,      // Keep last 100 completed jobs
+  removeOnFail: 50,          // Keep last 50 failed jobs
+}
+```
+
+Redis connection configuration:
+```typescript
+{
+  host: process.env.REDIS_HOST || 'localhost',
+  port: parseInt(process.env.REDIS_PORT || '6379'),
+  retryDelayOnFailover: 100,
+  enableReadyCheck: true,
+  maxRetriesPerRequest: 3,
+  lazyConnect: true,
+  keepAlive: 30000
 }
 ```
 
@@ -199,18 +254,76 @@ console.log(`Healthy: ${health.healthy}`)
 - Issue identification and reporting
 - Performance metrics and trends
 
+## Redis Management
+
+### Redis Commander (Web UI)
+
+Access the Redis web interface at http://localhost:8081 when running:
+```bash
+docker-compose up -d redis-commander
+```
+
+### Manual Redis Commands
+
+```bash
+# Connect to Redis CLI
+docker-compose exec redis redis-cli
+
+# View all keys
+KEYS *
+
+# Monitor real-time commands
+MONITOR
+
+# View queue statistics
+HGETALL bull:image-generation:stats
+
+# View active jobs
+LRANGE bull:image-generation:active 0 -1
+```
+
+### Monitoring and Debugging
+
+1. **Queue Health Check:**
+   - GET `/api/queue/status` - Overall queue health and statistics
+
+2. **Job Monitoring:**
+   - GET `/api/jobs/{jobId}` - Individual job status
+   - GET `/api/queue/jobs` - User's job history
+
+3. **Redis Logs:**
+   ```bash
+   docker-compose logs -f redis
+   ```
+
+## Migration from In-Memory Queue
+
+The system has been migrated from an in-memory queue to Redis-based BullMQ:
+
+### Key Changes:
+- ✅ **Persistence**: Jobs survive server restarts
+- ✅ **Scalability**: Can handle higher job volumes
+- ✅ **Reliability**: Built-in retry mechanisms
+- ✅ **Monitoring**: Better job tracking and statistics
+- ✅ **Concurrency**: Improved concurrent job processing
+
+### Breaking Changes:
+- Queue methods are now async (await required)
+- Job data structure slightly modified for BullMQ compatibility
+- Redis dependency required for operation
+
 ## Future Enhancements
 
 Potential improvements for the queue system:
 
-1. **Persistent Storage** - Redis or database-backed queue
-2. **Advanced Scheduling** - Cron-like job scheduling
-3. **Batch Processing** - Multiple image generation in single job
-4. **WebSocket Updates** - Real-time job status updates
-5. **Queue Partitioning** - Separate queues for different job types
-6. **Advanced Metrics** - Detailed analytics and reporting
-7. **Job Dependencies** - Job chaining and dependencies
-8. **Resource Limits** - Per-user job limits and quotas
+1. **Advanced Scheduling** - Cron-like job scheduling with BullMQ Pro
+2. **Batch Processing** - Multiple image generation in single job
+3. **WebSocket Updates** - Real-time job status updates via Socket.io
+4. **Queue Partitioning** - Separate queues for different job types
+5. **Advanced Metrics** - Detailed analytics with BullMQ metrics
+6. **Job Dependencies** - Job chaining and dependencies with BullMQ flows
+7. **Resource Limits** - Per-user job limits and quotas
+8. **Horizontal Scaling** - Multiple worker instances across servers
 
 ## Integration Notes
 

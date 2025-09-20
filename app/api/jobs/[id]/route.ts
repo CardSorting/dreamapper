@@ -20,7 +20,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
     const { id: jobId } = await params
     const queueManager = getQueueManager()
-    const job = queueManager.getJob(jobId)
+    const job = await queueManager.getJob(jobId)
 
     if (!job) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 })
@@ -123,7 +123,7 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
 
     const { id: jobId } = await params
     const queueManager = getQueueManager()
-    const job = queueManager.getJob(jobId)
+    const job = await queueManager.getJob(jobId)
 
     if (!job) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 })
@@ -135,7 +135,7 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
     }
 
     // Cancel the job
-    const cancelled = await queueManager.cancelJob(jobId, 'Cancelled by user')
+    const cancelled = await queueManager.cancelJob(jobId)
 
     if (cancelled) {
       return NextResponse.json({ 

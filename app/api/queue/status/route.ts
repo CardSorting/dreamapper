@@ -12,8 +12,8 @@ export async function GET(request: NextRequest) {
     }
 
     const queueManager = getQueueManager()
-    const stats = queueManager.getStats()
-    const health = queueManager.getHealth()
+    const stats = await queueManager.getStats()
+    const health = await queueManager.getHealth()
 
     return NextResponse.json({
       health: {

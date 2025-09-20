@@ -409,17 +409,6 @@ export default function TextToImageGenerator() {
               </div>
             </div>
 
-            {/* Add LoRA Section */}
-            <div>
-              <div className="flex items-center mb-4">
-                <div className="w-2 h-2 bg-emerald-500 rounded-full mr-2"></div>
-                <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">LoRA Enhancement</h3>
-              </div>
-              <button className="w-full p-4 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-purple-400 hover:text-purple-600 hover:bg-purple-50/50 transition-all duration-200 flex items-center justify-center group">
-                <Plus className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
-                <span className="text-sm font-medium">Auto-detect LoRA</span>
-              </button>
-            </div>
 
             {/* Settings Section */}
             <div>

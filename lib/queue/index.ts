@@ -7,34 +7,34 @@ export { PriorityQueue } from './PriorityQueue'
 export * from './types'
 
 // Singleton queue manager instance
-import { QueueManager } from './QueueManager'
+import { BullMQQueueManager } from './BullMQQueueManager'
 import { JobPriority } from './types'
 
-let queueManagerInstance: QueueManager | null = null
+let queueManagerInstance: BullMQQueueManager | null = null
 
 /**
- * Get or create the singleton queue manager instance
+ * Get or create the singleton BullMQ queue manager instance
  */
-export function getQueueManager(): QueueManager {
+export function getQueueManager(): BullMQQueueManager {
   if (!queueManagerInstance) {
-    queueManagerInstance = new QueueManager({
+    queueManagerInstance = new BullMQQueueManager({
       maxQueueSize: 500,
       defaultPriority: JobPriority.NORMAL,
       maxRetries: 3,
       retryDelay: 5000,
       jobTimeout: 300000, // 5 minutes
       cleanupInterval: 300000, // 5 minutes
-      persistJobs: false
+      persistJobs: true // Always true for Redis-based queue
     })
 
     // Auto-start the queue manager
     queueManagerInstance.start().catch(error => {
-      console.error('Failed to start queue manager:', error)
+      console.error('Failed to start BullMQ queue manager:', error)
     })
 
     // Graceful shutdown
     process.on('SIGINT', async () => {
-      console.log('Received SIGINT, shutting down queue manager...')
+      console.log('Received SIGINT, shutting down BullMQ queue manager...')
       if (queueManagerInstance) {
         await queueManagerInstance.stop()
         process.exit(0)
@@ -42,7 +42,7 @@ export function getQueueManager(): QueueManager {
     })
 
     process.on('SIGTERM', async () => {
-      console.log('Received SIGTERM, shutting down queue manager...')
+      console.log('Received SIGTERM, shutting down BullMQ queue manager...')
       if (queueManagerInstance) {
         await queueManagerInstance.stop()
         process.exit(0)
@@ -56,7 +56,7 @@ export function getQueueManager(): QueueManager {
 /**
  * Initialize the queue system
  */
-export async function initializeQueue(): Promise<QueueManager> {
+export async function initializeQueue(): Promise<BullMQQueueManager> {
   const manager = getQueueManager()
   
   // Set up event listeners for logging

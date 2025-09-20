@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     const offset = parseInt(searchParams.get('offset') || '0')
 
     const queueManager = getQueueManager()
-    let jobs = queueManager.getJobsByUser(session.user.id)
+    let jobs = await queueManager.getJobsByUser(session.user.id)
 
     // Filter by status if provided
     if (status && Object.values(JobStatus).includes(status)) {

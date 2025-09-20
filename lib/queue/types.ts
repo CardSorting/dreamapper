@@ -1,8 +1,9 @@
 // Queue system types and interfaces
+import { Job, JobsOptions } from 'bullmq'
 
 export enum JobStatus {
   PENDING = 'pending',
-  PROCESSING = 'processing',
+  PROCESSING = 'processing', 
   COMPLETED = 'completed',
   FAILED = 'failed',
   CANCELLED = 'cancelled'
@@ -77,6 +78,25 @@ export interface GenerationJob {
   onComplete?: (result: any) => void
   onError?: (error: Error) => void
 }
+
+// BullMQ specific types
+export interface BullMQJobData {
+  params: GenerationParams
+  metadata: JobMetadata
+}
+
+export interface BullMQJobOptions extends JobsOptions {
+  priority?: number
+  delay?: number
+  attempts?: number
+  backoff?: {
+    type: 'fixed' | 'exponential'
+    delay: number
+  }
+}
+
+// Type alias for BullMQ Job with our data
+export type BullMQGenerationJob = Job<BullMQJobData, any, string>
 
 export interface WorkerStats {
   id: string

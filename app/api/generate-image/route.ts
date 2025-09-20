@@ -105,12 +105,13 @@ export async function POST(request: NextRequest) {
         console.log(`📋 Job ${jobId} added to queue`)
 
         // Return job information immediately
+        const queueStats = await queueManager.getStats()
         return NextResponse.json({
           jobId,
           status: 'queued',
           message: 'Image generation job added to queue',
           estimatedWaitTime: queueManager.getEstimatedWaitTime(jobId),
-          queuePosition: queueManager.getStats().pendingJobs
+          queuePosition: queueStats.pendingJobs
         }, { status: 202 })
       } else {
         // Direct processing (legacy mode)
@@ -186,8 +187,8 @@ export async function GET() {
   try {
     const availability = await dreamfastBridge.checkAvailability()
     const queueManager = getQueueManager()
-    const queueStats = queueManager.getStats()
-    const queueHealth = queueManager.getHealth()
+    const queueStats = await queueManager.getStats()
+    const queueHealth = await queueManager.getHealth()
     
     // Get available models
     const availableModels = await dreamfastBridge.listAvailableModels()
